@@ -17,6 +17,8 @@
  * WALL SIDE COORDINATES  Finishes, zones and attachments on a wall side use (u, v) as seen when
  *          facing that side: u from its left end, v up from the floor. So u runs from `from`
  *          to `to` on the right side, and from `to` to `from` on the left side.
+ *          u is 0 at the NODE, measured along the centre line, not at the joined corner. On the
+ *          right side it is the same as an opening's `offset`.
  * OPENINGS `offset` is the distance from the `from` node to the opening's nearest edge, along the
  *          centre line. `sill` is the height of its lower edge.
  *          `swing`: 'left' hinges at the edge nearest `from`, 'right' at the other edge.
@@ -28,6 +30,11 @@
  *          x width, y height, z depth. This also holds for wall and ceiling items.
  *          `position` and `rotationY` are always the real placement; `attachedTo` says what the
  *          item follows.
+ *          In 3D, `userData.part` on a mesh or one of its parents names the part of the item type
+ *          it belongs to. That is how a click finds the part.
+ * COLUMNS  `rotation` is counter-clockwise on the plan, like `rotationY`.
+ * UNDERLAY `offset` is where the image's top left pixel lies on the plan. `rotation` turns the
+ *          image counter-clockwise around that point.
  *
  * COMPASS  `northAngle` is how far north is turned clockwise from the top of the plan.
  *          `sun.direction` is where the sun stands, clockwise from north. 90 is east.

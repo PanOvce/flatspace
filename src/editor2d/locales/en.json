@@ -2,6 +2,89 @@
   "plan": "Floor plan",
   "roomName": "Room {{number}}",
   "area": "{{area}} m²",
-  "tools": { "select": "Select", "wall": "Wall" },
-  "edits": { "wall": "Draw wall", "move": "Move item", "delete": "Delete" }
+  "cm": "{{length}} cm",
+  "cmUnit": "cm",
+  "mixed": "mixed",
+  "several_one": "{{count}} selected",
+  "several_other": "{{count}} selected",
+  "delete": "Delete",
+  "fullHeight": "Reaches the ceiling",
+  "swapHinges": "Swap hinges",
+  "swapDirection": "Swap side",
+  "defaultsHint": "Also changes walls and rooms that still have the old value.",
+  "tools": {
+    "select": "Select",
+    "wall": "Wall",
+    "lowWall": "Half-height",
+    "door": "Door",
+    "window": "Window",
+    "opening": "Opening",
+    "column": "Column",
+    "tape": "Measure"
+  },
+  "panels": {
+    "wall": "Wall",
+    "opening": "Door, window or opening",
+    "room": "Room",
+    "column": "Column",
+    "defaults": "New walls"
+  },
+  "fields": {
+    "length": "Length, centre line",
+    "lengthInside": "Inside, {{room}}",
+    "movingEnd": "End that moves",
+    "thickness": "Thickness",
+    "height": "Height",
+    "lowWall": "Half-height wall",
+    "width": "Width",
+    "depth": "Depth",
+    "sill": "Height above floor",
+    "rotation": "Rotation",
+    "name": "Name",
+    "ceiling": "Ceiling height",
+    "defaultHeight": "Height",
+    "defaultThickness": "Thickness"
+  },
+  "ends": { "left": "Left", "right": "Right", "top": "Top", "bottom": "Bottom" },
+  "distance": {
+    "left": "To left corner",
+    "right": "To right corner",
+    "top": "To top corner",
+    "bottom": "To bottom corner"
+  },
+  "view": {
+    "in": "Zoom in",
+    "out": "Zoom out",
+    "fit": "Zoom to fit",
+    "dimensions": "Show dimensions"
+  },
+  "hints": {
+    "wall": "Click corner after corner, or type a length in cm and press Enter · Alt: no snapping",
+    "low-wall": "Like a wall, but 110 cm high · Change the height after selecting it",
+    "door": "Click on a wall · Shift swaps the hinges",
+    "window": "Click on a wall",
+    "opening": "Click on a wall",
+    "column": "Click to place a column, or drag to draw one",
+    "tape": "Click two points · Shift keeps the tape straight · Esc clears"
+  },
+  "edits": {
+    "wall": "Draw wall",
+    "door": "Add door",
+    "window": "Add window",
+    "opening": "Add opening",
+    "column": "Add column",
+    "move": "Move",
+    "moveCorner": "Move corner",
+    "moveWall": "Move wall",
+    "moveOpening": "Move opening",
+    "moveColumn": "Move column",
+    "length": "Change wall length",
+    "wallProperties": "Change wall",
+    "openingProperties": "Change opening",
+    "columnProperties": "Change column",
+    "roomName": "Rename room",
+    "ceiling": "Change ceiling height",
+    "defaults": "Change defaults",
+    "delete": "Delete"
+  }
 }
