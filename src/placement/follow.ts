@@ -168,7 +168,11 @@ class Follower {
   private onWall(id: Id, item: Item, was: Item | undefined, link: OnWall): Item {
     const face = this.scene().face(link.wallId, link.side)
     if (!was || !samePose(was, item) || !sameLink(was.attachedTo, link)) {
-      if (face && samePose(hang(face, link, item), item)) return item
+      if (face && samePose(hang(face, link, item), item)) {
+        // Geometry links it to another piece when it splits a wall: the new wall may be in its way.
+        const split = was && samePose(was, item) && this.wallsChanged
+        return split ? settleOnWall(item, face, link.at.x, link.at.y) : item
+      }
       return this.movedOnWall(item, face)
     }
     if (!face) return this.left(id, item, was)
