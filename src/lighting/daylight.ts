@@ -21,7 +21,7 @@ const ABSORB = 0.4
 const SUN_BOUNCE: Rgb = [0.4, 0.38, 0.35]
 const LAMP_BOUNCE = 0.3
 /** The even part never gets brighter than this. */
-const EVEN_LIMIT = 0.6
+const EVEN_LIMIT = 0.5
 /** An opening is split into pieces of at most this width and height. */
 const PIECE = 0.7
 const FAINT = 0.004

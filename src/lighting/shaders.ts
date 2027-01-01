@@ -10,7 +10,11 @@ void main() {
 const VIEW_POSITION = /* glsl */ `
 uniform highp sampler2D tDepth;
 uniform mat4 inverseProjection;
-vec3 viewPosition(vec2 uv) {
+uniform vec2 texel;
+// Snapped to the middle of a depth pixel: this pass has half the size, so its own pixels lie exactly
+// between depth pixels, and rounding would draw stripes.
+vec3 viewPosition(vec2 at) {
+  vec2 uv = (floor(at / texel) + 0.5) * texel;
   vec4 p = inverseProjection * vec4(vec3(uv, textureLod(tDepth, uv, 0.0).r) * 2.0 - 1.0, 1.0);
   return p.xyz / p.w;
 }`
@@ -21,20 +25,20 @@ vec3 viewPosition(vec2 uv) {
  */
 export const OCCLUSION_FRAGMENT = /* glsl */ `
 varying vec2 vUv;
-uniform vec2 texel;
 uniform float aspect;
 uniform float phase;
 ${VIEW_POSITION}
 const float RADIUS = 0.55;
 void main() {
-  float depth = textureLod(tDepth, vUv, 0.0).r;
+  vec2 at = (floor(gl_FragCoord.xy) * 2.0 + 0.5) * texel;
+  float depth = textureLod(tDepth, at, 0.0).r;
   if (depth >= 1.0) { gl_FragColor = vec4(1.0, 1000.0, 0.0, 1.0); return; }
-  vec3 p = viewPosition(vUv);
+  vec3 p = viewPosition(at);
   // The surface direction from the nearer neighbour on each axis, which keeps edges clean.
-  vec3 right = viewPosition(vUv + vec2(texel.x, 0.0)) - p;
-  vec3 left = p - viewPosition(vUv - vec2(texel.x, 0.0));
-  vec3 up = viewPosition(vUv + vec2(0.0, texel.y)) - p;
-  vec3 down = p - viewPosition(vUv - vec2(0.0, texel.y));
+  vec3 right = viewPosition(at + vec2(texel.x, 0.0)) - p;
+  vec3 left = p - viewPosition(at - vec2(texel.x, 0.0));
+  vec3 up = viewPosition(at + vec2(0.0, texel.y)) - p;
+  vec3 down = p - viewPosition(at - vec2(0.0, texel.y));
   vec3 n = normalize(cross(
     abs(right.z) < abs(left.z) ? right : left,
     abs(up.z) < abs(down.z) ? up : down
@@ -46,7 +50,7 @@ void main() {
   float occlusion = 0.0;
   for (int i = 0; i < SAMPLES; i++) {
     float t = (float(i) + 0.5 + 0.5 * start) / float(SAMPLES);
-    vec3 delta = viewPosition(vUv + direction * (t * t * reach + 0.001) * vec2(1.0 / aspect, 1.0)) - p;
+    vec3 delta = viewPosition(at + direction * (t * t * reach + 0.001) * vec2(1.0 / aspect, 1.0)) - p;
     float l = length(delta);
     occlusion += max(0.0, dot(n, delta) - 0.002 - l * 0.05) / (l + 0.0001) * (1.0 - smoothstep(0.0, RADIUS, l));
     direction = mat2(-0.737, 0.675, -0.675, -0.737) * direction;

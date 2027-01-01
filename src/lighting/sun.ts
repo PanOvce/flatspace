@@ -18,11 +18,11 @@ export type SunState = {
   base: number
 }
 
-const SUN = 2.6
+const SUN = 2.2
 const LOW_SUN: Rgb = [1, 0.58, 0.3]
 const HIGH_SUN: Rgb = [1, 0.9, 0.75]
 const NIGHT_BASE = 0.12
-const DAY_BASE = 0.34
+const DAY_BASE = 0.44
 
 export const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
