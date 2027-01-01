@@ -1,6 +1,6 @@
 # Flatspace: product and technical plan
 
-Status: draft for review, 2027-01-01. Nothing is built yet.
+Status: agreed 2027-01-01. Wave 0 is built, see [AGENT_LOG.md](AGENT_LOG.md).
 
 ## 1. What we are building
 
@@ -25,27 +25,27 @@ Priority: **v1** = first complete release, **later** = after v1, designed for bu
 
 ### 2.1 Drawing the flat
 
-| Feature                                                                               | Priority                                       |
-| ------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Draw walls as a chain of clicks, typing an exact length while drawing                 | v1                                             |
-| Snapping to grid, corners, wall lines, and 45°/90° angles                             | v1                                             |
-| Edit length, thickness and height per wall, with flat-wide defaults                   | v1                                             |
-| Drag corners and walls; connected walls follow                                        | v1                                             |
-| Rooms detected automatically from closed walls, with name and floor area              | v1                                             |
-| Doors, windows and plain openings with width, height, sill height and swing direction | v1                                             |
-| Live dimension lines; measuring tape tool                                             | v1                                             |
-| Ceiling height per room                                                               | v1                                             |
-| Starter templates: empty rectangle, studio, two-room flat                             | v1                                             |
-| Columns, niches, half-height walls                                                    | v1                                             |
-| Curved walls, sloped attic ceilings, beams                                            | later                                          |
-| Several floors with stairs                                                            | later (the data format allows it from day one) |
+| Feature | Priority |
+|---|---|
+| Draw walls as a chain of clicks, typing an exact length while drawing | v1 |
+| Snapping to grid, corners, wall lines, and 45°/90° angles | v1 |
+| Edit length, thickness and height per wall, with flat-wide defaults | v1 |
+| Drag corners and walls; connected walls follow | v1 |
+| Rooms detected automatically from closed walls, with name and floor area | v1 |
+| Doors, windows and plain openings with width, height, sill height and swing direction | v1 |
+| Live dimension lines; measuring tape tool | v1 |
+| Ceiling height per room | v1 |
+| Starter templates: empty rectangle, studio, two-room flat | v1 |
+| Columns, niches, half-height walls | v1 |
+| Curved walls, sloped attic ceilings, beams | later |
+| Several floors with stairs | later (the data format allows it from day one) |
 
 ### 2.2 Importing a plan
 
-| Input          | How it works                                          | Priority |
-| -------------- | ----------------------------------------------------- | -------- |
-| PNG, JPG, WebP | Shown under the drawing, then traced or auto-detected | v1       |
-| PDF            | Pick a page, then treated as an image                 | v1       |
+| Input | How it works | Priority |
+|---|---|---|
+| PNG, JPG, WebP | Shown under the drawing, then traced or auto-detected | v1 |
+| PDF | Pick a page, then treated as an image | v1 |
 
 CAD files (DXF, DWG) are not supported. Exporting them to PDF or an image first works.
 
@@ -61,17 +61,17 @@ The import flow:
 
 ### 2.3 3D view and movement
 
-| Feature                                                                                      | Priority |
-| -------------------------------------------------------------------------------------------- | -------- |
-| **Walk**: first person, WASD + mouse, adjustable eye height, collision with walls            | v1       |
-| **Fly**: free movement through everything                                                    | v1       |
-| **Plan**: the 2D editor, one key away from 3D                                                | v1       |
-| Full-screen view with floating toolbars, room menu and mini-map, as in the existing app      | v1       |
-| Doors open and close on click                                                                | v1       |
-| Orbiting the whole flat like a dollhouse; saved viewpoints                                   | later    |
-| Sun by time of day and flat orientation; daylight through windows; lamps that light the room | v1       |
-| Two quality levels: standard, and low for weak computers                                     | v1       |
-| VR headset mode                                                                              | later    |
+| Feature | Priority |
+|---|---|
+| **Walk**: first person, WASD + mouse, adjustable eye height, collision with walls | v1 |
+| **Fly**: free movement through everything | v1 |
+| **Plan**: the 2D editor, one key away from 3D | v1 |
+| Full-screen view with floating toolbars, room menu and mini-map, as in the existing app | v1 |
+| Doors open and close on click | v1 |
+| Orbiting the whole flat like a dollhouse; saved viewpoints | later |
+| Sun by time of day and flat orientation; daylight through windows; lamps that light the room | v1 |
+| Two quality levels: standard, and low for weak computers | v1 |
+| VR headset mode | later |
 
 **Visual target** (from a reference screenshot chosen by the owner): a clean, believable real-time room, not a photorealistic one.
 
@@ -84,19 +84,19 @@ Not needed: path tracing, mirror-accurate reflections, simulated bounced light, 
 
 ### 2.4 Furniture, kitchen and accessories
 
-| Feature                                                                                                                                           | Priority |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| Simple item list with the starter set and My models; drag into 2D or 3D                                                                           | v1       |
-| Move, rotate, duplicate, group, lock, align; exact position and size fields                                                                       | v1       |
-| Smart placement: floor items snap to walls, wall items hang on walls, small items stand on tables and shelves, lamps attach to ceilings           | v1       |
-| Overlap warning, and distance to the nearest wall and furniture while dragging                                                                    | v1       |
-| **Small starter set**, see below                                                                                                                  | v1       |
-| More built-in furniture, search and categories                                                                                                    | later    |
-| **Size placeholder**: a labelled box, for checking that a product from a shop fits                                                                | v1       |
-| **Kitchen builder**: straight and L-shaped, with base, wall and tall units, automatic worktop and plinth, and a simple sink, hob, oven and fridge | v1       |
-| Kitchen islands, splashbacks, handle styles                                                                                                       | later    |
-| Bathroom fixtures                                                                                                                                 | later    |
-| Compare two variants of the same flat                                                                                                             | later    |
+| Feature | Priority |
+|---|---|
+| Simple item list with the starter set and My models; drag into 2D or 3D | v1 |
+| Move, rotate, duplicate, group, lock, align; exact position and size fields | v1 |
+| Smart placement: floor items snap to walls, wall items hang on walls, small items stand on tables and shelves, lamps attach to ceilings | v1 |
+| Overlap warning, and distance to the nearest wall and furniture while dragging | v1 |
+| **Small starter set**, see below | v1 |
+| More built-in furniture, search and categories | later |
+| **Size placeholder**: a labelled box, for checking that a product from a shop fits | v1 |
+| **Kitchen builder**: straight and L-shaped, with base, wall and tall units, automatic worktop and plinth, and a simple sink, hob, oven and fridge | v1 |
+| Kitchen islands, splashbacks, handle styles | later |
+| Bathroom fixtures | later |
+| Compare two variants of the same flat | later |
 
 **Starter set.** Deliberately small: enough to furnish a flat roughly and to test every feature. Everything else comes from the user's own `.glb` files or a size placeholder.
 
@@ -116,30 +116,30 @@ Draco, Meshopt and KTX2 compressed models are supported. Oversized textures are 
 
 ### 2.6 Colours and materials
 
-| Feature                                                                                                            | Priority |
-| ------------------------------------------------------------------------------------------------------------------ | -------- |
-| Colour picker: visual picker, hex input, recent colours, project palette, eyedropper where the browser supports it | v1       |
-| Recolour each part of an item separately, such as sofa fabric and legs                                             | v1       |
-| Works on imported `.glb` models, per material in the file, with reset to original                                  | v1       |
-| Material library: paint, wood, parquet, tile, stone, concrete, brick, wallpaper, carpet, metal, fabric, glass      | v1       |
-| Apply to a floor, ceiling, one wall side, or all walls in a room                                                   | v1       |
-| Real-world tile size, rotation, offset, tint and glossiness                                                        | v1       |
-| Upload a photo as a custom texture                                                                                 | v1       |
-| Zones on a wall, such as tiles up to 1.2 m with paint above                                                        | v1       |
-| Extra maps for custom textures (normal, roughness)                                                                 | later    |
+| Feature | Priority |
+|---|---|
+| Colour picker: visual picker, hex input, recent colours, project palette, eyedropper where the browser supports it | v1 |
+| Recolour each part of an item separately, such as sofa fabric and legs | v1 |
+| Works on imported `.glb` models, per material in the file, with reset to original | v1 |
+| Material library: paint, wood, parquet, tile, stone, concrete, brick, wallpaper, carpet, metal, fabric, glass | v1 |
+| Apply to a floor, ceiling, one wall side, or all walls in a room | v1 |
+| Real-world tile size, rotation, offset, tint and glossiness | v1 |
+| Upload a photo as a custom texture | v1 |
+| Zones on a wall, such as tiles up to 1.2 m with paint above | v1 |
+| Extra maps for custom textures (normal, roughness) | later |
 
-Limitation: a `.glb` whose whole surface is one material and one texture can only be tinted as a whole. We will offer two modes, _tint_ (keeps the texture) and _replace_ (flat colour or library material).
+Limitation: a `.glb` whose whole surface is one material and one texture can only be tinted as a whole. We will offer two modes, *tint* (keeps the texture) and *replace* (flat colour or library material).
 
 ### 2.7 Saving, sharing and export
 
-| Feature                                                                                | Priority |
-| -------------------------------------------------------------------------------------- | -------- |
-| Multiple projects with thumbnails; autosave in the browser                             | v1       |
-| Undo/redo for every edit                                                               | v1       |
-| Export and import a `.flatspace` file containing everything, including imported models | v1       |
-| Export PNG screenshots                                                                 | v1       |
-| Export the whole flat as `.glb`                                                        | later    |
-| Works offline after the first visit                                                    | later    |
+| Feature | Priority |
+|---|---|
+| Multiple projects with thumbnails; autosave in the browser | v1 |
+| Undo/redo for every edit | v1 |
+| Export and import a `.flatspace` file containing everything, including imported models | v1 |
+| Export PNG screenshots | v1 |
+| Export the whole flat as `.glb` | later |
+| Works offline after the first visit | later |
 
 What having no backend costs: no accounts, no sync between devices, no live collaboration, and no share links. Sharing means sending the `.flatspace` file.
 
@@ -147,15 +147,15 @@ What having no backend costs: no accounts, no sync between devices, no live coll
 
 The owner has a working viewer for one flat modelled in Blender (plain JavaScript, three.js r160). It is kept outside this public repository, in `flatspace-reference/flat` in the owner's home folder. We port the useful parts to TypeScript instead of extending it, because it has no wall editing and much of it is written for that one flat.
 
-| Part                                                                               | Plan                                                                                                                                             |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Walk, fly, collision, doors, mini-map, toolbar layout                              | Port                                                                                                                                             |
-| Placing items on walls and surfaces; things on a shelf move with the shelf         | Port                                                                                                                                             |
-| Ambient occlusion, soft shadows, and a picture that sharpens once the camera stops | Port                                                                                                                                             |
-| Sunlight and window light                                                          | **Rework.** Window, sun-patch and lamp positions are written into the shader for that flat; they must come from the user's own windows and lamps |
-| Plants, prints, boxes and jars                                                     | Port                                                                                                                                             |
-| Wood, linen, wool and plaster textures (Poly Haven, CC0)                           | Reuse, resized                                                                                                                                   |
-| Furniture from the Blender model                                                   | Not bundled: it copies real branded products. The owner can export pieces from Blender as `.glb` for their own use                               |
+| Part | Plan |
+|---|---|
+| Walk, fly, collision, doors, mini-map, toolbar layout | Port |
+| Placing items on walls and surfaces; things on a shelf move with the shelf | Port |
+| Ambient occlusion, soft shadows, and a picture that sharpens once the camera stops | Port |
+| Sunlight and window light | **Rework.** Window, sun-patch and lamp positions are written into the shader for that flat; they must come from the user's own windows and lamps |
+| Plants, prints, boxes and jars | Port |
+| Wood, linen, wool and plaster textures (Poly Haven, CC0) | Reuse, resized |
+| Furniture from the Blender model | Not bundled: it copies real branded products. The owner can export pieces from Blender as `.glb` for their own use |
 
 That flat has about 2 million triangles, which makes it a good upper limit for speed tests.
 
@@ -163,27 +163,27 @@ That flat has about 2 million triangles, which makes it a good upper limit for s
 
 Versions checked against npm on 2027-01-01.
 
-| Area            | Choice                                           | Why                                                                                           |
-| --------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| Language        | TypeScript 7.1, strict                           | The geometry and file-format code need it                                                     |
-| Build           | Vite 8.4                                         | Plain static output; no server framework needed                                               |
-| Packages        | pnpm                                             | Parallel checkouts share one package store, saving disk and install time                      |
-| UI              | React 19.3                                       | Best ecosystem for 3D editors through React Three Fiber. Stay below 19.4, see 3.1             |
-| 3D              | three.js 0.188, React Three Fiber 9.8, drei 10.7 | Native GLB support, mature controls and helpers                                               |
-| Effects         | postprocessing 6.39 and its React wrapper        | Selection outlines and edge smoothing; the existing app's ambient occlusion is ported into it |
-| 2D editor       | Plain SVG rendered by React                      | See 3.1                                                                                       |
-| State           | Zustand 5 + Immer 11                             | Small; Immer patches provide undo/redo                                                        |
-| Validation      | Zod 4                                            | Checks project files and drives format upgrades                                               |
-| Storage         | IndexedDB through Dexie 4                        | Holds large binary models and textures                                                        |
-| Project file    | ZIP through fflate                               | Small and fast                                                                                |
-| Styling         | Tailwind CSS 4 + Radix UI                        | Accessible menus and dialogs without a fixed look                                             |
-| Translations    | i18next                                          | English first, other languages added as text files                                            |
-| Colour picker   | react-colorful                                   | Tiny and accessible                                                                           |
-| PDF reading     | pdfjs-dist 6                                     | Loaded only when importing                                                                    |
-| Wall detection  | OpenCV.js in a Web Worker                        | Loaded only on **Detect walls** (about 15 MB unpacked). Version to be chosen, see 3.1         |
-| Tests           | Vitest 5, Playwright                             | Geometry unit tests; real-browser flows                                                       |
-| Lint and format | Biome 2                                          | See 3.1                                                                                       |
-| Hosting         | GitHub Pages                                     | Free for this public repository; no extra account                                             |
+| Area | Choice | Why |
+|---|---|---|
+| Language | TypeScript 7.1, strict | The geometry and file-format code need it |
+| Build | Vite 8.4 | Plain static output; no server framework needed |
+| Packages | pnpm | Parallel checkouts share one package store, saving disk and install time |
+| UI | React 19.3 | Best ecosystem for 3D editors through React Three Fiber. Stay below 19.4, see 3.1 |
+| 3D | three.js 0.188, React Three Fiber 9.8, drei 10.7 | Native GLB support, mature controls and helpers |
+| Effects | postprocessing 6.39 and its React wrapper | Selection outlines and edge smoothing; the existing app's ambient occlusion is ported into it |
+| 2D editor | Plain SVG rendered by React | See 3.1 |
+| State | Zustand 5 + Immer 11 | Small; Immer shares unchanged parts, so undo can keep whole projects |
+| Validation | Zod 4 | Checks project files and drives format upgrades |
+| Storage | IndexedDB through Dexie 4 | Holds large binary models and textures |
+| Project file | ZIP through fflate | Small and fast |
+| Styling | Tailwind CSS 4 + Radix UI | Accessible menus and dialogs without a fixed look |
+| Translations | i18next | English first, other languages added as text files |
+| Colour picker | react-colorful | Tiny and accessible |
+| PDF reading | pdfjs-dist 6 | Loaded only when importing |
+| Wall detection | OpenCV.js in a Web Worker | Loaded only on **Detect walls** (about 15 MB unpacked). Version to be chosen, see 3.1 |
+| Tests | Vitest 5, Playwright | Geometry unit tests; real-browser flows |
+| Lint and format | Biome 2 | See 3.1 |
+| Hosting | GitHub Pages | Free for this public repository; no extra account |
 
 ### 3.1 Choices worth explaining
 
@@ -236,68 +236,48 @@ type Project = {
   name: string
   northAngle: number
   defaults: { wallHeight: number; wallThickness: number }
-  levels: Level[] // v1 always has exactly one
+  levels: Level[]                     // v1 always has exactly one
   sun: { elevation: number; direction: number; strength: number }
   customMaterials: Material[]
   palette: string[]
 }
 
 type Level = {
-  nodes: Record<Id, { x: number; y: number }> // wall corners, shared by walls
-  walls: Record<
-    Id,
-    {
-      from: Id
-      to: Id
-      thickness: number
-      height?: number // only for half-height walls
-      left: SurfaceFinish
-      right: SurfaceFinish // each side painted separately
-    }
-  >
-  openings: Record<
-    Id,
-    {
-      wallId: Id
-      kind: 'door' | 'window' | 'opening'
-      offset: number
-      width: number
-      height: number
-      sill: number
-      swing?: 'left-in' | 'left-out' | 'right-in' | 'right-out'
-      parts: Record<string, PartFinish> // frame, leaf
-    }
-  >
-  rooms: Record<
-    Id,
-    {
-      wallSides: { wallId: Id; side: 'left' | 'right' }[] // outline is derived from these
-      name: string
-      ceilingHeight: number
-      floor: SurfaceFinish
-      ceiling: SurfaceFinish
-    }
-  >
+  nodes: Record<Id, { x: number; y: number }>   // wall corners, shared by walls
+  walls: Record<Id, {
+    from: Id; to: Id
+    thickness: number
+    height?: number                             // only for half-height walls
+    left: SurfaceFinish; right: SurfaceFinish   // each side painted separately
+  }>
+  openings: Record<Id, {
+    wallId: Id; kind: 'door' | 'window' | 'opening'
+    offset: number; width: number; height: number; sill: number
+    swing?: 'left-in' | 'left-out' | 'right-in' | 'right-out'
+    parts: Record<string, PartFinish>           // frame, leaf
+  }>
+  rooms: Record<Id, {
+    wallSides: { wallId: Id; side: 'left' | 'right' }[]   // outline is derived from these
+    name: string
+    ceilingHeight: number
+    floor: SurfaceFinish; ceiling: SurfaceFinish
+  }>
   columns: Record<Id, { position: Point; size: Vec3; rotation: number; finish: SurfaceFinish }>
-  items: Record<
-    Id,
-    {
-      source: CatalogueRef | ModelRef | ParametricSpec
-      position: Vec3
-      rotationY: number
-      size: Vec3
-      attachedTo?: Attachment // wall side, ceiling or item, plus position on it
-      groupId?: Id
-      locked?: boolean
-      parts: Record<string, PartFinish> // colour or material per part
-    }
-  >
+  items: Record<Id, {
+    source: CatalogueRef | ModelRef             // a catalogue item can have its own parameters
+    position: Vec3; rotationY: number; size: Vec3
+    attachedTo?: Attachment                     // wall side, ceiling or item, plus position on it
+    groupId?: Id
+    locked?: boolean
+    parts: Record<string, PartFinish>           // colour or material per part
+  }>
   underlay?: { assetId: Id; mmPerPixel: number; rotation: number; offset: Point }
 }
 
+// Simplified. The exact format is in src/contracts/project.ts.
 type SurfaceFinish = {
-  base: MaterialUse // material, tint, tile size, rotation, offset
-  zones: { from: Point; to: Point; use: MaterialUse }[] // such as tiles up to 1.2 m
+  base: MaterialUse                             // material, tint, tile size, rotation, offset
+  zones: { from: Point; to: Point; use: MaterialUse }[]   // such as tiles up to 1.2 m
 }
 ```
 
@@ -362,7 +342,7 @@ It is what makes the rest parallel, so it gets extra care:
 - **Registries** for tools, panels, 3D layers and item types. Modules add themselves through their own folder instead of editing shared files.
 - **Sample flats** as test data: a rectangle, a two-room L-shape, a furnished flat, and a deliberately awkward one. Every module must work on all of them.
 - An `AGENTS.md` file (also loaded by `CLAUDE.md`) that points every agent to the plan, the rules and the agent log.
-- Checks on every push, automatic deployment, and a rule that modules import each other only through contracts.
+- Checks on every push, automatic deployment, and a rule that modules import each other only through `contracts/` and `core/`, plus shared controls from `ui/controls/`.
 
 **Done when** a browser test completes the tiny app's steps from drawing to reload, checks pass, and a trial module can be added without touching a shared file.
 
@@ -370,21 +350,21 @@ It is what makes the rest parallel, so it gets extra care:
 
 No package here depends on another. Each is finished when it replaces its stand-in and passes its own tests on the sample flats.
 
-|     | Package       | Delivers                                                                          | Size   |
-| --- | ------------- | --------------------------------------------------------------------------------- | ------ |
-| A   | `geometry`    | Wall joints, room detection, snapping, collision                                  | Large  |
-| B   | `editor2d`    | Wall, opening and measuring tools; dimensions; selection                          | Large  |
-| C   | `viewer3d`    | Flat in 3D, walk and fly, doors, mini-map                                         | Medium |
-| C2  | `lighting`    | Sun and window light for any flat, shadows, ambient occlusion, two quality levels | Large  |
-| D   | `storage`     | Autosave, project list, `.flatspace` files, backup reminders                      | Medium |
-| E   | `plan-import` | Image and PDF loading, crop, straighten, scale                                    | Medium |
-| F   | `detect`      | Image in, suggested walls out                                                     | Medium |
-| G   | `models`      | `.glb` checking, size fixing, preview, My models                                  | Medium |
-| H   | `materials`   | Library, picker, finishes, custom textures                                        | Medium |
-| I   | `catalogue`   | Starter set, ported accessories, item list                                        | Small  |
-| J   | `placement`   | Snapping, attachment and overlap rules, as pure functions                         | Medium |
-| K   | `kitchen`     | Straight and L-shaped layout rules, units, worktop, appliances                    | Medium |
-| L   | `ui`          | Layout, shortcuts, dialogs, shared controls                                       | Medium |
+| | Package | Delivers | Size |
+|---|---|---|---|
+| A | `geometry` | Wall joints, room detection, snapping, collision | Large |
+| B | `editor2d` | Wall, opening and measuring tools; dimensions; selection | Large |
+| C | `viewer3d` | Flat in 3D, walk and fly, doors, mini-map | Medium |
+| C2 | `lighting` | Sun and window light for any flat, shadows, ambient occlusion, two quality levels | Large |
+| D | `storage` | Autosave, project list, `.flatspace` files, backup reminders | Medium |
+| E | `plan-import` | Image and PDF loading, crop, straighten, scale | Medium |
+| F | `detect` | Image in, suggested walls out | Medium |
+| G | `models` | `.glb` checking, size fixing, preview, My models | Medium |
+| H | `materials` | Library, picker, finishes, custom textures | Medium |
+| I | `catalogue` | Starter set, ported accessories, item list | Small |
+| J | `placement` | Snapping, attachment and overlap rules, as pure functions | Medium |
+| K | `kitchen` | Straight and L-shaped layout rules, units, worktop, appliances | Medium |
+| L | `ui` | Layout, shortcuts, dialogs, shared controls | Medium |
 
 If agents are limited, start with **A, B, C, C2, I, J**. They are the largest, or Wave 2 waits on them. I is small, so its agent moves on to another package quickly.
 
@@ -392,14 +372,14 @@ If agents are limited, start with **A, B, C, C2, I, J**. They are the largest, o
 
 Each starts as soon as the packages it needs are merged, not when all of Wave 1 is done.
 
-|     | Feature                                                              | Needs            |
-| --- | -------------------------------------------------------------------- | ---------------- |
-| M   | Place, move and rotate items in 2D and 3D, including imported `.glb` | A, B, C, G, I, J |
-| N   | Import and review: detected walls over the plan, accept or fix       | A, B, E, F       |
-| O   | Click any surface or item part to restyle it; wall zones             | C, G, H, I       |
-| P   | Lamps that light the room; furniture collision when walking          | C, C2, I, J      |
-| Q   | Kitchen builder interface                                            | K, M             |
-| R   | Templates, project screen, PNG export, dropping `.glb` files         | C, D, G, L       |
+| | Feature | Needs |
+|---|---|---|
+| M | Place, move and rotate items in 2D and 3D, including imported `.glb` | A, B, C, G, I, J |
+| N | Import and review: detected walls over the plan, accept or fix | A, B, E, F |
+| O | Click any surface or item part to restyle it; wall zones | C, G, H, I |
+| P | Lamps that light the room; furniture collision when walking | C, C2, I, J |
+| Q | Kitchen builder interface | K, M |
+| R | Templates, project screen, PNG export, dropping `.glb` files | C, D, G, L |
 
 ### 5.4 Wave 3: checks and polish (up to 6 agents)
 
@@ -414,35 +394,35 @@ More agents cannot shorten this chain. To keep it moving, B, C, I and J start fi
 ### 5.6 Rules that keep agents out of each other's way
 
 1. One package, one branch, one separate checkout, one pull request.
-2. An agent edits only its own folders. Wave 2 agents work in `features/<name>/` and plug in through the registries; if an existing module needs changing, the coordinator makes that change or assigns it to one agent. `contracts/`, `core/`, `app/` and `package.json` belong to the **coordinator**.
+2. An agent edits only its own folders. Wave 2 agents work in `features/<name>/` and plug in through the registries; if an existing module needs changing, the coordinator makes that change or assigns it to one agent. `contracts/`, `core/`, `app/`, `fixtures/`, `package.json` and the config files belong to the **coordinator**.
 3. Need a contract change or a new dependency? Ask the coordinator, who opens a small pull request for it that doesn't break others.
 4. **Agents commit, push and open pull requests; only the owner merges to `main`.** Packages can be merged in any order once their checks pass. `main` always runs. Work that depends on an unmerged package waits for it, so the coordinator tells the owner which pull requests are holding others up.
 5. The coordinator checks the combined app after every merge, since modules that pass alone can still fail together.
-6. Every agent reads [AGENT_LOG.md](AGENT_LOG.md) before starting and fills in its own section before its pull request. Findings that affect others go to the coordinator immediately, who tells the running agents directly and adds them to _Shared knowledge_ by pull request.
+6. Every agent reads [AGENT_LOG.md](AGENT_LOG.md) before starting and fills in its own section before its pull request. Findings that affect others go to the coordinator immediately, who tells the running agents directly and adds them to *Shared knowledge* by pull request.
 
 ### 5.7 Machine capacity
 
 Agents are limited by memory more than by planning. The machine has **8 CPU cores and 32 GB of memory**, of which about 14 GB was free in normal use (measured 2027-01-01). **Plan for 6 agents at once**, and more only if other programs are closed.
 
-Planning estimate, to be measured during Wave 0: about 2 GB per active agent. Agents spend much of their time waiting for the cloud model, so they can share cores; too few cores is slow, too little memory crashes.
+Planning estimate: about 2 GB per active agent. Measured in Wave 0: all checks together need 0.4 GB, the browser tests 1.8 GB for a few seconds. The agents themselves are not measured yet. Agents spend much of their time waiting for the cloud model, so they can share cores; too few cores is slow, too little memory crashes.
 
-| Free memory           | Agents at once | Wave 1                               |
-| --------------------- | -------------- | ------------------------------------ |
-| 6 GB                  | 3              | Five rounds                          |
-| **About 14 GB (now)** | **6**          | **Three rounds, the last one short** |
-| 26 GB or more         | 13             | One round                            |
+| Free memory | Agents at once | Wave 1 |
+|---|---|---|
+| 6 GB | 3 | Five rounds |
+| **About 14 GB (now)** | **6** | **Three rounds, the last one short** |
+| 26 GB or more | 13 | One round |
 
 To keep the load down, full browser tests run in GitHub Actions; agents run type checks and only their own module's tests locally.
 
 ### 5.8 Checkpoints for you
 
-| When                      | What you can try                                                                  |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| After Wave 0              | Tiny working app at a public URL: draw a room, see it in 3D, add and colour a box |
-| A, B, C, D and L merged   | Draw your flat to exact dimensions, view it in 3D, reload without losing it       |
-| M and R merged            | Walk through a furnished flat that includes your own `.glb` model                 |
-| The rest of Wave 2 merged | Import a plan, restyle everything, build a kitchen: all v1 features               |
-| After Wave 3              | v1 ready for other people                                                         |
+| When | What you can try |
+|---|---|
+| After Wave 0 | Tiny working app at a public URL: draw a room, see it in 3D, add and colour a box |
+| A, B, C, D and L merged | Draw your flat to exact dimensions, view it in 3D, reload without losing it |
+| M and R merged | Walk through a furnished flat that includes your own `.glb` model |
+| The rest of Wave 2 merged | Import a plan, restyle everything, build a kitchen: all v1 features |
+| After Wave 3 | v1 ready for other people |
 
 ## 6. Quality targets
 
@@ -454,17 +434,17 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 
 ## 7. Main risks
 
-| Risk                                                                                                  | Response                                                                                                                                                                                    |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Wall detection disappoints**                                                                        | Strong manual tracing first; detection only suggests. The two trained models I checked (CubiCasa5K and Raster2Seq) are licensed non-commercial, so v1 uses classic image processing instead |
-| **The browser deletes saved projects** (Safari can clear a site's data after a period without visits) | Request persistent storage, show backup status, and remind users to export                                                                                                                  |
-| **Wall joints and room detection have many edge cases**                                               | Pure functions with heavy tests, started at the beginning of Wave 1                                                                                                                         |
-| **Modules work alone but not together**                                                               | Shared contracts and sample flats, merging early, and a combined check after every merge                                                                                                    |
-| **A mistake in the contracts hits every agent**                                                       | Wave 0 tests them with a trial module; only the coordinator changes them                                                                                                                    |
-| **Heavy `.glb` files slow everything down**                                                           | Limits and warnings on import, smaller textures, reuse of identical items                                                                                                                   |
-| **The existing lighting is hand-tuned for one flat**                                                  | Its own package (C2), started early and tested on all sample flats                                                                                                                          |
-| **Many lamps are expensive to render**                                                                | Only the nearest few cast shadows; the limit depends on the quality level                                                                                                                   |
-| **The starter set is small, by choice**                                                               | `.glb` import and size placeholders must be quick and easy to use; adding items later needs no changes elsewhere                                                                            |
+| Risk | Response |
+|---|---|
+| **Wall detection disappoints** | Strong manual tracing first; detection only suggests. The two trained models I checked (CubiCasa5K and Raster2Seq) are licensed non-commercial, so v1 uses classic image processing instead |
+| **The browser deletes saved projects** (Safari can clear a site's data after a period without visits) | Request persistent storage, show backup status, and remind users to export |
+| **Wall joints and room detection have many edge cases** | Pure functions with heavy tests, started at the beginning of Wave 1 |
+| **Modules work alone but not together** | Shared contracts and sample flats, merging early, and a combined check after every merge |
+| **A mistake in the contracts hits every agent** | Wave 0 tests them with a trial module; only the coordinator changes them |
+| **Heavy `.glb` files slow everything down** | Limits and warnings on import, smaller textures, reuse of identical items |
+| **The existing lighting is hand-tuned for one flat** | Its own package (C2), started early and tested on all sample flats |
+| **Many lamps are expensive to render** | Only the nearest few cast shadows; the limit depends on the quality level |
+| **The starter set is small, by choice** | `.glb` import and size placeholders must be quick and easy to use; adding items later needs no changes elsewhere |
 
 ## 8. Decisions needed
 
