@@ -27,7 +27,9 @@ function Overlay({ mmPerPixel }: PlanLayerProps) {
   const dots = [from, to, pointer].filter((p) => p !== undefined)
   return (
     <g pointerEvents="none" data-tape="">
-      {from && to && <Dimension from={from} to={to} color={HIGHLIGHT} unit mmPerPixel={mmPerPixel} />}
+      {from && to && (
+        <Dimension from={from} to={to} color={HIGHLIGHT} unit mmPerPixel={mmPerPixel} />
+      )}
       {dots.map((p) => (
         <circle key={`${p.x},${p.y}`} cx={p.x} cy={p.y} r={3.5 * mmPerPixel} fill={HIGHLIGHT} />
       ))}

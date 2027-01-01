@@ -166,9 +166,7 @@ export function OpeningSymbol({
           opacity={0.6}
         />
       )}
-      {kind === 'door' && swing && (
-        <DoorSwing {...{ offset, width, swing, half, mmPerPixel }} />
-      )}
+      {kind === 'door' && swing && <DoorSwing {...{ offset, width, swing, half, mmPerPixel }} />}
     </g>
   )
 }

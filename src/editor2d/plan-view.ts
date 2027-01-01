@@ -7,6 +7,8 @@ export type PlanViewport = {
   /** Plan position of the top left corner. Undefined until the plan was shown once. */
   origin?: Point
   mmPerPixel: number
+  /** Of the plan on the screen, in pixels. */
+  size?: { width: number; height: number }
   /** The project this view was fitted to. */
   projectId?: Id
   /** Corners of the underlay, once its image is loaded. */
@@ -60,6 +62,12 @@ export function showLevel(level: Level, width: number, height: number) {
       y: (top + bottom - height * mmPerPixel) / 2,
     },
   })
+}
+
+/** Shows the whole flat. */
+export function fitView(level: Level) {
+  const { size } = viewport.getState()
+  if (size) showLevel(level, size.width, size.height)
 }
 
 /** Zooms so that the plan point under the pointer stays there. */

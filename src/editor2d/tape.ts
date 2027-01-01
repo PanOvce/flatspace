@@ -53,7 +53,10 @@ export function snapTape(
     const angle = Math.atan2(point.y - from.y, point.x - from.x)
     const step = straight ? Math.PI / 4 : Math.PI / 2
     const turn = Math.round(angle / step) * step
-    const wanted = { x: Math.round(Math.cos(turn) * 1e9) / 1e9, y: Math.round(Math.sin(turn) * 1e9) / 1e9 }
+    const wanted = {
+      x: Math.round(Math.cos(turn) * 1e9) / 1e9,
+      y: Math.round(Math.sin(turn) * 1e9) / 1e9,
+    }
     const along = dot(sub(point, from), wanted)
     const ahead = { x: from.x + wanted.x * along, y: from.y + wanted.y * along }
     if (straight || distance(ahead, point) <= radius) {
@@ -62,11 +65,7 @@ export function snapTape(
     }
   }
   if (!straight) {
-    const corner = nearestOf(
-      point,
-      edges.flatMap(([a, b]) => [a, b]),
-      radius,
-    )
+    const corner = nearestOf(point, edges.flat(), radius)
     if (corner) return corner
   }
   if (from && direction) {
@@ -76,4 +75,3 @@ export function snapTape(
   const onEdges = edges.map(([a, b]) => nearestOnSegment(point, a, b).nearest)
   return nearestOf(point, onEdges, radius) ?? target
 }
-

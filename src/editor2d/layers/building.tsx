@@ -3,7 +3,7 @@ import type { Column, Id, PlanLayerProps, WallShape } from '@/contracts'
 import { selectable, service, useEditor, useIsSelected, useLevel, useProject } from '@/core'
 import { HIGHLIGHT, INK, Label, labelWidth, OpeningSymbol, onWall, toPath } from '../drawing'
 import { formatLength } from '../lengths'
-import { uprightAngle, screenAngle } from '../math'
+import { screenAngle, uprightAngle } from '../math'
 
 const useShapes = () => {
   const level = useLevel()
@@ -68,7 +68,10 @@ export function LabelsLayer(props: PlanLayerProps) {
 }
 
 /** Takes the clicks for one wall and shows that it is selected. */
-function WallSurface({ shape: { wallId, outline }, mmPerPixel }: PlanLayerProps & { shape: WallShape }) {
+function WallSurface({
+  shape: { wallId, outline },
+  mmPerPixel,
+}: PlanLayerProps & { shape: WallShape }) {
   const selected = useIsSelected('wall', wallId)
   return (
     <path
@@ -194,4 +197,3 @@ export function ColumnsLayer({ mmPerPixel }: PlanLayerProps) {
     </g>
   ))
 }
-

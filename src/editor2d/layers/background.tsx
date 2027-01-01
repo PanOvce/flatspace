@@ -13,7 +13,10 @@ export function GridLayer({ mmPerPixel }: PlanLayerProps) {
       <pattern id="plan-grid" width="1000" height="1000" patternUnits="userSpaceOnUse">
         {fine && (
           <path
-            d={Array.from({ length: 9 }, (_, i) => `M${(i + 1) * 100} 0V1000M0 ${(i + 1) * 100}H1000`).join('')}
+            d={Array.from(
+              { length: 9 },
+              (_, i) => `M${(i + 1) * 100} 0V1000M0 ${(i + 1) * 100}H1000`,
+            ).join('')}
             stroke="#e9e6dd"
             strokeWidth={mmPerPixel}
           />

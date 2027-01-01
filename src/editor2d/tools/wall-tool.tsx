@@ -36,7 +36,10 @@ function easyDirection(direction: Point): Point {
 }
 
 /** Where the next corner would go. */
-export function nextCorner({ corners, typed, pointer }: Chain, level: Level): SnapResult | undefined {
+export function nextCorner(
+  { corners, typed, pointer }: Chain,
+  level: Level,
+): SnapResult | undefined {
   if (!pointer) return undefined
   const last = corners.at(-1)?.point
   const snap: SnapResult = pointer.alt
@@ -52,7 +55,9 @@ export function nextCorner({ corners, typed, pointer }: Chain, level: Level): Sn
   const direction = unit(last, target)
   const exact = pointer.alt || snap.kind === 'node' || snap.kind === 'angle'
   const point = tidy(add(last, exact ? direction : easyDirection(direction), length))
-  const nodeId = Object.keys(level.nodes).find((id) => distance(level.nodes[id] as Point, point) < 1)
+  const nodeId = Object.keys(level.nodes).find(
+    (id) => distance(level.nodes[id] as Point, point) < 1,
+  )
   return { point, kind: nodeId ? 'node' : 'none', nodeId, guides: [[last, point]] }
 }
 

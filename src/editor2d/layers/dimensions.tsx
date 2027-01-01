@@ -59,7 +59,10 @@ export function useRoomSides() {
       room.wallSides.map(({ wallId, side }) => `${wallId}:${side}`),
     ),
   )
-  return (wallId: Id) => ({ left: sides.has(`${wallId}:left`), right: sides.has(`${wallId}:right`) })
+  return (wallId: Id) => ({
+    left: sides.has(`${wallId}:left`),
+    right: sides.has(`${wallId}:right`),
+  })
 }
 
 const keyOf = (a: Point, b: Point) => `${a.x},${a.y},${b.x},${b.y}`
