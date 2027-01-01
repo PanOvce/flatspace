@@ -161,11 +161,28 @@ export function simplify(loop: Point[]): Point[] {
 
 /**
  * Makes one outline of several pieces of floor, joined by lines without width. A room is one
- * outline in the contract, even when a partition almost cuts it in two.
+ * outline in the contract, even when a partition almost cuts it in two. Floor that is shut in by
+ * overlapping walls of an island belongs to the hole around it in the same way.
  */
-export function bridge(outlines: Point[][]): Point[] {
-  const rest = outlines.toSorted((a, b) => signedArea(b) - signedArea(a))
-  let whole = rest.shift() ?? []
+export function bridge({ outlines, holes }: { outlines: Point[][]; holes: Point[][] }): {
+  outline: Point[]
+  holes: Point[][]
+} {
+  const rings = holes.toSorted((a, b) => signedArea(b) - signedArea(a))
+  const [main = [], ...pieces] = outlines.toSorted((a, b) => signedArea(b) - signedArea(a))
+  const loose: Point[][] = []
+  for (const piece of pieces) {
+    const around = rings.findIndex((ring) => contains(ring, piece[0] as Point))
+    if (around < 0) loose.push(piece)
+    else rings[around] = join(rings[around] as Point[], [piece])
+  }
+  return { outline: join(main, loose), holes: rings }
+}
+
+/** Connects the nearest piece first, so that no connection crosses another piece. */
+function join(main: Point[], pieces: Point[][]): Point[] {
+  const rest = [...pieces]
+  let whole = main
   while (rest.length) {
     let best = { gap: Infinity, piece: 0, i: 0, j: 0 }
     rest.forEach((piece, index) => {

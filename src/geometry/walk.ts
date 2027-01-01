@@ -7,17 +7,7 @@
 import type { GeometryService, Id, Level, Point } from '@/contracts'
 import { floorPlan } from './floor-plan'
 import type { WallEnds } from './joints'
-import {
-  add,
-  type Box,
-  boxOf,
-  contains,
-  distance,
-  eachEdge,
-  leftOf,
-  project,
-  unit,
-} from './vector'
+import { add, type Box, boxOf, contains, distance, eachEdge, leftOf, project, unit } from './vector'
 
 type Options = Parameters<GeometryService['walk']>[3]
 type Solid = { outline: Point[]; box: Box; isWall: boolean }

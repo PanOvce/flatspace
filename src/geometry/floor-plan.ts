@@ -105,9 +105,11 @@ function measure(face: Face, ends: Map<Id, WallEnds>): Floor {
     return { outline, holes, area }
   }
   const walls = new Set(loops.flat().map(({ wall }) => wall))
-  const result = subtract(face.points, [...walls].map(outlineOf))
+  // An island is solid as a whole: the rooms inside it are not part of this one.
+  const islands = face.islands.map((island) => island.points)
+  const result = subtract(face.points, [...islands, ...[...walls].map(outlineOf)])
   const area = [...result.outlines, ...result.holes].reduce((sum, p) => sum + signedArea(p), 0)
-  return { outline: bridge(result.outlines), holes: result.holes, area: Math.max(0, area) }
+  return { ...bridge(result), area: Math.max(0, area) }
 }
 
 /** Holes lie inside the outline, and no two outlines touch. */
