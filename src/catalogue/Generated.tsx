@@ -15,13 +15,13 @@ function disposeMaterial(material: Material) {
 
 type PieceProps = { item: Item; id: string; geometry: BufferGeometry; part?: Part }
 
-function Piece({ id, geometry, material }: PieceProps & { material: Material }) {
+function Piece({ id, geometry, material, part }: PieceProps & { material: Material }) {
   return (
     <mesh
       geometry={geometry}
       material={material}
       // The 3D view reads which part was clicked from here.
-      userData={{ part: id }}
+      userData={part ? { part: id } : {}}
       castShadow={!material.transparent}
       receiveShadow
     />

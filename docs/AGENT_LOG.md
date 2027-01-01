@@ -311,7 +311,7 @@ Read from its source, not run. (2027-01-01)
 
 - `service('catalogue').createItem(typeId)` gives an item with its starting colours. A part missing from `item.parts` still has its own look (leaves, all parts of the 4 models).
 - Every registered item type appears in the list. An unknown `category` is shown as it is.
-- Meshes carry `userData.part`. Shapes that can't be coloured (soil, glass, pictures) carry a name that is not in the type's `parts`, so check before using it.
+- Meshes carry `userData.part`, except shapes that can't be coloured (soil, glass, pictures).
 - `light.position` is for the default size. The glowing globe and bulb cast no shadow, so a light inside them gets out. `lightOn` only changes the glow so far; lighting the room is feature P.
 - Textures run along the longest side of every board (`u`), for wood grain. If library woods have their grain along `v`, turn them by 90 degrees.
 - After changing how an item looks, run `node src/catalogue/thumbnails/render.ts`.
