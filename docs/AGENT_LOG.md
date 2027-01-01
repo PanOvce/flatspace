@@ -128,17 +128,42 @@ Read from its source, not run. (2027-01-01)
 
 ### A. geometry
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** joints for any number of walls, splitting at junctions and crossings, rooms with holes, room matching, snapping and walking. Tested on all samples and on 100 random flats with fixed seeds (300 during development). Dragging a corner of a flat with 112 walls takes 6.6 ms (median, normalizer plus all shapes; worst 11.5 ms), measured in Vitest on the shared PC.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Through `service('geometry')` only. Just add, move or delete walls; one normalizer, `geometry.walls-and-rooms` (order 10), does the rest. Normalizers that follow walls or rooms need a higher order.
+- A shape that didn't change stays the same object, so memoise on it. Dragging furniture changes none.
+- `holes` run clockwise, outlines counter-clockwise. `wallSides` lists only the outer walls of a room, not those of its holes.
+- `snap`: kind `angle` means "on a guide line", so also wall extensions and alignment with corners. `radius: 0` turns snapping off. The grid is 1 to 100 mm, depending on `radius`.
+- `walk` takes steps of any length; callers needn't cut them up.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- An opening across a split goes to the piece with more of it and slides clear of the joining wall. It gets narrower only if there is no room, and is removed below 100 mm.
+- The first piece of a split wall keeps the id. Zones are clipped and shifted. Texture `offset` is not adjusted, so a pattern can jump at the split.
+- Corners within 1 mm merge. An existing corner that didn't move wins over a moved or new one. Of duplicate walls, the older stays and takes over openings and items.
+- A tip that ends inside the wall it crosses is removed.
+- Rooms match by shared wall length, then size. Ceiling lamps move to the room they hang in after a split or merge.
+- Less than 0.01 m² of floor is not a room.
+- Higher walls run past lower ones, otherwise they have a notch above a half-height wall.
+- Openings are cut off inside a joint, because blocks there would turn inside out in 3D.
+- Half-height walls block walking; I read the brief that way. Walls and sills up to 200 mm are stepped over, and openings that end below 1.5 m block.
+
+**Surprises and dead ends:**
+
+- Offsetting a room's outline inwards fails for overlapping walls, and can give a small room a false positive area. `region.ts` cuts the walls out of the room instead, when the quick way fails.
+- A partition that ends at the face of a wall, not its centre line, doesn't divide the room. Snapping avoids this by catching the whole thickness of a wall. Detected walls (F, N) must reach the centre line within 1 mm.
+
+**Not done or not tested:**
+
+- A thick wall that pokes through a much shorter neighbour can leave a little floor under it (5 of 300 random flats, up to 1% of the room's area).
+- A room almost cut in two gets one outline whose parts are joined by a line without width. Not looked at in 3D.
+- Openings are not moved or shortened when their wall gets shorter; only their 3D blocks are cut off.
+- Projects are cleaned on the first edit of a wall, not when loaded.
+- Snapping and walking were tested with unit tests, not by hand. Speed was not measured in a browser.
 
 ### B. editor2d
 

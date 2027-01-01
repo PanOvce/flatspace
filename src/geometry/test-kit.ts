@@ -80,3 +80,30 @@ export function placeOnWall(level: Level, wallId: Id, side: 'left' | 'right', u:
     y: start.y + ((end.y - start.y) * u) / length,
   }
 }
+
+type Dice = ReturnType<typeof random>
+/** Loose grids make walls meet often, `1` makes them cross anywhere. */
+export const pointIn = (dice: Dice, grid: number): Pair => [
+  Math.round(dice.between(-4000, 4000) / grid) * grid,
+  Math.round(dice.between(-4000, 4000) / grid) * grid,
+]
+
+/** Up to 16 random walls, half of the time inside a square room. */
+export function randomFlat(seed: number) {
+  const dice = random(seed)
+  const grid = dice.pick([1000, 500, 1])
+  const lines: Parameters<typeof drawn>[0] =
+    dice.next() < 0.5 ? box('o', [-4500, -4500], [4500, 4500]) : {}
+  const count = 3 + Math.floor(dice.next() * 14)
+  for (let i = 0; i < count; i++) {
+    const thickness = dice.pick([60, 100, 120, 250, 400])
+    const height = dice.next() < 0.15 ? { height: 1100 } : {}
+    lines[`w${i}`] = [pointIn(dice, grid), pointIn(dice, grid), { thickness, ...height }]
+  }
+  return { dice, grid, ...drawn(lines) }
+}
+
+export const wallPoints = (level: Level, id: string) => {
+  const wall = level.walls[id] as Wall
+  return [level.nodes[wall.from], level.nodes[wall.to]] as [Point, Point]
+}
