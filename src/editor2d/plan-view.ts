@@ -30,7 +30,7 @@ const EMPTY = [
   { x: 8000, y: 6000 },
 ]
 /** Space for the toolbars and panels around the plan, and its dimension lines, in pixels. */
-const MARGIN = { left: 170, right: 310, top: 100, bottom: 110 }
+const MARGIN = { left: 170, right: 310, top: 100, bottom: 150 }
 /** On small screens the plan goes below the panels instead. */
 const LEAST_SPACE = 400
 
