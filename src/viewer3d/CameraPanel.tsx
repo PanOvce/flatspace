@@ -15,7 +15,9 @@ const Slider = ({ label, text, value, range: [min, max, step], onChange }: Slide
   <label className="flex flex-col gap-1">
     <span className="flex justify-between">
       {label}
-      <output className="text-black/60 tabular-nums">{text}</output>
+      <span aria-hidden="true" className="text-black/60 tabular-nums">
+        {text}
+      </span>
     </span>
     <input
       type="range"

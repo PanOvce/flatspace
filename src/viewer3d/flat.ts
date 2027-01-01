@@ -16,10 +16,9 @@ import { service } from '@/core'
 import { casingWidths, hingeOf, type OpeningSpec, openAngle } from './openings'
 import { add, along, distance, mix, unit } from './plane'
 import { type Board, SKIRTING_HEIGHT, skirtingBoards } from './skirting'
-import { type WallSlice, wallSlices } from './walls'
 
 export type FlatWall = {
-  slices: WallSlice[]
+  shape: WallShape
   /** The side whose finish also covers the wall's ends and the insides of its openings. */
   edge: Side
   /** Lower than the ceiling, so its top is visible. */
@@ -71,7 +70,6 @@ function roomFinder(level: Level) {
 }
 
 export function describeFlat(level: Level, defaults: Defaults): Flat {
-  const slices = wallSlices(level, defaults)
   const roomShapes = service('geometry').roomShapes(level)
   const wallShapes = service('geometry').wallShapes(level, defaults)
   const roomBeside = roomFinder(level)
@@ -114,7 +112,7 @@ export function describeFlat(level: Level, defaults: Defaults): Flat {
     const ceiling = Math.max(ceilingOf(rooms.left), ceilingOf(rooms.right))
     const low = shape.height < ceiling - 1
     flat.walls[wallId] = {
-      slices: slices[wallId] ?? [],
+      shape,
       edge: !rooms.left && rooms.right ? 'right' : 'left',
       low,
     }
@@ -208,14 +206,18 @@ export function describeFlat(level: Level, defaults: Defaults): Flat {
 /** Takes the entries of `previous` that are equal to those of `next`, so they keep their identity. */
 export function keepUnchanged(previous: Flat | undefined, next: Flat): Flat {
   if (!previous) return next
-  const keep = <T>(old: Record<Id, T>, fresh: Record<Id, T>): Record<Id, T> =>
-    Object.fromEntries(
+  const keep = <T>(old: Record<Id, T>, fresh: Record<Id, T>): Record<Id, T> => {
+    const merged = Object.fromEntries(
       Object.entries(fresh).map(([id, value]) => {
         const before = old[id]
         const same = before !== undefined && JSON.stringify(before) === JSON.stringify(value)
         return [id, same ? before : value]
       }),
     )
+    const ids = Object.keys(merged)
+    const same = ids.length === Object.keys(old).length && ids.every((id) => merged[id] === old[id])
+    return same ? old : merged
+  }
   return {
     walls: keep(previous.walls, next.walls),
     rooms: keep(previous.rooms, next.rooms),

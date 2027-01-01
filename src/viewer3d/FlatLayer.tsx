@@ -1,5 +1,6 @@
 /** The flat itself: walls, floors, ceilings, openings, columns and skirting boards. */
 import { memo } from 'react'
+import { MeshBasicMaterial } from 'three'
 import {
   type Column,
   type Id,
@@ -15,14 +16,7 @@ import {
 } from '@/contracts'
 import { activeLevel, paint, projectStore, select, useLevel, useProject } from '@/core'
 import { Door } from './Door'
-import {
-  type Flat,
-  type FlatGap,
-  type FlatOpening,
-  type FlatWall,
-  flatOf,
-  openingAt,
-} from './flat'
+import { type Flat, type FlatGap, type FlatOpening, type FlatWall, flatOf, openingAt } from './flat'
 import { MeshBuilder } from './mesh-builder'
 import { onClick, selectOnClick, TRIM, useBuilt, useMaterials } from './mesh-hooks'
 import { columnGeometry, glass, windowParts } from './openings'
@@ -44,8 +38,8 @@ const WallMesh = memo(({ id, shape, wall }: WallProps) => {
   const { forSurface } = useMaterials()
   const { left, right } = wall
   const { geometry } = useBuilt(
-    () => ({ geometry: wallGeometry(shape.slices, left.zones, right.zones) }),
-    [shape, left.zones, right.zones],
+    () => ({ geometry: wallGeometry(shape.shape, left.zones, right.zones) }),
+    [shape.shape, left.zones, right.zones],
   )
   const edge = wall[shape.edge].base
   const uses = [left.base, right.base, edge, shape.low ? edge : WALL_TOP]
@@ -59,7 +53,13 @@ const WallMesh = memo(({ id, shape, wall }: WallProps) => {
         if (slot === WALL_SLOTS.edge || slot === WALL_SLOTS.top) {
           const { project } = projectStore.getState()
           const level = activeLevel(project)
-          const opening = openingAt(flatOf(level, project.defaults), level, id, worldToPlan(point), point.y * 1000)
+          const opening = openingAt(
+            flatOf(level, project.defaults),
+            level,
+            id,
+            worldToPlan(point),
+            point.y * 1000,
+          )
           select(
             opening ? { kind: 'opening', id: opening } : { kind: 'wall', id, side: shape.edge },
           )
@@ -202,6 +202,27 @@ const OpeningObject = memo(
   },
 )
 
+const ROOF_GAP = 100
+const shadowOnly = new MeshBasicMaterial({ colorWrite: false, depthWrite: false })
+
+/**
+ * An invisible roof that only casts a shadow. Ceilings have no thickness, and shadows start a few
+ * centimetres behind what casts them, so the sun would shine in along the top of the walls.
+ */
+const Roof = memo(({ walls, rooms }: Pick<Flat, 'walls' | 'rooms'>) => {
+  const { geometry } = useBuilt(() => {
+    const builder = new MeshBuilder()
+    for (const { shape, low } of Object.values(walls)) {
+      if (!low) builder.flat(0, shape.outline, [], shape.height + ROOF_GAP, 'down')
+    }
+    for (const { outline, holes, height } of Object.values(rooms)) {
+      builder.flat(0, outline, holes, height + ROOF_GAP, 'down')
+    }
+    return { geometry: builder.build() }
+  }, [walls, rooms])
+  return <mesh geometry={geometry} material={shadowOnly} castShadow />
+})
+
 const ColumnMesh = memo(({ id, column }: { id: Id; column: Column }) => {
   const { forSurface } = useMaterials()
   const { position, size, rotation, finish } = column
@@ -254,6 +275,7 @@ export function FlatLayer() {
           </group>
         )
       })}
+      <Roof walls={flat.walls} rooms={flat.rooms} />
       {Object.entries(flat.skirting).map(([id, { boards }]) => (
         <Skirting key={id} boards={boards} />
       ))}
