@@ -13,7 +13,7 @@ Shared memory for everyone working on Flatspace, people and agents. The plan is 
 Rules:
 
 - Edit **only your own section**. That is what lets agents write here at the same time without conflicts.
-- Only the coordinator edits *Shared knowledge*, and puts urgent findings on `main` immediately so that running agents can fetch them.
+- Only the coordinator edits *Shared knowledge*, by pull request. Urgent findings also go straight to the running agents, because only the owner merges to `main`.
 - Write what the code doesn't show: why, what failed, what surprised you. Don't list changed files.
 - Say what was **not** tested or finished. Mark guesses as guesses.
 - Correct outdated notes instead of adding a contradicting one.
@@ -22,14 +22,17 @@ Rules:
 
 ## Where we stopped (2027-01-01)
 
-The plan is reviewed and no code is written. The owner is moving the work to a different machine, because this one can't get more memory.
+**Still planning: don't write code until the owner says to start Wave 0.** No code is written. The work has moved to a new machine, which is ready.
 
 Before starting Wave 0:
 
-- [ ] New machine: Node 24, pnpm, git access to the repository. About 4 GB of memory for one agent, 16 GB for six. Measure it there; the limits noted below are for the old machine.
-- [ ] Copy the existing app (`flatspace-reference/`) to the new machine, outside this repository, and update its path in PLAN.md 2.8 and below.
-- [ ] Owner's answer: may agents commit, push and open pull requests?
-- [ ] Owner's answer: should Wave 0 be a tiny working app (draw one room, see it in 3D, add a box, colour it, save) instead of an empty one? Recommended, because it tests the contracts before 13 agents rely on them.
+- [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
+- [x] Existing app copied to the new machine, outside this repository.
+- [x] Owner's answer: agents may commit, push and open pull requests. Only the owner merges to `main`.
+- [x] Owner's answer: Wave 0 is a tiny working app, see PLAN.md 5.1.
+- [ ] Owner's answer: could this ever be commercial, and is English the right first language? See PLAN.md 8. Neither blocks Wave 0.
+- [ ] Owner merges the plan to `main`.
+- [ ] Owner says to start.
 
 ## Shared knowledge
 
@@ -37,10 +40,13 @@ Facts that affect more than one package. Format: fact, why it matters, source, d
 
 ### Tools and versions
 
-- **Node 22 or newer is required; we use 24.** Vitest 5 and pdfjs-dist 6 don't support Node 20, and this machine has 20.19. (npm, 2027-01-01)
+- **Node 22 or newer is required; we use 24.** Vitest 5 and pdfjs-dist 6 don't support Node 20. On Windows, winget's `OpenJS.NodeJS.LTS` now installs 26, so ask for version 24. (npm and winget, 2027-01-01)
 - **Keep three.js at 0.188.** `postprocessing` 6.39.7 accepts only versions below 0.189, so upgrade both together. (npm, 2027-01-01)
 - **Use Biome, not ESLint.** `typescript-eslint` 8.79 supports TypeScript only below 6.1, and we use 7.1. (npm, 2027-01-01)
 - **Stay on React Three Fiber 9.** Version 10 is still in beta. (npm, 2027-01-01)
+- **Keep React below 19.4.** React Three Fiber 9.8.2 doesn't accept 19.4 or later. (npm, 2027-01-01)
+- **OpenCV.js needs an early test.** The current `@techstark/opencv-js` is 5.0.0-release.1, the start of a new major version. Package F decides between it and an older version. (npm, 2027-01-01)
+- **The planned packages install together** with pnpm 12.31. Nothing was built or run with them, and the trial install was removed. (2027-01-01)
 
 ### Licences
 
@@ -49,13 +55,14 @@ Facts that affect more than one package. Format: fact, why it matters, source, d
 
 ### Environment
 
-- **This machine has 2 cores and 768 MB of memory.** Don't run parallel builds or local browser tests on it. (measured 2027-01-01)
+- **The machine runs Windows 11 with 8 cores and 32 GB of memory, about 14 GB of it free.** Plan for 6 agents at once. (measured 2027-01-01)
+- **A program started before git, Node or pnpm was installed doesn't find them**, because it keeps its old PATH. Restart it. (2027-01-01)
 
 ### Existing app
 
 Read from its source, not run. (2027-01-01)
 
-- **Location:** `/home/developer/flatspace-reference/flat`, outside this repository. Never copy its model data (`model.js`, `occlusion.js`) here: it is a real home with branded furniture.
+- **Location:** `flatspace-reference/flat` in the owner's home folder, outside this repository. Never copy its model data (`model.js`, `occlusion.js`) here: it is a real home with branded furniture.
 - **Worth porting:** walk and collision (`app.js`), surface placement and item support (`assets.js`), ambient occlusion and refining at rest (`render.js`).
 - **Written for one flat, don't copy as is:** window, sun-patch and bulb positions inside the shader in `surface()`; room limits in `room()` and `clearAt()`; door hinges.
 - **It needs three.js r160 globals.** Our version is 0.188 with modules, so check colour output after porting shaders.
@@ -63,6 +70,8 @@ Read from its source, not run. (2027-01-01)
 
 ### Decisions
 
+- **Agents may commit, push and open pull requests; only the owner merges to `main`, decided by the owner.** (2027-01-01)
+- **Wave 0 is a tiny working app, decided by the owner.** Draw one room, see it in 3D, add a box, colour it, save. (2027-01-01)
 - **v1 has straight walls, flat ceilings and one floor, decided by the owner.** Sloped ceilings, curved walls and more floors come later; don't make choices that block them. (2027-01-01)
 - **The goal is a generic website that can design any flat, stated by the owner.** Never hard-code anything about one flat. (2027-01-01)
 - **Out of scope, decided by the owner:** shopping list and prices, dimensioned PDF floor plan, snapping to lines inside PDFs, DXF import. Don't build or prepare for these. (2027-01-01)

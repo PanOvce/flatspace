@@ -145,7 +145,7 @@ What having no backend costs: no accounts, no sync between devices, no live coll
 
 ### 2.8 What we reuse from the existing app
 
-The owner has a working viewer for one flat modelled in Blender (plain JavaScript, three.js r160). It is kept outside this public repository, in `/home/developer/flatspace-reference/flat`. We port the useful parts to TypeScript instead of extending it, because it has no wall editing and much of it is written for that one flat.
+The owner has a working viewer for one flat modelled in Blender (plain JavaScript, three.js r160). It is kept outside this public repository, in `flatspace-reference/flat` in the owner's home folder. We port the useful parts to TypeScript instead of extending it, because it has no wall editing and much of it is written for that one flat.
 
 | Part | Plan |
 |---|---|
@@ -168,7 +168,7 @@ Versions checked against npm on 2027-01-01.
 | Language | TypeScript 7.1, strict | The geometry and file-format code need it |
 | Build | Vite 8.4 | Plain static output; no server framework needed |
 | Packages | pnpm | Parallel checkouts share one package store, saving disk and install time |
-| UI | React 19.3 | Best ecosystem for 3D editors through React Three Fiber |
+| UI | React 19.3 | Best ecosystem for 3D editors through React Three Fiber. Stay below 19.4, see 3.1 |
 | 3D | three.js 0.188, React Three Fiber 9.8, drei 10.7 | Native GLB support, mature controls and helpers |
 | Effects | postprocessing 6.39 and its React wrapper | Selection outlines and edge smoothing; the existing app's ambient occlusion is ported into it |
 | 2D editor | Plain SVG rendered by React | See 3.1 |
@@ -180,7 +180,7 @@ Versions checked against npm on 2027-01-01.
 | Translations | i18next | English first, other languages added as text files |
 | Colour picker | react-colorful | Tiny and accessible |
 | PDF reading | pdfjs-dist 6 | Loaded only when importing |
-| Wall detection | OpenCV.js in a Web Worker | Loaded only on **Detect walls** (about 15 MB unpacked) |
+| Wall detection | OpenCV.js in a Web Worker | Loaded only on **Detect walls** (about 15 MB unpacked). Version to be chosen, see 3.1 |
 | Tests | Vitest 5, Playwright | Geometry unit tests; real-browser flows |
 | Lint and format | Biome 2 | See 3.1 |
 | Hosting | GitHub Pages | Free for this public repository; no extra account |
@@ -192,8 +192,10 @@ Versions checked against npm on 2027-01-01.
 - **No boolean geometry engine.** Each wall is split at its openings and built from simple blocks. That is faster and more reliable than cutting holes in meshes. Arched openings would be the reason to add one.
 - **No physics engine.** Walking only needs a circle against wall lines in 2D.
 - **Biome instead of ESLint.** `typescript-eslint` currently supports TypeScript only below 6.1.
-- **Node 24 for development.** Vitest 5 and pdfjs 6 need Node 22 or newer. This machine has 20.19, so it needs an upgrade first.
+- **Node 24 for development.** Vitest 5 and pdfjs 6 need Node 22 or newer.
 - **three.js pinned to 0.188.** The current `postprocessing` release does not accept 0.189 or later, so the two must be upgraded together.
+- **React kept below 19.4.** React Three Fiber 9.8 does not accept 19.4 or later.
+- **OpenCV.js version still open.** The current `@techstark/opencv-js` is 5.0.0-release.1, the start of a new major version. Package F tries it first and falls back to an older version if it is unreliable.
 
 ### 3.2 Bundled models and textures
 
@@ -328,18 +330,20 @@ Foundation ──┬──► A..L, each in its own folder ──┬──► fe
 
 ### 5.1 Wave 0: foundation (one agent)
 
-This is what makes the rest parallel, so it gets extra care:
+Wave 0 delivers a **tiny working app**, not an empty one: draw one room, see it in 3D, add a box, colour it, and find it still there after a reload. This tests the contracts before 13 packages rely on them.
+
+It is what makes the rest parallel, so it gets extra care:
 
 - Project setup with **every dependency already installed**, so packages don't fight over the lockfile.
 - The document format, store, commands and undo.
 - **Contracts**: a typed interface for every module in 4.2, including the conventions that usually cause bugs: units, axis directions, which side of a wall is "left", where an item's origin is.
-- **A simple stand-in for every module**, so the app runs from the first day and no package waits for another.
+- **A simple stand-in for every module**, so the app runs from the first day and no package waits for another. The ones the tiny app uses really work, in their simplest form; the rest do nothing yet. Wave 1 replaces them.
 - **Registries** for tools, panels, 3D layers and item types. Modules add themselves through their own folder instead of editing shared files.
 - **Sample flats** as test data: a rectangle, a two-room L-shape, a furnished flat, and a deliberately awkward one. Every module must work on all of them.
 - An `AGENTS.md` file (also loaded by `CLAUDE.md`) that points every agent to the plan, the rules and the agent log.
 - Checks on every push, automatic deployment, and a rule that modules import each other only through contracts.
 
-**Done when** the app runs on stand-ins, checks pass, and a trial module can be added without touching a shared file.
+**Done when** a browser test completes the tiny app's steps from drawing to reload, checks pass, and a trial module can be added without touching a shared file.
 
 ### 5.2 Wave 1: independent modules (up to 13 agents)
 
@@ -390,24 +394,22 @@ More agents cannot shorten this chain. To keep it moving, B, C, I and J start fi
 
 1. One package, one branch, one separate checkout, one pull request.
 2. An agent edits only its own folders. Wave 2 agents work in `features/<name>/` and plug in through the registries; if an existing module needs changing, the coordinator makes that change or assigns it to one agent. `contracts/`, `core/`, `app/` and `package.json` belong to the **coordinator**.
-3. Need a contract change or a new dependency? Ask the coordinator, who makes it on `main` in a way that doesn't break others.
-4. Merge each package as soon as it passes, in any order. `main` always runs.
+3. Need a contract change or a new dependency? Ask the coordinator, who opens a small pull request for it that doesn't break others.
+4. **Agents commit, push and open pull requests; only the owner merges to `main`.** Packages can be merged in any order once their checks pass. `main` always runs. Work that depends on an unmerged package waits for it, so the coordinator tells the owner which pull requests are holding others up.
 5. The coordinator checks the combined app after every merge, since modules that pass alone can still fail together.
-6. Every agent reads [AGENT_LOG.md](AGENT_LOG.md) before starting and fills in its own section before its pull request. Findings that affect others go to the coordinator immediately, who adds them to *Shared knowledge* on `main`.
+6. Every agent reads [AGENT_LOG.md](AGENT_LOG.md) before starting and fills in its own section before its pull request. Findings that affect others go to the coordinator immediately, who tells the running agents directly and adds them to *Shared knowledge* by pull request.
 
 ### 5.7 Machine capacity
 
-Agents are limited by memory more than by planning. This machine has **2 CPU cores and 768 MB of memory**, and about half of its 1 GB swap is already in use. That is not enough for parallel work, and may be too little for even one agent running builds and tests.
+Agents are limited by memory more than by planning. The machine has **8 CPU cores and 32 GB of memory**, of which about 14 GB was free in normal use (measured 2027-01-01). **Plan for 6 agents at once**, and more only if other programs are closed.
 
 Planning estimate, to be measured during Wave 0: about 2 GB per active agent. Agents spend much of their time waiting for the cloud model, so they can share cores; too few cores is slow, too little memory crashes.
 
-| Memory / cores | Agents at once | Wave 1 |
+| Free memory | Agents at once | Wave 1 |
 |---|---|---|
-| 768 MB / 2 (now) | 1 at most | One by one |
-| 4 GB / 2 | 1 | One by one; enough for Wave 0 |
-| 8 GB / 4 | 3 | Five rounds |
-| **16 GB / 4 or more (recommended)** | **6** | **Three rounds, the last one short** |
-| 32 GB / 8 or more | 13 | One round |
+| 6 GB | 3 | Five rounds |
+| **About 14 GB (now)** | **6** | **Three rounds, the last one short** |
+| 26 GB or more | 13 | One round |
 
 To keep the load down, full browser tests run in GitHub Actions; agents run type checks and only their own module's tests locally.
 
@@ -415,7 +417,7 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 
 | When | What you can try |
 |---|---|
-| After Wave 0 | Empty app at a public URL |
+| After Wave 0 | Tiny working app at a public URL: draw a room, see it in 3D, add and colour a box |
 | A, B, C, D and L merged | Draw your flat to exact dimensions, view it in 3D, reload without losing it |
 | M and R merged | Walk through a furnished flat that includes your own `.glb` model |
 | The rest of Wave 2 merged | Import a plan, restyle everything, build a kitchen: all v1 features |
@@ -448,4 +450,8 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 1. **Will this ever be commercial?** I assumed it might be, so everything bundled allows it. If it is strictly personal, trained wall-detection models become an option.
 2. **Interface language?** I assumed English, with text kept in translation files so others can be added.
 
-Decided: v1 has straight walls, flat ceilings and one floor. Sloped ceilings, curved walls and several floors come later (2027-01-01).
+Decided (2027-01-01):
+
+- v1 has straight walls, flat ceilings and one floor. Sloped ceilings, curved walls and several floors come later.
+- Agents may commit, push and open pull requests. Only the owner merges to `main`.
+- Wave 0 delivers a tiny working app, see 5.1.
