@@ -10,7 +10,7 @@ import {
   type WallShape,
 } from '@/contracts'
 import { service } from '@/core'
-import { add, type Body, distance, dot, footprint, sub } from './shapes'
+import { add, type Body, distance, dot, footprint, sub, TOUCH } from './shapes'
 
 /** One side of a wall, in the wall side coordinates of the conventions. */
 export type Face = {
@@ -31,8 +31,8 @@ export type Face = {
   end: number
   /** Up to the ceiling of the room on this side, or the top of a lower wall. */
   height: number
-  /** Whether there is a room on this side. */
-  indoors: boolean
+  /** The room on this side. */
+  roomId?: Id
   /** Parts of the wall that are there, in u. */
   solid: { start: number; end: number; bottom: number; top: number }[]
   run: Run
@@ -56,8 +56,8 @@ export type Run = {
 }
 
 export type Solid = Body & {
-  /** For walls: a point on the centre line and the direction to its left. */
-  wall?: { id: Id; origin: Point; left: Point }
+  /** For walls: the `from` node, the directions to the left and to `to`, and this piece. */
+  wall?: { id: Id; origin: Point; left: Point; along: Point; start: number; end: number }
 }
 
 export type Scene = {
@@ -65,8 +65,8 @@ export type Scene = {
   level: Level
   defaults: Defaults
   faces: Face[]
-  /** Walls with their openings cut out, and columns. */
-  solids: Solid[]
+  /** What is solid somewhere between two heights: walls without their openings, and columns. */
+  solids(bottom: number, top: number): Solid[]
   /** Walls as if they had no openings, and columns. */
   barriers: Solid[]
   face(wallId: Id, side: Side): Face | undefined
@@ -114,11 +114,24 @@ function build(level: Level, defaults: Defaults): Scene {
   joinFaces(faces, level)
   const byKey = new Map(faces.map((face) => [`${face.wallId}:${face.side}`, face]))
   const columns = Object.values(level.columns).map(columnBody)
+  const solids = new Map<string, Solid[]>()
   return {
     level,
     defaults,
     faces,
-    solids: [...shapes.flatMap((shape) => wallBodies(shape, shape.blocks)), ...columns],
+    solids(bottom, top) {
+      const key = `${bottom}:${top}`
+      let found = solids.get(key)
+      if (!found) {
+        found = [
+          ...shapes.flatMap((shape) => wallBodies(shape, piecesBetween(shape.blocks, bottom, top))),
+          ...columns.filter((column) => column.top > bottom + TOUCH),
+        ]
+        if (solids.size > 30) solids.clear()
+        solids.set(key, found)
+      }
+      return found
+    },
     barriers: [
       ...shapes.flatMap((shape) =>
         wallBodies(shape, [{ start: 0, end: shape.length, bottom: 0, top: shape.height }]),
@@ -132,6 +145,21 @@ function build(level: Level, defaults: Defaults): Scene {
       return id === undefined ? undefined : level.rooms[id]?.ceilingHeight
     },
   }
+}
+
+/** The wall as something between these heights meets it: in one piece above and below a window. */
+function piecesBetween(blocks: WallShape['blocks'], bottom: number, top: number) {
+  const pieces: WallShape['blocks'] = []
+  for (const block of [...blocks].sort((a, b) => a.start - b.start)) {
+    if (Math.min(block.top, top) - Math.max(block.bottom, bottom) <= TOUCH) continue
+    const last = pieces.at(-1)
+    if (last && block.start <= last.end + TOUCH) {
+      last.end = Math.max(last.end, block.end)
+      last.bottom = Math.min(last.bottom, block.bottom)
+      last.top = Math.max(last.top, block.top)
+    } else pieces.push({ ...block })
+  }
+  return pieces
 }
 
 const columnBody = ({ position, size, rotation }: Column): Solid => ({
@@ -169,7 +197,7 @@ function faceOf(
     start,
     end,
     height: Math.min(shape.height, ceiling),
-    indoors: roomId !== undefined,
+    roomId,
     solid: shape.blocks.map(({ start, end, bottom, top }) => ({
       ...(side === 'right'
         ? { start, end }
@@ -185,7 +213,8 @@ function faceOf(
 
 /** Finds what continues in a straight line, as walls (`next`) and as visible faces (`run`). */
 function joinFaces(faces: Face[], level: Level) {
-  const point = (face: Face, u: number) => add(add(face.origin, face.along, u), face.normal, face.half)
+  const point = (face: Face, u: number) =>
+    add(add(face.origin, face.along, u), face.normal, face.half)
   const visible = new Map<Face, Face>()
   const continued = new Set<Face>()
   for (const face of faces) {
@@ -248,6 +277,6 @@ function wallBodies(shape: WallShape, blocks: WallShape['blocks']): Solid[] {
     ],
     bottom,
     top,
-    wall: { id: shape.wallId, origin: from, left },
+    wall: { id: shape.wallId, origin: from, left, along, start, end },
   }))
 }

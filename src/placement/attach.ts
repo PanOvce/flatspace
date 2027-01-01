@@ -81,4 +81,3 @@ export function carriersOf(items: Record<Id, Item>, attachedTo?: Attachment): Se
   }
   return found
 }
-

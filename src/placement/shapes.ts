@@ -113,7 +113,8 @@ export const overlapping = (a: Point[], b: Point[]) => {
   return true
 }
 
-export const colliding = (a: Body, b: Body) => sameHeights(a, b) && overlapping(a.outline, b.outline)
+export const colliding = (a: Body, b: Body) =>
+  sameHeights(a, b) && overlapping(a.outline, b.outline)
 
 export type Stretch = { enter: number; exit: number }
 
