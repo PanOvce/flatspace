@@ -6,8 +6,9 @@
  * surfaces. On top of that, every window, open doorway and remaining lamp shines from its own
  * direction on what it can see. This looks like light that bounced, without simulating it.
  */
-import { type Barrier, type Gap, inRoom, type Space, type Spot, sees } from './space'
+
 import type { Lamp } from './lamps'
+import { type Barrier, type Gap, inRoom, type Space, type Spot, sees } from './space'
 import type { Rgb, SunState } from './sun'
 
 const SKY: Rgb = [0.95, 0.99, 1.04]
@@ -157,7 +158,15 @@ export function daylight(
 }
 
 /** Adds light from a direction to spherical harmonics, in the order three.js uses. */
-function shine(out: Float32Array, at: number, x: number, y: number, z: number, light: Rgb, scale: number) {
+function shine(
+  out: Float32Array,
+  at: number,
+  x: number,
+  y: number,
+  z: number,
+  light: Rgb,
+  scale: number,
+) {
   const basis = [
     0.282095,
     0.488603 * y,
@@ -252,4 +261,3 @@ export function brightness(sh: ArrayLike<number>, at: number, normal: Rgb): Rgb 
     return Math.max(0, sum) / Math.PI
   }) as Rgb
 }
-

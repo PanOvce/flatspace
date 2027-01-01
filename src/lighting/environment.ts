@@ -4,8 +4,8 @@
  */
 import {
   DataTexture,
-  EquirectangularReflectionMapping,
   DataUtils,
+  EquirectangularReflectionMapping,
   HalfFloatType,
   LinearFilter,
   PMREMGenerator,

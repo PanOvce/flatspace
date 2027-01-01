@@ -106,7 +106,7 @@ export class Pipeline {
     if (uniform) uniform.value = value
   }
   private vector(material: ShaderMaterial, name: string, x: number, y: number) {
-    ;(material.uniforms[name]?.value as Vector2).set(x, y)
+    this.set(material, name, new Vector2(x, y))
   }
 
   /** Follows the canvas size and the quality. */
@@ -171,9 +171,7 @@ export class Pipeline {
       const depth = this.picture.depthTexture as Texture
       this.set(this.occlusionPass, 'tDepth', depth)
       this.set(this.occlusionPass, 'phase', index * 2.399963)
-      ;(this.occlusionPass.uniforms.inverseProjection?.value as Matrix4).copy(
-        projectionMatrixInverse,
-      )
+      this.set(this.occlusionPass, 'inverseProjection', projectionMatrixInverse)
       this.run(this.occlusionPass, this.occlusion)
       this.set(this.blurPass, 'tOcclusion', this.occlusion.texture)
       this.run(this.blurPass, this.blurred)

@@ -68,7 +68,9 @@ export function casterGeometry(
       }
     }
   }
-  for (const [id, { kind, wallId, offset, width, height, sill }] of Object.entries(level.openings)) {
+  for (const [id, { kind, wallId, offset, width, height, sill }] of Object.entries(
+    level.openings,
+  )) {
     const shape = shapes[wallId]
     if (kind !== 'door' || openDoors[id] || !shape) continue
     const at = slicer(shape)
@@ -83,7 +85,12 @@ export function casterGeometry(
     const vectors = (points: Point[]) => points.map((p) => new Vector2(p.x, p.y))
     const all = [outline, ...holes].flat()
     for (const [a, b, c] of ShapeUtils.triangulateShape(vectors(outline), holes.map(vectors))) {
-      triangle(all[a as number] as Point, all[b as number] as Point, all[c as number] as Point, height)
+      triangle(
+        all[a as number] as Point,
+        all[b as number] as Point,
+        all[c as number] as Point,
+        height,
+      )
     }
     for (const ring of [outline, ...holes]) {
       ring.forEach((p, i) => {

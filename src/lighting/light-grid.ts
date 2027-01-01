@@ -43,7 +43,11 @@ export class LightGrid extends Light {
   write(nx: number, ny: number, nz: number, cells: Float32Array) {
     const depth = BLOCKS * (nz + 2)
     let texture = this.texture
-    if (texture?.image.width !== nx || texture.image.height !== ny || texture.image.depth !== depth) {
+    if (
+      texture?.image.width !== nx ||
+      texture.image.height !== ny ||
+      texture.image.depth !== depth
+    ) {
       texture?.dispose()
       texture = new Data3DTexture(new Uint16Array(nx * ny * depth * 4), nx, ny, depth)
       texture.format = RGBAFormat
