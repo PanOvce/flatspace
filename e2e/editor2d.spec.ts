@@ -89,7 +89,7 @@ test('dragging a wall resizes the room in one step, and Escape cancels', async (
   await expect(width('388')).toHaveCount(2)
   await drag(page, [4000, 1500], [5000, 1600])
   await expect(width('488')).toHaveCount(2)
-  await expect(width('288')).toHaveCount(2)
+  await expect(width('288')).toHaveCount(3) // Both sides of the room, and the selected wall.
   await undo(page)
   await expect(width('388')).toHaveCount(2)
   await drag(page, [4000, 1500], [5000, 1600], false)
@@ -287,9 +287,41 @@ test('zoom, pan and zoom to fit', async ({ page }) => {
 })
 
 test('shows the imported plan under the walls', async ({ page }) => {
-  await page.goto('/?sample=rectangle')
-  await expect(all(page, 'wall')).toHaveCount(4)
-  await expect(plan(page).locator('image')).toHaveCount(0)
+  await page.goto('/')
+  await tool(page, 'Wall')
+  await clickAt(page, 1000, 1000)
+  await clickAt(page, 1000, 3000)
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible()
+  // There is no import yet, so this writes what it will save straight into the database.
+  await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(40, 30)
+    canvas.getContext('2d')?.fillRect(0, 0, 40, 30)
+    const file = await canvas.convertToBlob()
+    const done = <T>(request: IDBRequest<T>) =>
+      new Promise<T>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+    const database = await done(indexedDB.open('flatspace'))
+    const stores = database.transaction(['projects', 'assets'], 'readwrite')
+    await done(stores.objectStore('assets').put({ id: 'plan', file }))
+    const [project] = await done(stores.objectStore('projects').getAll())
+    const offset = { x: 2000, y: 1000 }
+    project.data.levels[0].underlay = { assetId: 'plan', mmPerPixel: 100, rotation: 90, offset }
+    await done(stores.objectStore('projects').put(project))
+    database.close()
+  })
+  await page.reload()
+  const image = plan(page).locator('image')
+  await expect(image).toHaveAttribute('width', '40')
+  // A quarter turn counter-clockwise around its top left corner: it now reaches upwards.
+  const box = await image.boundingBox()
+  const [left, bottom] = await at(page, 2000, 1000)
+  const [right, top] = await at(page, 5000, -3000)
+  expect(box?.x).toBeCloseTo(left, 0)
+  expect(box?.y).toBeCloseTo(top, 0)
+  expect(box?.width).toBeCloseTo(right - left, 0)
+  expect(box?.height).toBeCloseTo(bottom - top, 0)
 })
 
 for (const sample of ['two-rooms', 'furnished', 'awkward']) {
