@@ -1,57 +1,46 @@
-/** STAND-IN (package I, feature M): a click puts the item in the middle of a room. */
 import { useTranslation } from 'react-i18next'
-import type { Point } from '@/contracts'
-import {
-  activeLevel,
-  editorStore,
-  newId,
-  projectStore,
-  registries,
-  select,
-  service,
-  useRegistry,
-} from '@/core'
-import { Button } from '@/ui/controls'
+import type { ItemType } from '@/contracts'
+import { useRegistry } from '@/core'
+import { addItem } from './add-item'
+import { thumbnailOf } from './starter-set'
 
-/** The selected room, otherwise the largest one. */
-function spot(): Point {
-  const level = activeLevel(projectStore.getState().project)
-  const shapes = service('geometry').roomShapes(level)
-  const selected = editorStore.getState().selection.find((entry) => entry.kind === 'room')
-  const largest = Object.values(shapes).sort((a, b) => b.area - a.area)[0]
-  return ((selected && shapes[selected.id]) ?? largest)?.centre ?? { x: 0, y: 0 }
+function Tile({ type }: { type: ItemType }) {
+  const { t } = useTranslation()
+  const name = t(type.label)
+  const picture = thumbnailOf(type.id)
+  return (
+    <button
+      type="button"
+      aria-label={t('catalogue:addItem', { item: name })}
+      onClick={() => addItem(type.id)}
+      className="flex min-w-0 flex-col items-center gap-1 rounded-lg bg-black/5 p-1 text-center text-xs outline-offset-1 hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-[#dc5327]"
+    >
+      {picture && <img src={picture} alt="" loading="lazy" className="aspect-square w-full" />}
+      <span className="w-full first-letter:uppercase">{name}</span>
+    </button>
+  )
 }
 
-function addItem(typeId: string) {
-  const type = registries.itemTypes.get(typeId)
-  if (!type) return
-  const { project } = projectStore.getState()
-  const item = service('catalogue').createItem(typeId)
-  const { x, y } = spot()
-  const { position, rotationY, attachedTo } = service('placement').place({
-    level: activeLevel(project),
-    defaults: project.defaults,
-    size: item.size,
-    mount: type.mount,
-    rotationY: item.rotationY,
-    point: { x, y: 0, z: y },
-  })
-  const id = newId()
-  projectStore.edit('catalogue:add', (level) => {
-    level.items[id] = { ...item, position, rotationY, ...(attachedTo && { attachedTo }) }
-  })
-  select({ kind: 'item', id })
-}
-
+/** Every registered item type by category. A click puts one into the flat. */
 export function ItemsPanel() {
   const { t } = useTranslation()
   const types = useRegistry('itemTypes')
+  const categories = [...new Set(types.map(({ category }) => category))]
   return (
-    <div className="flex flex-col gap-2">
-      {types.map((type) => (
-        <Button key={type.id} onClick={() => addItem(type.id)}>
-          {t('catalogue:addItem', { item: t(type.label) })}
-        </Button>
+    <div className="-mr-2 flex max-h-[38dvh] flex-col gap-3 overflow-y-auto pr-2">
+      {categories.map((category) => (
+        <section key={category}>
+          <h3 className="mb-1 text-black/60 text-xs">
+            {t(`catalogue:categories.${category}`, { defaultValue: category })}
+          </h3>
+          <div className="grid grid-cols-3 gap-1.5">
+            {types
+              .filter((type) => type.category === category)
+              .map((type) => (
+                <Tile key={type.id} type={type} />
+              ))}
+          </div>
+        </section>
       ))}
     </div>
   )
