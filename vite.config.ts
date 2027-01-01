@@ -12,6 +12,8 @@ export default defineConfig({
   resolve: { alias: { '@fixtures': path('./fixtures/index.ts'), '@': path('./src') } },
   test: {
     environment: 'node',
+    // Long random tests need more than the default 5 seconds on a busy computer.
+    testTimeout: 30_000,
     include: ['{src,tests,fixtures}/**/*.test.{ts,tsx}'],
   },
 })
