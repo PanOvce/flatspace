@@ -1,0 +1,71 @@
+import type { BufferGeometry, Material, MeshStandardMaterial } from 'three'
+import { type Item, type ItemViewProps, toMetres } from '@/contracts'
+import { paint, service } from '@/core'
+import { optionValues } from './options'
+import type { GeneratedType, Part, Shapes } from './starter-type'
+import { useShared } from './use-shared'
+
+const disposeShapes = (shapes: Shapes) => {
+  for (const shape of Object.values(shapes)) shape.dispose()
+}
+function disposeMaterial(material: Material) {
+  ;(material as MeshStandardMaterial).map?.dispose()
+  material.dispose()
+}
+
+type PieceProps = { item: Item; id: string; geometry: BufferGeometry; part?: Part }
+
+function Piece({ id, geometry, material }: PieceProps & { material: Material }) {
+  return (
+    <mesh
+      geometry={geometry}
+      material={material}
+      // The 3D view reads which part was clicked from here.
+      userData={{ part: id }}
+      castShadow={!material.transparent}
+      receiveShadow
+    />
+  )
+}
+
+/** A part with one colour. */
+function PaintedPiece(props: PieceProps) {
+  const { forPart, forSurface } = service('materials')
+  const original = forSurface(paint(props.part?.color ?? '#cccccc'))
+  return <Piece {...props} material={forPart(props.item.parts[props.id], original)} />
+}
+
+/** A part with a look of its own, such as leaves or a picture. Only real parts can be coloured. */
+function OwnPiece(props: PieceProps & { typeId: string; create: () => Material }) {
+  const original = useShared(`${props.typeId}:${props.id}`, props.create, disposeMaterial)
+  const material = props.part
+    ? service('materials').forPart(props.item.parts[props.id], original)
+    : original
+  return <Piece {...props} material={material} />
+}
+
+export function createGeneratedModel(type: GeneratedType) {
+  return function GeneratedModel({ item }: ItemViewProps) {
+    const size = {
+      x: toMetres(item.size.x),
+      y: toMetres(item.size.y),
+      z: toMetres(item.size.z),
+    }
+    const options = optionValues(type.options, item)
+    const shapes = useShared(
+      JSON.stringify([type.id, size, options]),
+      () => type.build(size, options),
+      disposeShapes,
+    )
+    return Object.entries(shapes).map(([id, geometry]) => {
+      const part = type.parts.find((entry) => entry.id === id)
+      const create = type.materials?.[id]
+      const props = { item, id, geometry, part }
+      return create ? (
+        <OwnPiece key={id} {...props} typeId={type.id} create={create} />
+      ) : (
+        <PaintedPiece key={id} {...props} />
+      )
+    })
+  }
+}
