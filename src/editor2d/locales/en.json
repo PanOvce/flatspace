@@ -1,0 +1,7 @@
+{
+  "plan": "Floor plan",
+  "roomName": "Room {{number}}",
+  "area": "{{area}} m²",
+  "tools": { "select": "Select", "wall": "Wall" },
+  "edits": { "wall": "Draw wall", "move": "Move item", "delete": "Delete" }
+}

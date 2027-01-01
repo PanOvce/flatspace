@@ -4,7 +4,7 @@ Shared memory for everyone working on Flatspace, people and agents. The plan is 
 
 ## How to use it
 
-**Before starting:** get the latest `main`, then read *Shared knowledge* and the sections of the packages you depend on.
+**Before starting:** get the latest `main`, then read _Shared knowledge_ and the sections of the packages you depend on.
 
 **While working:** if you find something that affects other agents, tell the coordinator straight away. Don't wait until you finish.
 
@@ -13,7 +13,7 @@ Shared memory for everyone working on Flatspace, people and agents. The plan is 
 Rules:
 
 - Edit **only your own section**. That is what lets agents write here at the same time without conflicts.
-- Only the coordinator edits *Shared knowledge*, by pull request. Urgent findings also go straight to the running agents, because only the owner merges to `main`.
+- Only the coordinator edits _Shared knowledge_, by pull request. Urgent findings also go straight to the running agents, because only the owner merges to `main`.
 - Write what the code doesn't show: why, what failed, what surprised you. Don't list changed files.
 - Say what was **not** tested or finished. Mark guesses as guesses.
 - Correct outdated notes instead of adding a contradicting one.
@@ -26,7 +26,7 @@ Rules:
 
 Before starting Wave 0:
 
-- [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
+- [x] New machine: Node 24, pnpm and git access work. Measurements are under _Environment_.
 - [x] Existing app copied to the new machine, outside this repository.
 - [x] Owner's answer: agents may commit, push and open pull requests. Only the owner merges to `main`.
 - [x] Owner's answer: Wave 0 is a tiny working app, see PLAN.md 5.1.
@@ -76,7 +76,7 @@ Read from its source, not run. (2027-01-01)
 - **The goal is a generic website that can design any flat, stated by the owner.** Never hard-code anything about one flat. (2027-01-01)
 - **Out of scope, decided by the owner:** shopping list and prices, dimensioned PDF floor plan, snapping to lines inside PDFs, DXF import. Don't build or prepare for these. (2027-01-01)
 - **Keep built-in furniture minimal, decided by the owner.** Build only the starter set in PLAN.md 2.4. Don't add items or spend time on fine detail. (2027-01-01)
-- **Believable, not photorealistic, decided by the owner.** Follow *Visual target* in PLAN.md 2.3. No path tracing or similar. (2027-01-01)
+- **Believable, not photorealistic, decided by the owner.** Follow _Visual target_ in PLAN.md 2.3. No path tracing or similar. (2027-01-01)
 - Assumed, not yet confirmed by the owner: possibly commercial, English interface. (2027-01-01)
 
 ## Foundation
