@@ -22,7 +22,11 @@ const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 /** Legs of `side` metres in the corners, `inset` from the edges. */
 const legs = ({ x: w, z: d }: Vec3, height: number, side: number, inset = 0) =>
   CORNERS.map(([sx, sz]) =>
-    board(side, height, side, [sx * (w / 2 - inset - side / 2), 0, sz * (d / 2 - inset - side / 2)]),
+    board(side, height, side, [
+      sx * (w / 2 - inset - side / 2),
+      0,
+      sz * (d / 2 - inset - side / 2),
+    ]),
   )
 
 const table: GeneratedType = {
@@ -31,7 +35,7 @@ const table: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(1400, 750, 800),
-  parts: [part('body', OAK), part('legs', OAK)],
+  parts: [{ ...part('body', OAK), label: 'catalogue:parts.top' }, part('legs', OAK)],
   build(s) {
     const top = Math.min(0.03, s.y / 4)
     const side = Math.min(0.06, s.x / 5, s.z / 5)
@@ -90,7 +94,11 @@ const bed: GeneratedType = {
             Math.min(0.75, width - 0.1),
             pillow,
             Math.min(0.42, length * 0.25),
-            [(i - (pillows - 1) / 2) * width, mattress - pillow * 0.2, -length / 2 + middle + 0.03 + Math.min(0.42, length * 0.25) / 2],
+            [
+              (i - (pillows - 1) / 2) * width,
+              mattress - pillow * 0.2,
+              -length / 2 + middle + 0.03 + Math.min(0.42, length * 0.25) / 2,
+            ],
             0.06,
           ),
         ),
@@ -105,7 +113,7 @@ const sofa: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(2100, 820, 900),
-  parts: [part('body', '#8b9a8c'), part('legs', OAK)],
+  parts: [{ ...part('body', '#8b9a8c'), label: 'catalogue:parts.fabric' }, part('legs', OAK)],
   Symbol: SofaSymbol,
   build(s) {
     const leg = Math.min(0.1, s.y / 6)
@@ -271,7 +279,7 @@ const rug: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(2000, 12, 1400),
-  parts: [part('body', '#b9a68c')],
+  parts: [{ ...part('body', '#b9a68c'), label: 'catalogue:parts.pile' }],
   options: [{ id: 'round', label: 'catalogue:options.round', kind: 'boolean', default: false }],
   solid: false,
   Symbol: RugSymbol,

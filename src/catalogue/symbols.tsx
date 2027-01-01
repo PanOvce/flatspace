@@ -13,9 +13,7 @@ export function partColor({ parts }: Item, id: string, otherwise = '#dddddd'): s
 
 const Box = ({ item, part, round = 0 }: { item: Item; part: string; round?: number }) => {
   const { x, z } = item.size
-  return (
-    <rect x={-x / 2} y={-z / 2} width={x} height={z} rx={round} fill={partColor(item, part)} />
-  )
+  return <rect x={-x / 2} y={-z / 2} width={x} height={z} rx={round} fill={partColor(item, part)} />
 }
 
 const Oval = ({ item, fill, children }: { item: Item; fill: string; children?: ReactNode }) => (
@@ -44,7 +42,13 @@ export function BedSymbol({ item }: ItemViewProps) {
           fill="none"
         />
       ))}
-      <rect x={-x / 2} y={-z * 0.16} width={x} height={z * 0.66} fill={partColor(item, 'bedding')} />
+      <rect
+        x={-x / 2}
+        y={-z * 0.16}
+        width={x}
+        height={z * 0.66}
+        fill={partColor(item, 'bedding')}
+      />
     </>
   )
 }
@@ -56,10 +60,7 @@ const Seat = ({ item, part, arm }: { item: Item; part: string; arm: number }) =>
   return (
     <>
       <Box item={item} part={part} round={Math.min(x, z) * 0.06} />
-      <path
-        fill="none"
-        d={`M${-x / 2 + arm} ${z / 2}V${-z / 2 + back}H${x / 2 - arm}V${z / 2}`}
-      />
+      <path fill="none" d={`M${-x / 2 + arm} ${z / 2}V${-z / 2 + back}H${x / 2 - arm}V${z / 2}`} />
     </>
   )
 }

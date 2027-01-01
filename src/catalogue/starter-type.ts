@@ -34,8 +34,8 @@ export type GeneratedType = Common & {
 /** A file in `public/assets/catalogue`, with a material named after each part. */
 export type ReadyMadeType = Common & {
   file: string
-  /** Brightness of the parts that glow while the light is on. */
-  glow?: Record<string, { color?: string; intensity: number }>
+  /** Brightness of the parts that glow while the light is on. Opaque ones still cast shadows. */
+  glow?: Record<string, { color?: string; intensity: number; opaque?: boolean }>
 }
 
 export type StarterType = GeneratedType | ReadyMadeType

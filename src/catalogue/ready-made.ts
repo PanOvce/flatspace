@@ -51,7 +51,7 @@ export const readyMade: ReadyMadeType[] = [
     parts: [part('body'), part('bulb')],
     // The bulb, under the shade.
     light: { position: size(0, 290, 61), color: WARM, lumens: 450 },
-    glow: { body: { intensity: 2 }, bulb: { intensity: 2 } },
+    glow: { body: { intensity: 2, opaque: true }, bulb: { intensity: 2 } },
     Symbol: LampSymbol,
   },
 ]

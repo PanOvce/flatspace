@@ -1,5 +1,11 @@
 /** Building blocks for generated items, in metres. All have real-size texture coordinates. */
-import { Box3, BoxGeometry, type BufferGeometry, CylinderGeometry, Float32BufferAttribute } from 'three'
+import {
+  Box3,
+  BoxGeometry,
+  type BufferGeometry,
+  CylinderGeometry,
+  Float32BufferAttribute,
+} from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Vec3 } from '@/contracts'

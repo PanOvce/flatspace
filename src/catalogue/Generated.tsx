@@ -1,5 +1,5 @@
 import type { BufferGeometry, Material, MeshStandardMaterial } from 'three'
-import { type Item, type ItemViewProps, toMetres } from '@/contracts'
+import { type Item, toMetres } from '@/contracts'
 import { paint, service } from '@/core'
 import { optionValues } from './options'
 import type { GeneratedType, Part, Shapes } from './starter-type'
@@ -44,28 +44,26 @@ function OwnPiece(props: PieceProps & { typeId: string; create: () => Material }
   return <Piece {...props} material={material} />
 }
 
-export function createGeneratedModel(type: GeneratedType) {
-  return function GeneratedModel({ item }: ItemViewProps) {
-    const size = {
-      x: toMetres(item.size.x),
-      y: toMetres(item.size.y),
-      z: toMetres(item.size.z),
-    }
-    const options = optionValues(type.options, item)
-    const shapes = useShared(
-      JSON.stringify([type.id, size, options]),
-      () => type.build(size, options),
-      disposeShapes,
-    )
-    return Object.entries(shapes).map(([id, geometry]) => {
-      const part = type.parts.find((entry) => entry.id === id)
-      const create = type.materials?.[id]
-      const props = { item, id, geometry, part }
-      return create ? (
-        <OwnPiece key={id} {...props} typeId={type.id} create={create} />
-      ) : (
-        <PaintedPiece key={id} {...props} />
-      )
-    })
+export function GeneratedModel({ type, item }: { type: GeneratedType; item: Item }) {
+  const size = {
+    x: toMetres(item.size.x),
+    y: toMetres(item.size.y),
+    z: toMetres(item.size.z),
   }
+  const options = optionValues(type.options, item)
+  const shapes = useShared(
+    JSON.stringify([type.id, size, options]),
+    () => type.build(size, options),
+    disposeShapes,
+  )
+  return Object.entries(shapes).map(([id, geometry]) => {
+    const part = type.parts.find((entry) => entry.id === id)
+    const create = type.materials?.[id]
+    const props = { item, id, geometry, part }
+    return create ? (
+      <OwnPiece key={id} {...props} typeId={type.id} create={create} />
+    ) : (
+      <PaintedPiece key={id} {...props} />
+    )
+  })
 }

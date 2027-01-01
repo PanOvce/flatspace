@@ -1,7 +1,8 @@
 import { type CatalogueService, defineModule } from '@/contracts'
 import { registries as allRegistries, paintedPart } from '@/core'
 import { ItemsPanel } from './ItemsPanel'
-import { Placeholder } from './Placeholder'
+import { PropertiesPanel } from './PropertiesPanel'
+import { itemTypes, startColors } from './starter-set'
 
 const catalogue: CatalogueService = {
   createItem(typeId, overrides) {
@@ -12,7 +13,9 @@ const catalogue: CatalogueService = {
       position: { x: 0, y: 0, z: 0 },
       rotationY: 0,
       size: { ...type.size },
-      parts: Object.fromEntries(type.parts.map((part) => [part.id, paintedPart('#b9c4c9')])),
+      parts: Object.fromEntries(
+        Object.entries(startColors(typeId)).map(([part, color]) => [part, paintedPart(color)]),
+      ),
       ...overrides,
     }
   },
@@ -22,21 +25,19 @@ export default defineModule({
   name: 'catalogue',
   setup({ provide, registries }) {
     provide('catalogue', catalogue)
-    registries.itemTypes.add({
-      id: 'catalogue.placeholder',
-      label: 'catalogue:box',
-      category: 'placeholder',
-      mount: 'floor',
-      size: { x: 1000, y: 750, z: 600 },
-      parts: [{ id: 'body', label: 'catalogue:body' }],
-      solid: true,
-      Model: Placeholder,
-    })
+    for (const type of itemTypes) registries.itemTypes.add(type)
     registries.panels.add({
       id: 'catalogue.items',
       order: 10,
       label: 'catalogue:title',
       Panel: ItemsPanel,
+    })
+    registries.panels.add({
+      id: 'catalogue.properties',
+      order: 15,
+      label: 'catalogue:properties',
+      visible: ({ selection }) => selection.length === 1 && selection[0]?.kind === 'item',
+      Panel: PropertiesPanel,
     })
   },
 })

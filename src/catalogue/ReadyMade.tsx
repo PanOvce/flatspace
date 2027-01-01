@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { type Item, type ItemViewProps, toMetres, type Vec3 } from '@/contracts'
+import { type Item, toMetres, type Vec3 } from '@/contracts'
 import { paint, service } from '@/core'
 import { loadedModel, type ModelPart, requestModel } from './model-files'
 import { board, projectUv } from './shapes'
@@ -29,7 +29,7 @@ function OriginalPart({ part, item, type, scale }: PartProps) {
       scale={[scale.x, scale.y, scale.z]}
       userData={{ part: part.id }}
       // A lamp's light is inside the glowing part, which must not keep it in.
-      castShadow={!glow}
+      castShadow={!glow || glow.opaque}
       receiveShadow
     />
   )
@@ -47,7 +47,7 @@ function ResurfacedPart({ part, item, type, scale }: PartProps) {
       geometry={geometry}
       material={service('materials').forPart(item.parts[part.id], part.material)}
       userData={{ part: part.id }}
-      castShadow={!type.glow?.[part.id]}
+      castShadow={!type.glow?.[part.id] || type.glow[part.id]?.opaque}
       receiveShadow
     />
   )
@@ -64,27 +64,25 @@ function MissingModel({ item }: { item: Item }) {
   return <mesh geometry={geometry} material={service('materials').forSurface(paint('#b9c4c9'))} />
 }
 
-export function createReadyMadeModel(type: ReadyMadeType) {
-  return function ReadyMadeModel({ item }: ItemViewProps) {
-    const [parts, setParts] = useState(() => loadedModel(type.file))
-    const [failed, setFailed] = useState(false)
-    useEffect(
-      () =>
-        requestModel(type.file, setParts, (error) => {
-          console.error(error)
-          setFailed(true)
-        }),
-      [],
-    )
-    if (failed) return <MissingModel item={item} />
-    const scale = {
-      x: item.size.x / type.size.x,
-      y: item.size.y / type.size.y,
-      z: item.size.z / type.size.z,
-    }
-    return parts?.map((part) => {
-      const Part = item.parts[part.id]?.kind === 'replace' ? ResurfacedPart : OriginalPart
-      return <Part key={part.id} part={part} item={item} type={type} scale={scale} />
-    })
+export function ReadyMadeModel({ type, item }: { type: ReadyMadeType; item: Item }) {
+  const [parts, setParts] = useState(() => loadedModel(type.file))
+  const [failed, setFailed] = useState(false)
+  useEffect(
+    () =>
+      requestModel(type.file, setParts, (error) => {
+        console.error(error)
+        setFailed(true)
+      }),
+    [type],
+  )
+  if (failed) return <MissingModel item={item} />
+  const scale = {
+    x: item.size.x / type.size.x,
+    y: item.size.y / type.size.y,
+    z: item.size.z / type.size.z,
   }
+  return parts?.map((part) => {
+    const Part = item.parts[part.id]?.kind === 'replace' ? ResurfacedPart : OriginalPart
+    return <Part key={part.id} part={part} item={item} type={type} scale={scale} />
+  })
 }

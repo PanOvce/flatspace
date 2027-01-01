@@ -7,13 +7,13 @@ import {
   Color,
   CylinderGeometry,
   DoubleSide,
+  Euler,
   Float32BufferAttribute,
   Matrix4,
   MeshStandardMaterial,
   OctahedronGeometry,
   PlaneGeometry,
   Quaternion,
-  Euler,
   Vector3,
 } from 'three'
 import type { Vec3 } from '@/contracts'
@@ -29,7 +29,10 @@ const part = (id: string, color?: string): Part => ({
   label: `catalogue:parts.${id}`,
   ...(color && { color }),
 })
-const plain = (color: string, roughness = 0.72) => () => new MeshStandardMaterial({ color, roughness })
+const plain =
+  (color: string, roughness = 0.72) =>
+  () =>
+    new MeshStandardMaterial({ color, roughness })
 
 // --- plants ---
 
@@ -108,7 +111,8 @@ const plantType = (id: string, natural: Vec3, potColor: string, plant: Plant): G
   id: `catalogue.${id}`,
   label: `catalogue:types.${id}`,
   category: 'plants',
-  mount: 'surface',
+  // Tall ones stand on the floor.
+  mount: natural.y > 1000 ? 'floor' : 'surface',
   size: natural,
   parts: [part('pot', potColor), part('leaves')],
   materials: {
@@ -254,13 +258,15 @@ function grains({ height, count, grain }: Food) {
     const out = onTop ? random() * 0.05 : 0.051
     const y = onTop ? height * 0.73 + 0.012 : 0.016 + random() * height * 0.72
     const rotation = new Euler(random() * 3, random() * 3, random() * 3)
-    const piece = shape.clone().applyMatrix4(
-      matrix.compose(
-        new Vector3(Math.sin(turn) * out, y, Math.cos(turn) * out),
-        new Quaternion().setFromEuler(rotation),
-        new Vector3(1, 1, 1),
-      ),
-    )
+    const piece = shape
+      .clone()
+      .applyMatrix4(
+        matrix.compose(
+          new Vector3(Math.sin(turn) * out, y, Math.cos(turn) * out),
+          new Quaternion().setFromEuler(rotation),
+          new Vector3(1, 1, 1),
+        ),
+      )
     const shade = 0.65 + random() * 0.55
     const corners = piece.getAttribute('position').count
     piece.setAttribute('color', new Float32BufferAttribute(Array(corners * 3).fill(shade), 3))
@@ -339,4 +345,3 @@ export const accessories: GeneratedType[] = [
   lidded,
   ...jars,
 ]
-
