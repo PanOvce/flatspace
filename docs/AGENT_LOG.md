@@ -167,17 +167,41 @@ Read from its source, not run. (2027-01-01)
 
 ### B. editor2d
 
-**Status:** not started
+**Status:** pull request open (2027-01-02)
 
-**What works now:** -
+**What works now:** tools for walls, half-height walls, doors, windows, openings, columns and measuring; selecting, dragging and deleting; properties panels; dimension lines; zoom and pan. Tested with the real geometry and placement packages, on all samples.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Add tools and plan layers through the registries. Layers so far: grid 0, rooms 10, underlay 15, walls 20, openings 22, columns 24, items 30, dimensions 40, labels 50.
+- A tool gets keys before the page's shortcuts. Return true from `onKey` only for keys it used. Delete and Backspace delete the selection if the tool doesn't use them.
+- Text for a tool's hint: only for this module's own tools, `editor2d:hints.<name>`.
+- Dragged items ignore the pointer, so `over` in a placement request is what lies below them.
+- **Underlay:** `offset` is the plan position of the image's top left pixel. The image turns around that point, counter-clockwise. The contract doesn't say this, so package E must save it this way, or we change both.
+- **Columns** turn counter-clockwise too, like `rotationY`. Package C should do the same.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- Dimension lines show the inside of a room, face to face, because that is what people measure. The panel offers both: centre line and inside. Typing while drawing sets the centre line, as joints aren't known yet.
+- Setting a length or dragging a wall moves what crosses it as a whole line, so right angles stay. Corners slide along the neighbouring wall.
+- Distances of openings count from the inner corner, not from the node.
+- Openings stay in place in the flat when either end of their wall moves. Two normalizers do that (`keep-openings` 5, before walls are split; `fit-openings` 30), so it also holds for other modules' edits. Openings are made narrower, or removed below 100 mm, only when the wall is too short.
+- New default height or thickness also changes walls and rooms that still have the old default.
+- Alt switches snapping off. Where an item can't go, it stays at its last valid place.
+- All walls are drawn as one shape, with invisible shapes on top for clicks. That removes the hairlines.
+
+**Surprises and dead ends:**
+
+- `tiny-app.spec.ts` finds buttons by part of their name, so no other visible button may contain "wall", "select", "walk" or "fly". That is why the tool is called "Half-height".
+- Zoom to fit leaves space for today's toolbars and panels: `MARGIN` in `plan-view.ts`. Package L must adjust it with the layout.
+
+**Not done or not tested:**
+
+- Not tried by hand or on real devices: trackpad pinch, Safari's pinch events and two fingers on a touch screen. Only the calculation for a wheel pinch has a test.
+- No keyboard way to draw or move things. Only Chromium was tested.
+- No rotating or exact position for items (package M). A group moves together, but only the grabbed item snaps.
+- A selected wall is one piece of a longer line; thickness and height change only that piece.
+- Dimension lines can cross furniture and each other in very small rooms. They can be hidden with a button.
 
 ### C. viewer3d
 
