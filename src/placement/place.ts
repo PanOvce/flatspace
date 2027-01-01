@@ -117,7 +117,12 @@ type Near = { face: Face /** Along the wall. */; u: number /** In front of it. *
  * Wall sides the pointer is in front of, or inside the nearest half of, nearest first. A pointer
  * inside an outer wall, or up to `overshoot` behind it, means the side with the room.
  */
-function wallsNear({ scene, pointer, rotationY }: Context, overshoot: number, reach: number) {
+function wallsNear(
+  { scene, pointer, rotationY }: Context,
+  overshoot: number,
+  reach: number,
+  loyalty = RULES.loyalty,
+) {
   const found: (Near & { rank: number })[] = []
   for (const face of scene.faces) {
     const from = sub(pointer, face.origin)
@@ -132,7 +137,7 @@ function wallsNear({ scene, pointer, rotationY }: Context, overshoot: number, re
     if (outer && (overshoot > 0 || gap < -1)) continue
     if (gap < -face.half && !(inner && gap > -2 * face.half - overshoot)) continue
     const loyal = sameTurn(facing(face.normal), rotationY, 0.01)
-    found.push({ face, u, gap, rank: away - (loyal ? RULES.loyalty : 0) })
+    found.push({ face, u, gap, rank: away - (loyal ? loyalty : 0) })
   }
   return found.sort((a, b) => a.rank - b.rank)
 }
@@ -156,10 +161,13 @@ function floor(context: Context): Spot {
   if (!covering) {
     // Something that already stands outdoors, such as on a terrace, isn't pulled back in.
     const outdoors = item && scene.roomAt(planOf(item.position)) === undefined
+    // The middle of a deep, narrow item in a corner is nearer to the wall beside it. Without the
+    // extra loyalty it would turn round as soon as it is picked up again.
     const near = wallsNear(
       context,
       outdoors ? -1 : RULES.overshoot,
       size.z / 2 + RULES.wall,
+      RULES.loyalty + Math.max(0, size.z - size.x) / 2,
     )
     for (const candidate of near) {
       const spot = againstWall(context, candidate, solids, neighbours)
@@ -180,8 +188,14 @@ function againstWall(
   const at = add(add(face.origin, face.along, u), face.normal, face.half + size.z / 2)
   const outline = footprint(at, size, rotation)
   const stretches = solids.flatMap((solid) => slide(outline, solid.outline, face.along) ?? [])
+  // At least a quarter of the item stays in front of the wall, so it never goes round its end.
+  const along = face.offset + u
+  const pastTheEnds = [
+    { enter: Number.NEGATIVE_INFINITY, exit: face.run.start - size.x / 4 - along },
+    { enter: face.run.end + size.x / 4 - along, exit: Number.POSITIVE_INFINITY },
+  ]
   const by = settle(
-    stretches,
+    [...stretches, ...pastTheEnds],
     [
       ...ends(stretches, RULES.corner),
       ...lineUps(outline, face.along, rotation, neighbours, RULES.neighbour),

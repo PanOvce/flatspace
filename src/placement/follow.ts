@@ -99,9 +99,7 @@ class Follower {
     const link = item.attachedTo
     if (this.circular.has(id)) return this.drop(id, item)
     if (link?.kind === 'item') {
-      return this.after.items[link.itemId]
-        ? this.onItem(id, item, was, link)
-        : this.drop(id, item)
+      return this.after.items[link.itemId] ? this.onItem(id, item, was, link) : this.drop(id, item)
     }
     if (link?.kind === 'wall') return this.onWall(id, item, was, link)
     if (link?.kind === 'ceiling') return this.onCeiling(item, was, link.roomId)
@@ -145,7 +143,7 @@ class Follower {
     for (const [otherId, other] of Object.entries(this.after.items)) {
       if (otherId === id || carriersOf(this.after.items, other.attachedTo).has(id)) continue
       // Skips most of them before working out where they are going to be.
-      if (!this.wallsChanged && !other.attachedTo && !surfaceSpot(other, ...spotOf(item))) continue
+      if (!other.attachedTo && !surfaceSpot(other, ...spotOf(item))) continue
       const base = this.resolve(otherId) as Item
       const spot = surfaceSpot(base, ...spotOf(item))
       if (!spot || spot.top > item.position.y + 1 || (best && spot.top <= best.top)) continue
@@ -232,28 +230,23 @@ class Follower {
   // --- on a ceiling ---
 
   private onCeiling(item: Item, was: Item | undefined, roomId: Id): Item {
-    const unmoved = was && samePose(was, item) && sameLink(was.attachedTo, item.attachedTo)
-    if (unmoved && !this.wallsChanged && sameSize(was.size, item.size)) return item
     const at = planOf(item.position)
-    const { rooms } = this.after
-    const room = rooms[roomId]
+    const room = this.after.rooms[roomId]
     const height = room && Math.max(0, room.ceilingHeight - item.size.y)
-    if (!unmoved && height !== undefined) {
-      const sideways =
-        !was ||
-        Math.abs(was.position.x - item.position.x) > 0.01 ||
-        Math.abs(was.position.z - item.position.z) > 0.01
-      const lowered = Math.abs(item.position.y - height) > 0.01
-      // The attachment can't say "a bit below the ceiling", so a lowered item is on its own.
-      if (lowered && was && !sideways && sameSize(was.size, item.size)) return detached(item)
-      if (!sideways && !lowered) return item
-    }
-    // Its own room first: when geometry can't tell which of two rooms it is, nothing changes.
+    const hangs = height !== undefined && Math.abs(item.position.y - height) <= 0.01
+    const relinked = !was || !sameLink(was.attachedTo, item.attachedTo)
+    const unmoved = was && samePose(was, item)
+    if (relinked && hangs) return item
+    if (unmoved && !this.wallsChanged && sameSize(was.size, item.size)) return item
+
+    const sideways =
+      !was || was.position.x !== item.position.x || was.position.z !== item.position.z
+    // The attachment can't say "a bit below the ceiling", so a lowered item is on its own.
+    if (!unmoved && !sideways && !hangs && sameSize(was.size, item.size)) return detached(item)
+
     const found = this.scene().roomAt(at)
-    const outside = found === undefined || found === roomId
-    const stays = room && (outside ? unmoved || found === roomId : this.stillIn(roomId, at))
-    const id = stays ? roomId : found
-    const ceiling = id === undefined ? undefined : rooms[id]?.ceilingHeight
+    const id = !sideways && room && this.stays(roomId, found, at) ? roomId : found
+    const ceiling = id === undefined ? undefined : this.after.rooms[id]?.ceilingHeight
     if (id === undefined || ceiling === undefined) return detached(item)
     return {
       ...item,
@@ -262,10 +255,9 @@ class Follower {
     }
   }
 
-  /** Geometry named another room, which is right unless it said the same before this edit. */
-  private stillIn(roomId: Id, at: Point): boolean {
-    const was = this.sceneBefore().roomAt(at)
-    return was !== undefined && was !== roomId && was === this.scene().roomAt(at)
+  /** An item that wasn't moved keeps its room, unless this edit put it in another one. */
+  private stays(roomId: Id, found: Id | undefined, at: Point): boolean {
+    return found === undefined || found === roomId || found === this.sceneBefore().roomAt(at)
   }
 
   // --- after losing what it was attached to ---
