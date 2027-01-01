@@ -22,19 +22,16 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**Wave 0 is built and waits for the owner to merge it.** Wave 1 has not started.
-
-Before starting Wave 1:
+**Wave 0 is merged and published at <https://panovce.github.io/flatspace/>.** Wave 1 runs with 6 agents. First group: A, B, C, C2, I, J. Next: D, E, F, G, H, K, L.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
 - [x] Owner's answer: agents may commit, push and open pull requests. Only the owner merges to `main`.
 - [x] Owner's answer: Wave 0 is a tiny working app, see PLAN.md 5.1.
 - [x] Owner merged the plan and said to start Wave 0.
-- [ ] Owner merges Wave 0 to `main`.
-- [ ] Owner turns on GitHub Pages: Settings, Pages, Source: *GitHub Actions*. Until then the deploy job on `main` fails.
+- [x] Owner merged Wave 0 and turned on GitHub Pages.
 - [ ] Owner's answer: could this ever be commercial, and is English the right first language? See PLAN.md 8. The first matters before package F starts.
-- [ ] Owner says to start Wave 1, and with how many agents.
+- [x] Owner said to start Wave 1 with 6 agents.
 
 ## Shared knowledge
 
@@ -74,6 +71,17 @@ Read from its source, not run. (2027-01-01)
 - **It needs three.js r160 globals.** Our version is 0.188 with modules, so check colour output after porting shaders.
 - **Its furniture has no texture coordinates.** They are dropped on export, and the shader projects textures instead. A `.glb` exported from Blender is a better source.
 
+### Who draws what in 3D
+
+- **Package C (`viewer3d`) owns the canvas, camera, walls, openings and their meshes**, and sets `castShadow` and `receiveShadow` on them. Window panes must not cast shadows, so that the sun comes in. (2027-01-02)
+- **Package C2 (`lighting`) owns lights, tone mapping, shadow settings and effects.** It sets renderer properties from its own scene layer with `useThree`, not by editing `SceneView.tsx`. (2027-01-02)
+- **If C2 draws through an effect composer, `capturePng` in package C must still show the same picture.** Whoever finds a problem tells the coordinator. (2027-01-02)
+
+### Testing side by side
+
+- **Browser tests use a port made from the checkout's path and two browsers.** Don't change that: with a shared port, agents tested each other's builds. (2027-01-02)
+- **Keep `e2e/tiny-app.spec.ts` passing unchanged.** Put your own browser tests in `e2e/<package>.spec.ts`. (2027-01-02)
+
 ### Decisions
 
 - **Agents may commit, push and open pull requests; only the owner merges to `main`, decided by the owner.** (2027-01-01)
@@ -89,7 +97,7 @@ Read from its source, not run. (2027-01-01)
 
 ### 0. Foundation
 
-**Status:** done, waiting for merge (2027-01-02)
+**Status:** merged (2027-01-02)
 
 **What works now:** draw walls with snapping, rooms with names and areas, the same flat in 3D, walk with wall collision, fly, add and colour boxes, drag them in the plan, undo and redo, autosave. Every module has at least a stand-in. Checks, browser tests and deployment run in GitHub Actions.
 
