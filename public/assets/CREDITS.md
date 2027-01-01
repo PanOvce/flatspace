@@ -10,7 +10,7 @@ The licence was checked on each model's page and at <https://polyhaven.com/licen
 |---|---|---|---|---|
 | `chair.glb` | [School Chair 01](https://polyhaven.com/a/SchoolChair_01) | Ethan Place | CC0 1.0 | Seat and frame split into two parts |
 | `armchair.glb` | [Modern Arm Chair 01](https://polyhaven.com/a/modern_arm_chair_01) | Vibrant Nordic | CC0 1.0 | - |
-| `ceiling-lamp.glb` | [Modern Ceiling Lamp 01](https://polyhaven.com/a/modern_ceiling_lamp_01) | James Ray Cock | CC0 1.0 | Cord 320 mm shorter, hidden bulb removed |
+| `ceiling-lamp.glb` | [Modern Ceiling Lamp 01](https://polyhaven.com/a/modern_ceiling_lamp_01) | James Ray Cock | CC0 1.0 | Cord 320 mm shorter, bulb inside the globe removed |
 | `desk-lamp.glb` | [Industrial Pipe Lamp](https://polyhaven.com/a/industrial_pipe_lamp) | Mateusz Sadek | CC0 1.0 | Pieces joined into body and bulb |
 
 All four: made from the 1k glTF download, moved to the origin, textures scaled to 512 pixels or less, materials renamed to the part ids of the item type, saved as one `.glb`.

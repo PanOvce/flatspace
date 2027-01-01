@@ -279,17 +279,41 @@ Read from its source, not run. (2027-01-01)
 
 ### I. catalogue
 
-**Status:** not started
+**Status:** pull request open (2027-01-02)
 
-**What works now:** -
+**What works now:** the starter set (7 adjustable items, 4 models, 11 accessories, size placeholder), the item list, and a properties panel for the selected item. Every type can be added in all four samples.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- `service('catalogue').createItem(typeId)` gives an item with its starting colours. A part missing from `item.parts` still has its own look (leaves, all parts of the 4 models).
+- Every registered item type appears in the list. An unknown `category` is shown as it is.
+- Meshes carry `userData.part`. Shapes that can't be coloured (soil, glass, pictures) carry a name that is not in the type's `parts`, so check before using it.
+- `light.position` is for the default size. The glowing globe and bulb cast no shadow, so a light inside them gets out. `lightOn` only changes the glow so far; lighting the room is feature P.
+- Textures run along the longest side of every board (`u`), for wood grain. If library woods have their grain along `v`, turn them by 90 degrees.
+- After changing how an item looks, run `node src/catalogue/thumbnails/render.ts`.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- Thumbnails are stored pictures (100 kB together), so the plan needs neither WebGL nor the models.
+- Shapes are made for the exact size and shared by items with equal size and options; the last user disposes them. Loaded models keep their data in memory and free only the graphics card.
+- The bed's size includes the headboard, so a low bed has none showing. No extra option needed.
+- A model part keeps the file's texture coordinates until its material is replaced; then it gets new ones in metres.
+- New items go to the first free spot from the middle of the room outwards. Small things go on a table, chest or box first, prints on the longest wall. Without a place, a notice appears and nothing is added.
+- The parlour palm and rubber tree are floor items, because they are over a metre high.
+- Numbers are taken on Enter or when leaving the field, because half-typed sizes would move neighbours about.
+
+**Surprises and dead ends:**
+
+- Clicking another item removes the properties panel before its field loses the focus, which would lose the number. `NumberField` therefore listens for the click itself.
+- Poly Haven has no plain modern dining chair that is light enough, so the chair is a school chair. The desk lamp is an industrial one that stands by itself; the others need a clamp.
+
+**Not done or not tested:**
+
+- Options such as shelf count can only be edited for our own types: `ItemType` has no field for them.
+- Accessories and models stretch as a whole when resized. Only the 7 furniture items keep their details.
+- Things can't stand on the boards inside a shelf, see package J.
+- Names, sizes and so on are edited for one item at a time.
+- The fallback for a model that can't be loaded (a plain box) was not tried. Frame rate with 100 items was not measured: generated types have under 8,000 triangles each, models up to 8,900.
 
 ### J. placement
 
