@@ -54,9 +54,7 @@ export function skirtingBoards(
           to === length ? mitre(normal, next, direction) : 0,
         ] as const
         const back = ends.map((s) => add(a, direction, s))
-        const front = back.map((p, j) =>
-          add(add(p, normal, DEPTH), direction, shifts[j as 0 | 1]),
-        )
+        const front = back.map((p, j) => add(add(p, normal, DEPTH), direction, shifts[j as 0 | 1]))
         boards.push({
           back: back as [Point, Point],
           front: front as [Point, Point],

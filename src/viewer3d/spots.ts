@@ -156,7 +156,5 @@ export function standingPlace(level: Level, roomId: Id, near: Point, eyeHeight: 
   const space = spaceOf(level, roomId, eyeHeight)
   const centre = service('geometry').roomShapes(level)[roomId]?.centre
   if (!space || !centre || clearance(space, near) >= BODY_RADIUS) return near
-  return freePlaces(space, centre).reduce((a, b) =>
-    distance(b, near) < distance(a, near) ? b : a,
-  )
+  return freePlaces(space, centre).reduce((a, b) => (distance(b, near) < distance(a, near) ? b : a))
 }

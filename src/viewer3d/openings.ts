@@ -3,9 +3,10 @@
  * the wall from the opening's first edge, z across it with the wall's right side at positive z.
  * So moving a wall moves them without building them again.
  */
-import type { Opening, Point } from '@/contracts'
-import { MeshBuilder } from './mesh-builder'
-import { add, clamp, contains } from './plane'
+import { DoubleSide, MeshStandardMaterial } from 'three'
+import type { Opening, Point, Vec3 } from '@/contracts'
+import { MeshBuilder, type Rectangle } from './mesh-builder'
+import { add, clamp, contains, edges } from './plane'
 
 export type OpeningSpec = {
   kind: Opening['kind']
@@ -170,4 +171,32 @@ export function windowParts(spec: OpeningSpec) {
     if (inside.left) frame.box(0, [0, width], [sill, sill + 20], [-reach, outer[0]])
   }
   return { frame: frame.build(), pane: pane.build() }
+}
+
+/** Shared by all windows. */
+export const glass = new MeshStandardMaterial({
+  color: '#dcebef',
+  transparent: true,
+  opacity: 0.16,
+  roughness: 0.05,
+  depthWrite: false,
+  side: DoubleSide,
+  forceSinglePass: true,
+})
+
+/** A column standing at the origin. Every side is measured from its own left end. */
+export function columnGeometry({ x, y, z }: Vec3, zones: readonly Rectangle[]) {
+  const builder = new MeshBuilder()
+  const ring = [
+    { x: -x / 2, y: z / 2 },
+    { x: x / 2, y: z / 2 },
+    { x: x / 2, y: -z / 2 },
+    { x: -x / 2, y: -z / 2 },
+  ]
+  for (const [left, right] of edges(ring)) {
+    builder.panel(0, left, right, [0, y], 0, { slot: 1, list: zones })
+  }
+  builder.flat(0, ring, [], y, 'up')
+  builder.flat(0, ring, [], 0, 'down')
+  return builder.build()
 }

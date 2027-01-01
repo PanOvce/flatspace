@@ -54,8 +54,6 @@ export type Flat = {
   skirting: Record<Id, { boards: Board[] }>
 }
 
-const SIDES = ['left', 'right'] as const
-
 /** The room on each side of a wall. */
 function roomFinder(level: Level) {
   const known = new Map<string, Id>()
@@ -225,6 +223,18 @@ export function keepUnchanged(previous: Flat | undefined, next: Flat): Flat {
     gaps: keep(previous.gaps, next.gaps),
     skirting: keep(previous.skirting, next.skirting),
   }
+}
+
+let current: { inputs: unknown[]; flat: Flat } | undefined
+
+/** The flat as it is now. Parts that didn't change are the same objects as last time. */
+export function flatOf(level: Level, defaults: Defaults): Flat {
+  // Items are left out: moving furniture doesn't change the flat.
+  const inputs = [level.nodes, level.walls, level.openings, level.rooms, defaults]
+  if (!current?.inputs.every((input, i) => input === inputs[i])) {
+    current = { inputs, flat: keepUnchanged(current?.flat, describeFlat(level, defaults)) }
+  }
+  return current.flat
 }
 
 /** The opening whose inside was hit, for a point on the edge of a wall. */

@@ -1,0 +1,27 @@
+{
+  "camera": "Camera",
+  "eyeHeight": "Eye height",
+  "speed": "Speed",
+  "centimetres": "{{value}} cm",
+  "metresPerSecond": "{{value}} m/s",
+  "help": "F looks around with the mouse, Shift goes faster, the left and right arrows turn. Click a door to open or close it.",
+  "mouseLook": "Esc to release the mouse",
+  "map": "Map of the flat",
+  "goToRoom": "Go to a room",
+  "noRoom": "Outside the rooms",
+  "unnamedRoom": "Room {{number}}",
+  "model": "model",
+  "selected": {
+    "wall": "Selected: wall",
+    "wallIn": "Selected: wall in {{room}}, {{length}} m",
+    "wallOutside": "Selected: outside of a wall, {{length}} m",
+    "door": "Selected: door",
+    "window": "Selected: window",
+    "opening": "Selected: opening",
+    "room": "Selected: {{room}}",
+    "floor": "Selected: floor of {{room}}",
+    "ceiling": "Selected: ceiling of {{room}}",
+    "column": "Selected: column",
+    "item": "Selected: {{item}}"
+  }
+}

@@ -1,132 +1,149 @@
-/** STAND-IN (package C): drag to look, WASD or arrows to move, Q and E for height when flying. */
+/** Connects mouse, touch and keyboard to the camera. */
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import { toRadians } from '@/contracts'
+import type { Point } from '@/contracts'
 import { activeLevel, editorStore, projectStore, service, useEditor } from '@/core'
-import { applyPose, startPose, view } from './camera'
+import { applyPose, preparePose, setPose, view } from './camera'
+import { advancePose, isMotionKey, look, pushOf } from './motion'
+import { BODY_RADIUS } from './spots'
+import { viewSettings } from './view-settings'
 
-const SPEED = 2200 // mm per second
-const BODY_RADIUS = 200
-const STEP = 50
-const KEYS: Record<string, [right: number, forward: number, up: number]> = {
-  KeyW: [0, 1, 0],
-  ArrowUp: [0, 1, 0],
-  KeyS: [0, -1, 0],
-  ArrowDown: [0, -1, 0],
-  KeyD: [1, 0, 0],
-  ArrowRight: [1, 0, 0],
-  KeyA: [-1, 0, 0],
-  ArrowLeft: [-1, 0, 0],
-  KeyE: [0, 0, 1],
-  KeyQ: [0, 0, -1],
+/** Longest time a single frame may move, so that a hiccup is not a leap. */
+export const MAX_FRAME = 0.25
+const FIRST_FRAME = 1 / 60
+/** Browsers sometimes report a huge jump while the pointer is locked. */
+const MAX_JUMP = 300
+
+/** Keys that belong to the control that has the focus. */
+function usesKey(target: EventTarget | null, code: string) {
+  if (!(target instanceof Element)) return false
+  if (target.closest('input[type=range]')) return code.startsWith('Arrow')
+  return !!target.closest('input, textarea, select, [contenteditable], [role=menu], [role=dialog]')
+}
+
+function walk(from: Point, to: Point) {
+  const { openDoors } = editorStore.getState()
+  const level = activeLevel(projectStore.getState().project)
+  return service('geometry').walk(level, from, to, { radius: BODY_RADIUS, openDoors })
 }
 
 export function Controls() {
-  const { gl, scene, camera, invalidate } = useThree()
+  const get = useThree((state) => state.get)
+  const gl = useThree((state) => state.gl)
+  const setEvents = useThree((state) => state.setEvents)
   const mode = useEditor((state) => state.mode)
+  const eyeHeight = useEditor((state) => state.eyeHeight)
   const held = useRef(new Set<string>())
+  const moving = useRef(false)
 
   useEffect(() => {
-    Object.assign(view, { renderer: gl, scene, camera, invalidate })
-    view.pose ??= startPose()
-    if (mode === 'walk') {
-      const { position } = view.pose
-      view.pose = {
-        ...view.pose,
-        position: { ...position, y: editorStore.getState().eyeHeight },
-      }
+    const { scene, camera, invalidate, advance } = get()
+    view.canvas = {
+      renderer: gl,
+      scene,
+      camera,
+      invalidate: () => invalidate(),
+      draw: () => advance(performance.now()),
     }
-    applyPose(camera, view.pose)
-    invalidate()
-  }, [gl, scene, camera, invalidate, mode])
+    return () => {
+      view.canvas = undefined
+    }
+  }, [gl, get])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new eye height moves the camera
+  useEffect(() => preparePose(mode), [mode, eyeHeight])
 
   useEffect(() => {
     const canvas = gl.domElement
-    let last: { x: number; y: number } | null = null
+    const locked = () => document.pointerLockElement === canvas
+    let last: { x: number; y: number; id: number } | null = null
+    const turn = (dx: number, dy: number) => view.pose && setPose(look(view.pose, dx, dy))
+
+    const { compute } = get().events
+    setEvents({
+      // With the pointer locked, clicks go to the middle of the picture.
+      compute(event, state, previous) {
+        if (!locked()) return compute?.(event, state, previous)
+        state.pointer.set(0, 0)
+        state.raycaster.setFromCamera(state.pointer, state.camera)
+      },
+    })
     const down = (event: PointerEvent) => {
-      last = { x: event.clientX, y: event.clientY }
+      // A slider or menu that was used before must not keep the keys.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+      last ??= { x: event.clientX, y: event.clientY, id: event.pointerId }
     }
     const move = (event: PointerEvent) => {
-      if (!last || !view.pose) return
-      const pitch = view.pose.pitch - (event.clientY - last.y) * 0.17
-      view.pose = {
-        ...view.pose,
-        yaw: view.pose.yaw - (event.clientX - last.x) * 0.17,
-        pitch: Math.min(89, Math.max(-89, pitch)),
+      if (locked()) {
+        const { movementX: dx, movementY: dy } = event
+        if (Math.abs(dx) < MAX_JUMP && Math.abs(dy) < MAX_JUMP) turn(dx, dy)
+      } else if (last?.id === event.pointerId) {
+        turn(event.clientX - last.x, event.clientY - last.y)
+        last = { x: event.clientX, y: event.clientY, id: event.pointerId }
       }
-      last = { x: event.clientX, y: event.clientY }
-      invalidate()
     }
-    const up = () => {
-      last = null
+    const up = (event: PointerEvent) => {
+      if (last?.id === event.pointerId) last = null
     }
     const key = (event: KeyboardEvent) => {
-      const typing = event.target instanceof Element && event.target.closest('input, textarea')
-      if (!KEYS[event.code] || event.ctrlKey || event.metaKey || typing) return
-      event.preventDefault()
-      held.current.add(event.code)
-      invalidate()
+      if (event.ctrlKey || event.metaKey || event.altKey || usesKey(event.target, event.code)) {
+        return
+      }
+      if (event.code === 'KeyF' && !event.repeat) {
+        if (locked()) document.exitPointerLock()
+        // Refused shortly after Escape, or where there is no mouse.
+        else Promise.resolve(canvas.requestPointerLock()).catch(() => undefined)
+      } else if (isMotionKey(event.code)) {
+        event.preventDefault()
+        held.current.add(event.code)
+        get().invalidate()
+      }
     }
     const release = (event: KeyboardEvent) => void held.current.delete(event.code)
-    const releaseAll = () => held.current.clear()
+    const releaseAll = () => {
+      held.current.clear()
+      last = null
+    }
+    const lockChanged = () => {
+      last = null
+      viewSettings.setState({ mouseLook: locked() })
+    }
     canvas.addEventListener('pointerdown', down)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
     window.addEventListener('keydown', key)
     window.addEventListener('keyup', release)
     window.addEventListener('blur', releaseAll)
+    document.addEventListener('pointerlockchange', lockChanged)
     return () => {
+      if (locked()) document.exitPointerLock()
+      releaseAll()
+      viewSettings.setState({ mouseLook: false })
+      setEvents({ compute })
       canvas.removeEventListener('pointerdown', down)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
       window.removeEventListener('keydown', key)
       window.removeEventListener('keyup', release)
       window.removeEventListener('blur', releaseAll)
+      document.removeEventListener('pointerlockchange', lockChanged)
     }
-  }, [gl, invalidate])
+  }, [gl, get, setEvents])
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (!view.pose) return
-    if (held.current.size) {
-      // After a pause, the first frame would otherwise jump.
-      move(held.current, Math.min(delta, 0.05) * SPEED, mode === 'fly')
-      invalidate()
+    const active = held.current.size > 0
+    if (active) {
+      // The time since the last frame means nothing after a pause.
+      const seconds = moving.current ? Math.min(delta, MAX_FRAME) : FIRST_FRAME
+      const { speed } = viewSettings.getState()
+      const flying = mode === 'fly'
+      setPose(advancePose(view.pose, pushOf(held.current), seconds, speed, { flying, walk }))
     }
+    moving.current = active
     applyPose(camera, view.pose)
   })
   return null
-}
-
-function move(held: Set<string>, distance: number, flying: boolean) {
-  if (!view.pose) return
-  let [right, forward, up] = [0, 0, 0]
-  for (const code of held) {
-    const [r, f, u] = KEYS[code] ?? [0, 0, 0]
-    right += r
-    forward += f
-    up += u
-  }
-  const length = Math.hypot(right, forward, up)
-  if (!length) return
-  const scale = distance / length
-  const { position } = view.pose
-  const yaw = toRadians(view.pose.yaw)
-  const pitch = flying ? toRadians(view.pose.pitch) : 0
-  const ahead = forward * Math.cos(pitch)
-  const dx = (right * Math.cos(yaw) - ahead * Math.sin(yaw)) * scale
-  const dz = (-right * Math.sin(yaw) - ahead * Math.cos(yaw)) * scale
-  if (flying) {
-    const y = position.y + (up + forward * Math.sin(pitch)) * scale
-    view.pose.position = { x: position.x + dx, y: Math.max(100, y), z: position.z + dz }
-    return
-  }
-  const level = activeLevel(projectStore.getState().project)
-  const { openDoors } = editorStore.getState()
-  const steps = Math.ceil(distance / STEP)
-  let point = { x: position.x, y: position.z }
-  for (let i = 0; i < steps; i++) {
-    const next = { x: point.x + dx / steps, y: point.y + dz / steps }
-    point = service('geometry').walk(level, point, next, { radius: BODY_RADIUS, openDoors })
-  }
-  view.pose.position = { x: point.x, y: position.y, z: point.y }
 }
