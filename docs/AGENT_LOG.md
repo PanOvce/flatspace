@@ -20,19 +20,21 @@ Rules:
 - Keep a section under about 40 lines. Longer material goes in `docs/notes/<package>.md`, linked from the section.
 - The repository is public: no passwords, keys, personal data or private floor plans.
 
-## Where we stopped (2027-01-01)
+## Where we stopped (2027-01-02)
 
-**Still planning: don't write code until the owner says to start Wave 0.** No code is written. The work has moved to a new machine, which is ready.
+**Wave 0 is built and waits for the owner to merge it.** Wave 1 has not started.
 
-Before starting Wave 0:
+Before starting Wave 1:
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
 - [x] Owner's answer: agents may commit, push and open pull requests. Only the owner merges to `main`.
 - [x] Owner's answer: Wave 0 is a tiny working app, see PLAN.md 5.1.
-- [ ] Owner's answer: could this ever be commercial, and is English the right first language? See PLAN.md 8. Neither blocks Wave 0.
-- [ ] Owner merges the plan to `main`.
-- [ ] Owner says to start.
+- [x] Owner merged the plan and said to start Wave 0.
+- [ ] Owner merges Wave 0 to `main`.
+- [ ] Owner turns on GitHub Pages: Settings, Pages, Source: *GitHub Actions*. Until then the deploy job on `main` fails.
+- [ ] Owner's answer: could this ever be commercial, and is English the right first language? See PLAN.md 8. The first matters before package F starts.
+- [ ] Owner says to start Wave 1, and with how many agents.
 
 ## Shared knowledge
 
@@ -46,7 +48,11 @@ Facts that affect more than one package. Format: fact, why it matters, source, d
 - **Stay on React Three Fiber 9.** Version 10 is still in beta. (npm, 2027-01-01)
 - **Keep React below 19.4.** React Three Fiber 9.8.2 doesn't accept 19.4 or later. (npm, 2027-01-01)
 - **OpenCV.js needs an early test.** The current `@techstark/opencv-js` is 5.0.0-release.1, the start of a new major version. Package F decides between it and an older version. (npm, 2027-01-01)
-- **The planned packages install together** with pnpm 12.31. Nothing was built or run with them, and the trial install was removed. (2027-01-01)
+- **All planned packages are installed.** Not used yet, so not tried either: drei, postprocessing and its React wrapper, Radix UI, fflate, pdfjs-dist, OpenCV.js. (2027-01-02)
+- **pnpm holds back versions published very recently.** If it adds `minimumReleaseAgeExclude` to `pnpm-workspace.yaml`, take the previous version instead. That is why `react-i18next` is 18.0.5. (2027-01-02)
+- **Only files that define a module may be called `module.ts`.** The app loads every `src/*/module.ts`. (2027-01-02)
+- **Don't run `pnpm format` together with tests or a build.** They read half-written files and fail in confusing ways. (2027-01-02)
+- **Biome treats functions named `fit`, `fdescribe` and similar as focused tests**, also outside tests. It formats Markdown too, so Markdown is excluded. (2027-01-02)
 
 ### Licences
 
@@ -83,17 +89,32 @@ Read from its source, not run. (2027-01-01)
 
 ### 0. Foundation
 
-**Status:** not started
+**Status:** done, waiting for merge (2027-01-02)
 
-**What works now:** -
+**What works now:** draw walls with snapping, rooms with names and areas, the same flat in 3D, walk with wall collision, fly, add and colour boxes, drag them in the plan, undo and redo, autosave. Every module has at least a stand-in. Checks, browser tests and deployment run in GitHub Actions.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** see [AGENTS.md](../AGENTS.md). Copy `src/features/room-list/` for a new feature; its commit touches no shared file.
 
-**Decisions and why:** -
+**Decisions and why:**
 
-**Surprises and dead ends:** -
+- Undo keeps whole projects, not patches. Immer shares unchanged parts, so it costs about the same and can't be applied wrongly.
+- Rooms are saved but follow the walls through a *normalizer*, which runs inside the same undo step as the edit. Use one for anything that must follow something else, such as items attached to a wall (package J).
+- A gesture applies each update to the project as it was when the drag began. Tools calculate from the start of the drag, not from the last move.
+- `WallShape.ends` exists because three walls meeting leave a small triangle between them that the two faces alone can't describe.
+- `CatalogueRef` and `ParametricSpec` became one: a registered type with optional `params`.
+- 3D draws a frame only when something changes. Animations must call `invalidate()`.
+- The 3D view draws colours without tone mapping for now. Package C2 decides.
 
-**Not done or not tested:** -
+**Surprises and dead ends:** none beyond *Tools and versions* above.
+
+**Not done or not tested:**
+
+- Geometry: a room inside another one is not cut out of it (`hall` in the sample `awkward` has too much area), and crossing walls are not split where they cross.
+- Plan: room labels can be hidden by furniture, joined walls show a hairline, and there are no typed lengths, dimensions, door swings, or dragging of walls and corners.
+- 3D: no door leaves, window panes or columns, and the sun shines through walls.
+- Two tabs with the same project overwrite each other. The last one to save wins (package D).
+- Browser tests run only in Chromium. Nothing was tried on a phone or with a keyboard alone.
+- Frame rate was not measured.
 
 ## Wave 1: independent modules
 

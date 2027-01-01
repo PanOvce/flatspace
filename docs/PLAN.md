@@ -1,6 +1,6 @@
 # Flatspace: product and technical plan
 
-Status: draft for review, 2027-01-01. Nothing is built yet.
+Status: agreed 2027-01-01. Wave 0 is built, see [AGENT_LOG.md](AGENT_LOG.md).
 
 ## 1. What we are building
 
@@ -172,7 +172,7 @@ Versions checked against npm on 2027-01-01.
 | 3D | three.js 0.188, React Three Fiber 9.8, drei 10.7 | Native GLB support, mature controls and helpers |
 | Effects | postprocessing 6.39 and its React wrapper | Selection outlines and edge smoothing; the existing app's ambient occlusion is ported into it |
 | 2D editor | Plain SVG rendered by React | See 3.1 |
-| State | Zustand 5 + Immer 11 | Small; Immer patches provide undo/redo |
+| State | Zustand 5 + Immer 11 | Small; Immer shares unchanged parts, so undo can keep whole projects |
 | Validation | Zod 4 | Checks project files and drives format upgrades |
 | Storage | IndexedDB through Dexie 4 | Holds large binary models and textures |
 | Project file | ZIP through fflate | Small and fast |
@@ -264,7 +264,7 @@ type Level = {
   }>
   columns: Record<Id, { position: Point; size: Vec3; rotation: number; finish: SurfaceFinish }>
   items: Record<Id, {
-    source: CatalogueRef | ModelRef | ParametricSpec
+    source: CatalogueRef | ModelRef             // a catalogue item can have its own parameters
     position: Vec3; rotationY: number; size: Vec3
     attachedTo?: Attachment                     // wall side, ceiling or item, plus position on it
     groupId?: Id
@@ -274,6 +274,7 @@ type Level = {
   underlay?: { assetId: Id; mmPerPixel: number; rotation: number; offset: Point }
 }
 
+// Simplified. The exact format is in src/contracts/project.ts.
 type SurfaceFinish = {
   base: MaterialUse                             // material, tint, tile size, rotation, offset
   zones: { from: Point; to: Point; use: MaterialUse }[]   // such as tiles up to 1.2 m
@@ -341,7 +342,7 @@ It is what makes the rest parallel, so it gets extra care:
 - **Registries** for tools, panels, 3D layers and item types. Modules add themselves through their own folder instead of editing shared files.
 - **Sample flats** as test data: a rectangle, a two-room L-shape, a furnished flat, and a deliberately awkward one. Every module must work on all of them.
 - An `AGENTS.md` file (also loaded by `CLAUDE.md`) that points every agent to the plan, the rules and the agent log.
-- Checks on every push, automatic deployment, and a rule that modules import each other only through contracts.
+- Checks on every push, automatic deployment, and a rule that modules import each other only through `contracts/` and `core/`, plus shared controls from `ui/controls/`.
 
 **Done when** a browser test completes the tiny app's steps from drawing to reload, checks pass, and a trial module can be added without touching a shared file.
 
@@ -393,7 +394,7 @@ More agents cannot shorten this chain. To keep it moving, B, C, I and J start fi
 ### 5.6 Rules that keep agents out of each other's way
 
 1. One package, one branch, one separate checkout, one pull request.
-2. An agent edits only its own folders. Wave 2 agents work in `features/<name>/` and plug in through the registries; if an existing module needs changing, the coordinator makes that change or assigns it to one agent. `contracts/`, `core/`, `app/` and `package.json` belong to the **coordinator**.
+2. An agent edits only its own folders. Wave 2 agents work in `features/<name>/` and plug in through the registries; if an existing module needs changing, the coordinator makes that change or assigns it to one agent. `contracts/`, `core/`, `app/`, `fixtures/`, `package.json` and the config files belong to the **coordinator**.
 3. Need a contract change or a new dependency? Ask the coordinator, who opens a small pull request for it that doesn't break others.
 4. **Agents commit, push and open pull requests; only the owner merges to `main`.** Packages can be merged in any order once their checks pass. `main` always runs. Work that depends on an unmerged package waits for it, so the coordinator tells the owner which pull requests are holding others up.
 5. The coordinator checks the combined app after every merge, since modules that pass alone can still fail together.
@@ -403,7 +404,7 @@ More agents cannot shorten this chain. To keep it moving, B, C, I and J start fi
 
 Agents are limited by memory more than by planning. The machine has **8 CPU cores and 32 GB of memory**, of which about 14 GB was free in normal use (measured 2027-01-01). **Plan for 6 agents at once**, and more only if other programs are closed.
 
-Planning estimate, to be measured during Wave 0: about 2 GB per active agent. Agents spend much of their time waiting for the cloud model, so they can share cores; too few cores is slow, too little memory crashes.
+Planning estimate: about 2 GB per active agent. Measured in Wave 0: all checks together need 0.4 GB, the browser tests 1.8 GB for a few seconds. The agents themselves are not measured yet. Agents spend much of their time waiting for the cloud model, so they can share cores; too few cores is slow, too little memory crashes.
 
 | Free memory | Agents at once | Wave 1 |
 |---|---|---|

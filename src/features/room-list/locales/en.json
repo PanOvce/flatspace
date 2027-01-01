@@ -1,0 +1,7 @@
+{
+  "title": "Rooms",
+  "name": "Name of {{room}}",
+  "unnamed": "Room {{number}}",
+  "area": "{{area}} m²",
+  "rename": "Rename room"
+}

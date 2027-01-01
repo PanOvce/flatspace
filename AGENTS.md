@@ -1,0 +1,48 @@
+# Working on Flatspace
+
+A website where people recreate their flat and furnish it in 3D. Static files only, no backend.
+
+Read these before you start:
+
+1. [docs/PLAN.md](docs/PLAN.md): what we build, the packages, and the rules in 5.6.
+2. [docs/AGENT_LOG.md](docs/AGENT_LOG.md): *Shared knowledge*, and the sections of the packages you depend on.
+3. [src/contracts/conventions.ts](src/contracts/conventions.ts): units, axes, which side of a wall is left. Most bugs start here.
+
+## Rules
+
+- One package, one branch, one checkout, one pull request. Only the owner merges to `main`.
+- Change only your own folders. `contracts/`, `core/`, `app/`, `fixtures/`, `package.json` and the config files belong to the coordinator: ask for changes.
+- Import other modules only through `@/contracts` and `@/core`, plus `@/ui/controls` for shared controls. A test checks this.
+- The repository is public: no personal data, private floor plans or branded models.
+- Nothing may assume a particular flat. Every module must work on all sample flats in `fixtures/`.
+- Fill in your section of the agent log before opening the pull request.
+
+## Commands
+
+Node 24 and pnpm 12.
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Install. Don't add packages yourself |
+| `pnpm dev` | Run the app. `?sample=awkward` opens a sample flat |
+| `pnpm check` | Lint, types and unit tests, a few seconds |
+| `pnpm format` | Fix formatting. Don't run it at the same time as the tests |
+| `pnpm exec vitest run src/<module>` | Only your tests |
+| `pnpm e2e` | Browser tests. First time: `pnpm exec playwright install chromium` |
+
+## How modules plug in
+
+A folder in `src/` or `src/features/` with a `module.ts` is part of the app; nothing has to be listed anywhere. `src/features/room-list/` is a small example to copy.
+
+- `module.ts` exports `defineModule({ name, setup })`. In `setup`, only add to registries and provide services.
+- Texts are in `locales/en.json` and used as `t('<last folder name>:<key>')`.
+- **Registries** hold tools, plan layers, 3D layers, views, panels, actions, item types, materials and normalizers. See `src/contracts/registries.ts`.
+- **Services** are what modules offer each other: `service('geometry')`. See `src/contracts/services.ts`.
+- Files marked `STAND-IN (package X)` are simple versions that package X replaces.
+
+## Changing the project
+
+- Every change goes through `projectStore.edit(label, recipe)`, or `beginGesture` for a drag. Both are undoable.
+- Just delete a wall or item; what depended on it is cleaned up automatically.
+- Use `activeLevel(project)`, not `levels[0]`.
+- Selection, camera and tool are editor state: `editorStore`, not the project.
