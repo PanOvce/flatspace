@@ -44,11 +44,13 @@ async function walkTo(page: Page, target: Spot) {
     return Math.hypot(x - target.x, z - target.z)
   }
   let before = Number.POSITIVE_INFINITY
+  let still = 0
   for (let i = 0; i < 100; i++) {
     await page.waitForTimeout(60)
     const now = await left()
     // There, past it, or stopped by a wall.
-    if (now < 200 || (i > 5 && now > before - 1)) break
+    still = now === before ? still + 1 : 0
+    if (now < 200 || now > before || still > 10) break
     before = now
   }
   await page.keyboard.up('w')
