@@ -268,17 +268,44 @@ Read from its source, not run. (2027-01-01)
 
 ### J. placement
 
-**Status:** not started
+**Status:** pull request open (2027-01-02)
 
-**What works now:** -
+**What works now:** `place` for floor, wall, ceiling and surface items, overlaps, clearances, and a normalizer (`placement.follow`, order 30) that keeps attached items in place. Tested on all four samples, also with random edits. The sample `furnished` is consistent and stays unchanged.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Pass the level as it is, also a draft inside an edit, and store `position`, `rotationY` and `attachedTo` (delete the old one if there is none). Show `valid: false` and `overlaps`; don't refuse overlaps.
+- `point` is where the item's middle should be. A `y` of exactly 0 means "from the plan": wall items then keep their height, and new ones get their middle at 1500 mm.
+- In 3D, pass `over`. Without it a vase goes to the highest surface, such as a shelf above the table pointed at.
+- **Move only what was dragged.** What stands on it follows by itself. Moving both by the same distance is fine too.
+- For numbers typed by the user, just set `position`, `rotationY` or `size`; the attachment adapts.
+- `clearances` come in the order front, right, back, left. Directions with nothing in them are left out, so don't rely on the index.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- A floor item snaps when the gap behind it is below 200 mm, and to neighbours below 80 mm (40 in the open). All distances are in `RULES` in `place.ts`.
+- `valid` is also false when something would be inside a wall or column, or higher than the room, because `overlaps` can only name items. Before that, items are pushed out of walls.
+- Overlap is a warning, and an item never overlaps what carries it or what it carries.
+- Anything on the floor up to 30 mm high counts as a rug, because a request can't say that a new item isn't solid.
+- Pictures may cross the seam where a wall behind theirs joins. They are attached to the wall behind their middle.
+- When a wall is deleted, a picture drops to the surface below. A lamp stays when its room opens, and is attached again when the room is closed (not for imported models: their mount isn't known here).
+- On a resized table things keep their relative place. Lowering a lamp by hand detaches it, because the attachment has no distance from the ceiling.
+
+**Measured:** `place` among 200 items in `awkward`, median: floor 0.9 ms, surface 0.9 ms, wall 0.3 ms, ceiling 0.2 ms. A whole drag update with all normalizers: 2.3 ms. Run `speed.test.ts` with `SHOW_SPEED=1` and `--reporter=verbose` to repeat it.
+
+**Surprises and dead ends:**
+
+- Core removes `attachedTo` before normalizers run, so "its table was deleted" is only visible by comparing with `before`.
+- Measuring from the item's middle made deep, narrow items in a corner turn round when picked up again. The random tests found it.
+
+**Not done or not tested:**
+
+- Only tops carry things. Items don't say where the boards inside a shelf are.
+- `place` always snaps; there is no way to ask for free placement, and groups are placed one item at a time.
+- Furniture may block doors and windows without a warning.
+- Grouped items that overlap on purpose, such as a sink in a worktop, are reported as overlaps.
+- Changing only the flat's default wall height doesn't move pictures on walls without a room.
+- Tested with the stand-in geometry, not yet with package A. Wall, ceiling and surface items were not tried in the app, because it only has a box for the floor so far.
 
 ### K. kitchen
 
