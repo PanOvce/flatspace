@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { loadModules } from '@/app/load-modules'
 import type { Attachment, Item } from '@/contracts'
 import { brokenReferences, defaultWallFinish } from '@/core'
-import { addTestTypes, box, editable, ofType, size } from './testing'
+import { addTestTypes, box, editable, ofType, size } from './flats.test.helper'
 
 beforeAll(() => {
   loadModules()

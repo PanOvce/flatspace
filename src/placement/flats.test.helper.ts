@@ -1,4 +1,4 @@
-/** Helpers for the tests of this folder. Not part of the app. */
+/** Helpers for the tests of this folder. Not part of the app: `.test.` in the name says so. */
 import { samples } from '@fixtures'
 import type { Item, Level, PlacementRequest, Project, Vec3 } from '@/contracts'
 import { activeLevel, createProjectStore, paintedPart, registries, service } from '@/core'

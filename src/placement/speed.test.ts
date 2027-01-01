@@ -2,7 +2,7 @@ import { beforeAll, expect, it } from 'vitest'
 import { loadModules } from '@/app/load-modules'
 import type { Mount } from '@/contracts'
 import { service } from '@/core'
-import { box, editable, randomNumbers, size } from './testing'
+import { box, editable, randomNumbers, size } from './flats.test.helper'
 
 beforeAll(loadModules)
 
@@ -72,6 +72,6 @@ it('places within a fraction of a frame among 200 items', () => {
   gesture.commit()
   measured.drag = median(times)
   if (process.env.SHOW_SPEED) console.log(measured)
-  // Measured well below 1 ms. The limit is high because other programs may be busy.
+  // Measured at 1 ms or less for place alone. The limit is high because other programs may be busy.
   for (const time of Object.values(measured)) expect(time).toBeLessThan(4)
 })

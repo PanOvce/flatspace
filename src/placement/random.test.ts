@@ -5,9 +5,9 @@ import { loadModules } from '@/app/load-modules'
 import type { Item, Level, Mount, PlacementRequest, Point } from '@/contracts'
 import { brokenReferences, service } from '@/core'
 import { samePose, standOn } from './attach'
+import { addTestTypes, box, editable, flat, randomNumbers, size } from './flats.test.helper'
 import { sceneOf } from './scene'
 import { bodyOf, colliding, overlapping } from './shapes'
-import { addTestTypes, box, editable, flat, randomNumbers, size } from './testing'
 
 beforeAll(() => {
   loadModules()

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { loadModules } from '@/app/load-modules'
 import { activeLevel, createProjectStore, service } from '@/core'
-import { addTestTypes, box, flat, ofType, size } from './testing'
+import { addTestTypes, box, flat, ofType, size } from './flats.test.helper'
 
 beforeAll(() => {
   loadModules()
