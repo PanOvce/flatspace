@@ -22,6 +22,19 @@ import { wallDirection, wallsAt } from '../walls'
 type Corner = { point: Point; nodeId?: Id }
 type Chain = { corners: Corner[]; typed: string; pointer?: PlanPointerEvent }
 
+/** Shared by all wall tools, because only one tool is active at a time. */
+const chain = createStore<Chain>(() => ({ corners: [], typed: '' }))
+const reset = () => chain.setState({ corners: [], typed: '' })
+
+// Undo can take away the last wall. Drawing then continues from the corner before it.
+projectStore.subscribe(() => {
+  const { corners } = chain.getState()
+  const { nodes } = currentLevel()
+  let count = corners.length
+  while (count > 1 && !nodes[corners[count - 1]?.nodeId ?? '']) count--
+  if (count < corners.length) chain.setState({ corners: corners.slice(0, count), typed: '' })
+})
+
 const MIN_LENGTH = 50
 /** With a typed length the pointer only shows the direction, so angles snap more easily. */
 const TYPED_ANGLE_REACH = 8
@@ -78,15 +91,73 @@ function referenceDirection(corners: Corner[], level: Level): Point {
   return { x: 1, y: 0 }
 }
 
+function Overlay({ mmPerPixel }: PlanLayerProps) {
+  const { t, i18n } = useTranslation()
+  const state = useStore(chain)
+  const level = useLevel()
+  const thickness = projectStore.getState().project.defaults.wallThickness
+  const next = nextCorner(state, level)
+  if (!next) return null
+  const { point, guides, kind } = next
+  const last = state.corners.at(-1)?.point
+  const drawing = last && distance(last, point) >= 1
+  const beside = (by: number) => ({ x: point.x, y: point.y + by * mmPerPixel })
+  const angle = drawing
+    ? angleBetween(referenceDirection(state.corners, level), unit(last, point))
+    : 0
+  return (
+    <g pointerEvents="none">
+      <Guides guides={guides} mmPerPixel={mmPerPixel} />
+      {drawing && (
+        <>
+          <line
+            {...{ x1: last.x, y1: last.y, x2: point.x, y2: point.y }}
+            stroke={HIGHLIGHT}
+            strokeWidth={thickness}
+            opacity={0.3}
+          />
+          <line
+            {...{ x1: last.x, y1: last.y, x2: point.x, y2: point.y }}
+            stroke={HIGHLIGHT}
+            strokeWidth={2 * mmPerPixel}
+          />
+          <Label
+            at={middle(last, point)}
+            text={t('editor2d:cm', {
+              length: state.typed
+                ? `${state.typed}▏`
+                : formatLength(distance(last, point), i18n.language),
+            })}
+            size={15}
+            weight={700}
+            color={HIGHLIGHT}
+            mmPerPixel={mmPerPixel}
+          />
+          <Label
+            at={beside(22)}
+            text={`${formatNumber(angle, i18n.language)}°`}
+            mmPerPixel={mmPerPixel}
+          />
+        </>
+      )}
+      <circle
+        cx={point.x}
+        cy={point.y}
+        r={(kind === 'node' ? 7 : 4) * mmPerPixel}
+        fill={kind === 'node' ? 'none' : HIGHLIGHT}
+        stroke={HIGHLIGHT}
+        strokeWidth={2 * mmPerPixel}
+      />
+    </g>
+  )
+}
+
 export type WallToolOptions = Pick<Tool, 'id' | 'order' | 'label' | 'shortcut'> & {
   /** Only for walls that don't reach the ceiling. */
   height?: number
 }
 
 export function createWallTool({ height, ...entry }: WallToolOptions): Tool {
-  const chain = createStore<Chain>(() => ({ corners: [], typed: '' }))
-  const reset = () => chain.setState({ corners: [], typed: '' })
-
   function addCorner() {
     const level = currentLevel()
     const state = chain.getState()
@@ -131,76 +202,6 @@ export function createWallTool({ height, ...entry }: WallToolOptions): Tool {
         typed: '',
       })
     }
-  }
-
-  // Undo can take away the last wall. Drawing then continues from the corner before it.
-  projectStore.subscribe(() => {
-    const { corners } = chain.getState()
-    const { nodes } = currentLevel()
-    let count = corners.length
-    while (count > 1 && !nodes[corners[count - 1]?.nodeId ?? '']) count--
-    if (count < corners.length) chain.setState({ corners: corners.slice(0, count), typed: '' })
-  })
-
-  function Overlay({ mmPerPixel }: PlanLayerProps) {
-    const { t, i18n } = useTranslation()
-    const state = useStore(chain)
-    const level = useLevel()
-    const thickness = projectStore.getState().project.defaults.wallThickness
-    const next = nextCorner(state, level)
-    if (!next) return null
-    const { point, guides, kind } = next
-    const last = state.corners.at(-1)?.point
-    const drawing = last && distance(last, point) >= 1
-    const beside = (by: number) => ({ x: point.x, y: point.y + by * mmPerPixel })
-    const angle = drawing
-      ? angleBetween(referenceDirection(state.corners, level), unit(last, point))
-      : 0
-    return (
-      <g pointerEvents="none">
-        <Guides guides={guides} mmPerPixel={mmPerPixel} />
-        {drawing && (
-          <>
-            <line
-              {...{ x1: last.x, y1: last.y, x2: point.x, y2: point.y }}
-              stroke={HIGHLIGHT}
-              strokeWidth={thickness}
-              opacity={0.3}
-            />
-            <line
-              {...{ x1: last.x, y1: last.y, x2: point.x, y2: point.y }}
-              stroke={HIGHLIGHT}
-              strokeWidth={2 * mmPerPixel}
-            />
-            <Label
-              at={middle(last, point)}
-              text={t('editor2d:cm', {
-                length: state.typed
-                  ? `${state.typed}▏`
-                  : formatLength(distance(last, point), i18n.language),
-              })}
-              size={15}
-              weight={700}
-              color={HIGHLIGHT}
-              mmPerPixel={mmPerPixel}
-            />
-            <Label
-              at={beside(22)}
-              text={`${formatNumber(angle, i18n.language)}°`}
-              mmPerPixel={mmPerPixel}
-            />
-          </>
-        )}
-        <circle
-          cx={point.x}
-          cy={point.y}
-          r={(kind === 'node' ? 7 : 4) * mmPerPixel}
-          fill={kind === 'node' ? 'none' : HIGHLIGHT}
-          stroke={HIGHLIGHT}
-          strokeWidth={2 * mmPerPixel}
-        />
-      </g>
-    )
   }
 
   return {

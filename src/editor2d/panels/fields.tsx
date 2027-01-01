@@ -1,5 +1,5 @@
 /** Input fields for the properties panels. They save on Enter and when they lose focus. */
-import { type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/ui/controls'
 import { deleteSelection } from '../delete-selection'
@@ -36,12 +36,20 @@ function ValueField({
   const parsed = draft === undefined ? undefined : parse(draft)
   const valid = draft === undefined || (parsed !== undefined && parsed >= min && parsed <= max)
   const shown = value === undefined ? '' : format(value)
+  const input = useRef<HTMLInputElement>(null)
+  // Leaving another field can change this value just after it was focused, which would drop the
+  // selection and add what is typed to the old number.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the shown text changes
+  useLayoutEffect(() => {
+    if (input.current === document.activeElement) input.current?.select()
+  }, [shown])
   return (
     <div className="flex items-center gap-2">
       <label htmlFor={id} className="min-w-0 flex-1">
         {label}
       </label>
       <input
+        ref={input}
         id={id}
         inputMode="decimal"
         autoComplete="off"

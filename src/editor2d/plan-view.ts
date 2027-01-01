@@ -29,8 +29,10 @@ const EMPTY = [
   { x: 0, y: 0 },
   { x: 8000, y: 6000 },
 ]
-/** Share of the window to fill, which leaves space for the toolbars. */
-const FILL = { x: 0.6, y: 0.7 }
+/** Space for the toolbars and panels around the plan, and its dimension lines, in pixels. */
+const MARGIN = { left: 170, right: 310, top: 100, bottom: 110 }
+/** On small screens the plan goes below the panels instead. */
+const LEAST_SPACE = 400
 
 /** Everything that is drawn on a level. */
 function extent(level: Level, underlay: Point[] = []): Point[] {
@@ -53,13 +55,19 @@ export function showLevel(level: Level, width: number, height: number) {
   const ys = points.map((p) => p.y)
   const [left, right] = [Math.min(...xs), Math.max(...xs)]
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)]
-  const scale = Math.max((right - left) / (width * FILL.x), (bottom - top) / (height * FILL.y))
+  const beside = width - MARGIN.left - MARGIN.right
+  const space =
+    beside >= LEAST_SPACE
+      ? { left: MARGIN.left, width: beside }
+      : { left: width * 0.05, width: width * 0.9 }
+  const free = Math.max(height - MARGIN.top - MARGIN.bottom, height * 0.4)
+  const scale = Math.max((right - left) / space.width, (bottom - top) / free)
   const mmPerPixel = clamp(scale, MIN_ZOOM, MAX_ZOOM)
   viewport.setState({
     mmPerPixel,
     origin: {
-      x: (left + right - width * mmPerPixel) / 2,
-      y: (top + bottom - height * mmPerPixel) / 2,
+      x: (left + right) / 2 - (space.left + space.width / 2) * mmPerPixel,
+      y: (top + bottom) / 2 - (MARGIN.top + free / 2) * mmPerPixel,
     },
   })
 }

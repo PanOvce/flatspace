@@ -49,41 +49,42 @@ export function previewOpening(
   }
 }
 
+/** Shared by the three tools, because only one is active at a time. */
+const store = createStore<{ preview?: Opening }>(() => ({}))
+
+function Overlay({ mmPerPixel }: PlanLayerProps) {
+  const level = useLevel()
+  const sidesOf = useRoomSides()
+  const { preview } = useStore(store)
+  const wall = preview && level.walls[preview.wallId]
+  const shape = preview && currentShapes()[preview.wallId]
+  if (!wall || !shape) return null
+  const { offset, width } = preview
+  return (
+    <g pointerEvents="none" data-preview={preview.kind}>
+      <g transform={onWall(...shape.ends)}>
+        <OpeningSymbol
+          opening={preview}
+          thickness={wall.thickness}
+          mmPerPixel={mmPerPixel}
+          color={HIGHLIGHT}
+        />
+      </g>
+      <WallDimensions
+        shape={shape}
+        thickness={wall.thickness}
+        stops={stopsOf(usableStretch(shape), [{ start: offset, end: offset + width }])}
+        occupied={sidesOf(preview.wallId)}
+        mmPerPixel={mmPerPixel}
+      />
+    </g>
+  )
+}
+
 export function createOpeningTool(
   kind: Opening['kind'],
   entry: Pick<Tool, 'id' | 'order' | 'label' | 'shortcut'>,
 ): Tool {
-  const store = createStore<{ preview?: Opening }>(() => ({}))
-
-  function Overlay({ mmPerPixel }: PlanLayerProps) {
-    const level = useLevel()
-    const sidesOf = useRoomSides()
-    const { preview } = useStore(store)
-    const wall = preview && level.walls[preview.wallId]
-    const shape = preview && currentShapes()[preview.wallId]
-    if (!wall || !shape) return null
-    const { offset, width } = preview
-    return (
-      <g pointerEvents="none" data-preview={kind}>
-        <g transform={onWall(...shape.ends)}>
-          <OpeningSymbol
-            opening={preview}
-            thickness={wall.thickness}
-            mmPerPixel={mmPerPixel}
-            color={HIGHLIGHT}
-          />
-        </g>
-        <WallDimensions
-          shape={shape}
-          thickness={wall.thickness}
-          stops={stopsOf(usableStretch(shape), [{ start: offset, end: offset + width }])}
-          occupied={sidesOf(preview.wallId)}
-          mmPerPixel={mmPerPixel}
-        />
-      </g>
-    )
-  }
-
   return {
     ...entry,
     cursor: 'crosshair',
