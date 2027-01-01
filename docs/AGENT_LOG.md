@@ -128,31 +128,80 @@ Read from its source, not run. (2027-01-01)
 
 ### A. geometry
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** joints for any number of walls, splitting at junctions and crossings, rooms with holes, room matching, snapping and walking. Tested on all samples and on 100 random flats with fixed seeds (300 during development). Dragging a corner of a flat with 112 walls takes 6.6 ms (median, normalizer plus all shapes; worst 11.5 ms), measured in Vitest on the shared PC.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Through `service('geometry')` only. Just add, move or delete walls; one normalizer, `geometry.walls-and-rooms` (order 10), does the rest. Normalizers that follow walls or rooms need a higher order.
+- A shape that didn't change stays the same object, so memoise on it. Dragging furniture changes none.
+- `holes` run clockwise, outlines counter-clockwise. `wallSides` lists only the outer walls of a room, not those of its holes.
+- `snap`: kind `angle` means "on a guide line", so also wall extensions and alignment with corners. `radius: 0` turns snapping off. The grid is 1 to 100 mm, depending on `radius`.
+- `walk` takes steps of any length; callers needn't cut them up.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- An opening across a split goes to the piece with more of it and slides clear of the joining wall. It gets narrower only if there is no room, and is removed below 100 mm.
+- The first piece of a split wall keeps the id. Zones are clipped and shifted. Texture `offset` is not adjusted, so a pattern can jump at the split.
+- Corners within 1 mm merge. An existing corner that didn't move wins over a moved or new one. Of duplicate walls, the older stays and takes over openings and items.
+- A tip that ends inside the wall it crosses is removed.
+- Rooms match by shared wall length, then size. Ceiling lamps move to the room they hang in after a split or merge.
+- Less than 0.01 m² of floor is not a room.
+- Higher walls run past lower ones, otherwise they have a notch above a half-height wall.
+- Openings are cut off inside a joint, because blocks there would turn inside out in 3D.
+- Half-height walls block walking; I read the brief that way. Walls and sills up to 200 mm are stepped over, and openings that end below 1.5 m block.
+
+**Surprises and dead ends:**
+
+- Offsetting a room's outline inwards fails for overlapping walls, and can give a small room a false positive area. `region.ts` cuts the walls out of the room instead, when the quick way fails.
+- A partition that ends at the face of a wall, not its centre line, doesn't divide the room. Snapping avoids this by catching the whole thickness of a wall. Detected walls (F, N) must reach the centre line within 1 mm.
+
+**Not done or not tested:**
+
+- A thick wall that pokes through a much shorter neighbour can leave a little floor under it (5 of 300 random flats, up to 1% of the room's area).
+- A room almost cut in two gets one outline whose parts are joined by a line without width. Not looked at in 3D.
+- Openings are not moved or shortened when their wall gets shorter; only their 3D blocks are cut off.
+- Projects are cleaned on the first edit of a wall, not when loaded.
+- Snapping and walking were tested with unit tests, not by hand. Speed was not measured in a browser.
 
 ### B. editor2d
 
-**Status:** not started
+**Status:** pull request open (2027-01-02)
 
-**What works now:** -
+**What works now:** tools for walls, half-height walls, doors, windows, openings, columns and measuring; selecting, dragging and deleting; properties panels; dimension lines; zoom and pan. Tested with the real geometry and placement packages, on all samples.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Add tools and plan layers through the registries. Layers so far: grid 0, rooms 10, underlay 15, walls 20, openings 22, columns 24, items 30, dimensions 40, labels 50.
+- A tool gets keys before the page's shortcuts. Return true from `onKey` only for keys it used. Delete and Backspace delete the selection if the tool doesn't use them.
+- Text for a tool's hint: only for this module's own tools, `editor2d:hints.<name>`.
+- Dragged items ignore the pointer, so `over` in a placement request is what lies below them.
+- **Underlay:** `offset` is the plan position of the image's top left pixel. The image turns around that point, counter-clockwise. The contract doesn't say this, so package E must save it this way, or we change both.
+- **Columns** turn counter-clockwise too, like `rotationY`. Package C should do the same.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- Dimension lines show the inside of a room, face to face, because that is what people measure. The panel offers both: centre line and inside. Typing while drawing sets the centre line, as joints aren't known yet.
+- Setting a length or dragging a wall moves what crosses it as a whole line, so right angles stay. Corners slide along the neighbouring wall.
+- Distances of openings count from the inner corner, not from the node.
+- Openings stay in place in the flat when either end of their wall moves. Two normalizers do that (`keep-openings` 5, before walls are split; `fit-openings` 30), so it also holds for other modules' edits. Openings are made narrower, or removed below 100 mm, only when the wall is too short.
+- New default height or thickness also changes walls and rooms that still have the old default.
+- Alt switches snapping off. Where an item can't go, it stays at its last valid place.
+- All walls are drawn as one shape, with invisible shapes on top for clicks. That removes the hairlines.
+
+**Surprises and dead ends:**
+
+- `tiny-app.spec.ts` finds buttons by part of their name, so no other visible button may contain "wall", "select", "walk" or "fly". That is why the tool is called "Half-height".
+- Zoom to fit leaves space for today's toolbars and panels: `MARGIN` in `plan-view.ts`. Package L must adjust it with the layout.
+
+**Not done or not tested:**
+
+- Not tried by hand or on real devices: trackpad pinch, Safari's pinch events and two fingers on a touch screen. Only the calculation for a wheel pinch has a test.
+- No keyboard way to draw or move things. Only Chromium was tested.
+- No rotating or exact position for items (package M). A group moves together, but only the grabbed item snaps.
+- A selected wall is one piece of a longer line; thickness and height change only that piece.
+- Dimension lines can cross furniture and each other in very small rooms. They can be hidden with a button.
 
 ### C. viewer3d
 
@@ -268,17 +317,44 @@ Read from its source, not run. (2027-01-01)
 
 ### J. placement
 
-**Status:** not started
+**Status:** pull request open (2027-01-02)
 
-**What works now:** -
+**What works now:** `place` for floor, wall, ceiling and surface items, overlaps, clearances, and a normalizer (`placement.follow`, order 30) that keeps attached items in place. Tested on all four samples, also with random edits. The sample `furnished` is consistent and stays unchanged.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Pass the level as it is, also a draft inside an edit, and store `position`, `rotationY` and `attachedTo` (delete the old one if there is none). Show `valid: false` and `overlaps`; don't refuse overlaps.
+- `point` is where the item's middle should be. A `y` of exactly 0 means "from the plan": wall items then keep their height, and new ones get their middle at 1500 mm.
+- In 3D, pass `over`. Without it a vase goes to the highest surface, such as a shelf above the table pointed at.
+- **Move only what was dragged.** What stands on it follows by itself. Moving both by the same distance is fine too.
+- For numbers typed by the user, just set `position`, `rotationY` or `size`; the attachment adapts.
+- `clearances` come in the order front, right, back, left. Directions with nothing in them are left out, so don't rely on the index.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- A floor item snaps when the gap behind it is below 200 mm, and to neighbours below 80 mm (40 in the open). All distances are in `RULES` in `place.ts`.
+- `valid` is also false when something would be inside a wall or column, or higher than the room, because `overlaps` can only name items. Before that, items are pushed out of walls.
+- Overlap is a warning, and an item never overlaps what carries it or what it carries.
+- Anything on the floor up to 30 mm high counts as a rug, because a request can't say that a new item isn't solid.
+- Pictures may cross the seam where a wall behind theirs joins. They are attached to the wall behind their middle.
+- When a wall is deleted, a picture drops to the surface below. A lamp stays when its room opens, and is attached again when the room is closed (not for imported models: their mount isn't known here).
+- On a resized table things keep their relative place. Lowering a lamp by hand detaches it, because the attachment has no distance from the ceiling.
+
+**Measured:** `place` among 200 items in `awkward`, median: floor 0.9 ms, surface 0.9 ms, wall 0.3 ms, ceiling 0.2 ms. A whole drag update with all normalizers: 2.3 ms. Run `speed.test.ts` with `SHOW_SPEED=1` and `--reporter=verbose` to repeat it.
+
+**Surprises and dead ends:**
+
+- Core removes `attachedTo` before normalizers run, so "its table was deleted" is only visible by comparing with `before`.
+- Measuring from the item's middle made deep, narrow items in a corner turn round when picked up again. The random tests found it.
+
+**Not done or not tested:**
+
+- Only tops carry things. Items don't say where the boards inside a shelf are.
+- `place` always snaps; there is no way to ask for free placement, and groups are placed one item at a time.
+- Furniture may block doors and windows without a warning.
+- Grouped items that overlap on purpose, such as a sink in a worktop, are reported as overlaps.
+- Changing only the flat's default wall height doesn't move pictures on walls without a room.
+- Tested with the stand-in geometry, not yet with package A. Wall, ceiling and surface items were not tried in the app, because it only has a box for the floor so far.
 
 ### K. kitchen
 

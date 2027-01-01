@@ -9,8 +9,8 @@ import {
   moduleContext,
   service,
 } from '@/core'
+import { findFaces } from './graph'
 import module from './module'
-import { findFaces } from './rooms'
 import { signedArea } from './vector'
 
 beforeAll(() => module.setup(moduleContext))
@@ -18,7 +18,7 @@ beforeAll(() => module.setup(moduleContext))
 const sides = (level: Level) =>
   findFaces(level)
     .map((face) =>
-      face.wallSides
+      face.halves
         .map((s) => `${s.wallId}:${s.side}`)
         .sort()
         .join(),
@@ -34,6 +34,24 @@ const addWall = (level: Level, id: string, from: string, to: string) => {
     right: defaultWallFinish(),
   }
 }
+
+it('cuts the free-standing room out of the one around it', () => {
+  const level = activeLevel(samples.awkward())
+  const geometry = service('geometry')
+  const { hall, core } = geometry.roomShapes(level)
+  expect(hall?.holes).toHaveLength(1)
+  // The outside of `core`: 1500 x 1500 between centre lines, 120 thick.
+  expect(Math.abs(signedArea(hall!.holes[0]!))).toBeCloseTo(1620 * 1620)
+  expect(hall!.area).toBeCloseTo(signedArea(hall!.outline) - 1620 * 1620)
+  expect(core?.area).toBeCloseTo(1380 * 1380)
+  expect(geometry.roomAt(level, { x: 1750, y: 5250 })).toBe('core')
+  expect(geometry.roomAt(level, { x: 1000, y: 5250 })).toBeUndefined()
+  expect(geometry.roomAt(level, { x: 3500, y: 5250 })).toBe('hall')
+  // `core` has a lower ceiling, but its walls stand in the hall.
+  expect(geometry.wallShapes(level, { wallHeight: 2600, wallThickness: 120 })['p-q']?.height).toBe(
+    3000,
+  )
+})
 
 describe.each(Object.entries(samples))('geometry of %s', (_, create) => {
   const level = activeLevel(create())
@@ -122,18 +140,5 @@ describe('rooms follow the walls', () => {
     const store = draw()
     store.edit('delete', (level) => void delete level.walls.ab)
     expect(levelOf(store).rooms).toEqual({})
-  })
-})
-
-describe('walking', () => {
-  it('stops at walls and passes an open door', () => {
-    const level = activeLevel(samples['two-rooms']())
-    const { walk } = service('geometry')
-    const options = { radius: 200, openDoors: {} }
-    // The door `inner` is in wall g-d, at y = 3000 and x from 3900 to 4700.
-    const from = { x: 4300, y: 3500 }
-    const to = { x: 4300, y: 3100 }
-    expect(walk(level, from, to, options)).toEqual(from)
-    expect(walk(level, from, to, { ...options, openDoors: { inner: true } })).toEqual(to)
   })
 })
