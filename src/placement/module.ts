@@ -1,18 +1,26 @@
 import { defineModule, type PlacementService } from '@/contracts'
+import { carriersOf } from './attach'
+import { follow } from './follow'
+import { isCovering, othersOf, overlapsWith } from './items'
+import { place, plain } from './place'
+import { bodyOf } from './shapes'
 
-/** STAND-IN (package J): puts everything on the floor, exactly where the pointer is. */
 const placement: PlacementService = {
-  place: ({ point, rotationY }) => ({
-    position: { x: point.x, y: 0, z: point.z },
-    rotationY,
-    valid: true,
-    overlaps: [],
-    clearances: [],
-  }),
-  overlaps: () => [],
+  place,
+  overlaps(draft, _, itemId) {
+    const level = plain(draft)
+    const item = level.items[itemId]
+    if (!item || isCovering(item, item.size.y, item.position.y)) return []
+    const body = bodyOf(item.position, item.size, item.rotationY)
+    return overlapsWith(body, othersOf(level, itemId), carriersOf(level.items, item.attachedTo))
+  },
 }
 
 export default defineModule({
   name: 'placement',
-  setup: ({ provide }) => provide('placement', placement),
+  setup({ provide, registries }) {
+    provide('placement', placement)
+    // After geometry has split walls (10) and matched rooms (20).
+    registries.normalizers.add({ id: 'placement.follow', order: 30, run: follow })
+  },
 })
