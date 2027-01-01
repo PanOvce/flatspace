@@ -2,7 +2,7 @@
 import type { Id, Level, Point, RoomShape } from '@/contracts'
 import { type Floor, type FloorPlan, floorPlan } from './floor-plan'
 import { type Face, sideKey } from './graph'
-import { boxOf, contains, distance, eachEdge, project, signedArea } from './vector'
+import { boxOf, contains, distance, eachEdge, project } from './vector'
 
 /** The enclosed space a room stands for. */
 export function faceOfRoom(plan: FloorPlan, room: Level['rooms'][Id]): Face | undefined {
@@ -43,9 +43,7 @@ function centroid(polygon: Point[]): Point {
     x += (ax + bx) * weight
     y += (ay + by) * weight
   })
-  return total
-    ? { x: origin.x + x / (3 * total), y: origin.y + y / (3 * total) }
-    : { ...origin }
+  return total ? { x: origin.x + x / (3 * total), y: origin.y + y / (3 * total) } : { ...origin }
 }
 
 /**
@@ -88,7 +86,12 @@ function labelPoint({ outline, holes }: Floor): Point {
       .filter(({ space, half }) => space + half * Math.SQRT2 > best.space + precision)
       .flatMap(({ x, y, half }) => {
         const h = half / 2
-        return [cell(x - h, y - h, h), cell(x + h, y - h, h), cell(x - h, y + h, h), cell(x + h, y + h, h)]
+        return [
+          cell(x - h, y - h, h),
+          cell(x + h, y - h, h),
+          cell(x - h, y + h, h),
+          cell(x + h, y + h, h),
+        ]
       })
   }
   return best.space > 0 ? best.point : anyInside(outline, holes)
@@ -113,5 +116,3 @@ function anyInside(outline: Point[], holes: Point[][]): Point {
   })
   return best.point
 }
-
-export const sizeOf = (polygon: Point[]) => Math.abs(signedArea(polygon))

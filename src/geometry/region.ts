@@ -30,7 +30,10 @@ const MIN_PIECE = 100
 type Edge = { a: Point; b: Point }
 
 /** `inside` minus all `solids`. Outlines run counter-clockwise, holes clockwise. */
-export function subtract(inside: Point[], solids: Point[][]): { outlines: Point[][]; holes: Point[][] } {
+export function subtract(
+  inside: Point[],
+  solids: Point[][],
+): { outlines: Point[][]; holes: Point[][] } {
   const edges: (Edge & { box: Box; cuts: Point[] })[] = []
   for (const polygon of [inside, ...solids]) {
     eachEdge(polygon.map(tidyPoint), (a, b) => {

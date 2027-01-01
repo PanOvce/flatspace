@@ -1,5 +1,5 @@
 /** Walls in 3D: how high, where their faces end, and the blocks between their openings. */
-import type { Defaults, Id, Level, WallBlock, WallShape } from '@/contracts'
+import type { Defaults, Id, Level, Opening, WallBlock, WallShape } from '@/contracts'
 import { floorPlan } from './floor-plan'
 import { joinWalls, outlineOf } from './joints'
 import { faceOfRoom } from './rooms'
@@ -39,7 +39,9 @@ export function cutOpenings(
       top: Math.min(height, sill + tall),
     }))
     .filter((hole) => hole.end - hole.start > 1e-6 && hole.top - hole.bottom > 1e-6)
-  const stops = [0, length, ...holes.flatMap(({ start, end }) => [start, end])].sort((a, b) => a - b)
+  const stops = [0, length, ...holes.flatMap(({ start, end }) => [start, end])].sort(
+    (a, b) => a - b,
+  )
   const blocks: WallBlock[] = []
   for (let i = 1; i < stops.length; i++) {
     const start = stops[i - 1] as number
@@ -49,9 +51,7 @@ export function cutOpenings(
     let bottom = 0
     const add = (top: number) => {
       if (top - bottom <= 1e-6) return
-      const same = blocks.find(
-        (b) => b.end === start && b.bottom === bottom && b.top === top,
-      )
+      const same = blocks.find((b) => b.end === start && b.bottom === bottom && b.top === top)
       if (same) same.end = end
       else blocks.push({ start, end, bottom, top })
     }
@@ -68,7 +68,12 @@ export function cutOpenings(
 
 export function wallShapes(level: Level, defaults: Defaults): Record<Id, WallShape> {
   const heights = wallHeights(level, defaults)
-  const openings = Map.groupBy(Object.values(level.openings), (opening) => opening.wallId)
+  const openings = new Map<Id, Opening[]>()
+  for (const opening of Object.values(level.openings)) {
+    const list = openings.get(opening.wallId)
+    if (list) list.push(opening)
+    else openings.set(opening.wallId, [opening])
+  }
   const shapes: Record<Id, WallShape> = {}
   for (const [wallId, ends] of joinWalls(level, heights)) {
     const { from, to, length, left, right, clear } = ends

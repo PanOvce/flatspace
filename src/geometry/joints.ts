@@ -8,7 +8,7 @@
  * hole, however many there are.
  */
 import type { Id, Level, Point } from '@/contracts'
-import { add, distance, dot, leftOf, unit } from './vector'
+import { add, distance, leftOf, unit } from './vector'
 
 /** Outer corners sharper than about 23 degrees are cut off. In half thicknesses. */
 const MITRE_LIMIT = 5
@@ -130,9 +130,7 @@ function joinArms(arms: Arm[]) {
         pair(other)
       } else {
         const outer = angleTo(other) > Math.PI + 1e-7
-        const otherAlone = !arms.some(
-          (a) => a !== other && a.height >= other.height - SAME_HEIGHT,
-        )
+        const otherAlone = !arms.some((a) => a !== other && a.height >= other.height - SAME_HEIGHT)
         if (outer && otherAlone) pair(other)
         else butt(arm, sign, other, find(sign === 1 ? -1 : 1))
       }
@@ -234,7 +232,11 @@ export function joinWalls(
       }
     }
     for (const arms of redo) joinArms(arms)
-    todo = redo.size ? pairs.filter((p) => redo.has(nodeOf.get(p.start) ?? []) || redo.has(nodeOf.get(p.end) ?? [])) : []
+    todo = redo.size
+      ? pairs.filter(
+          (p) => redo.has(nodeOf.get(p.start) ?? []) || redo.has(nodeOf.get(p.end) ?? []),
+        )
+      : []
   }
 
   /** Arriving with the room on the left means leaving the node's gap on the arm's right side. */
@@ -257,10 +259,7 @@ export function joinWalls(
       length,
       left: [point(start.left, 1), point(length - end.right, 1)],
       right: [point(start.right, -1), point(length - end.left, -1)],
-      clear: [
-        Math.max(0, start.left, start.right),
-        length - Math.max(0, end.left, end.right),
-      ],
+      clear: [Math.max(0, start.left, start.right), length - Math.max(0, end.left, end.right)],
       next: { left: nextKind(end), right: nextKind(start) },
     })
   }
@@ -276,7 +275,3 @@ export const outlineOf = ({ from, to, left, right }: WallEnds): Point[] => [
   right[0],
   from,
 ]
-
-/** How far along the wall a point is. */
-export const alongWall = ({ from, to, length }: WallEnds, point: Point) =>
-  dot({ x: point.x - from.x, y: point.y - from.y }, { x: (to.x - from.x) / length, y: (to.y - from.y) / length })

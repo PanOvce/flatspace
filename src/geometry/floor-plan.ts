@@ -3,7 +3,15 @@ import type { Id, Level, Point } from '@/contracts'
 import { type Face, findFaces, type HalfWall, type Loop, sideKey } from './graph'
 import { joinWalls, outlineOf, type WallEnds } from './joints'
 import { bridge, subtract } from './region'
-import { boxesTouch, boxOf, contains, distance, isSimple, segmentsTouch, signedArea } from './vector'
+import {
+  boxesTouch,
+  boxOf,
+  contains,
+  distance,
+  isSimple,
+  segmentsTouch,
+  signedArea,
+} from './vector'
 
 export type Floor = { outline: Point[]; holes: Point[][]; area: number }
 

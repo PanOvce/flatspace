@@ -9,8 +9,8 @@ import {
   moduleContext,
   service,
 } from '@/core'
+import { findFaces } from './graph'
 import module from './module'
-import { findFaces } from './rooms'
 import { signedArea } from './vector'
 
 beforeAll(() => module.setup(moduleContext))
@@ -18,7 +18,7 @@ beforeAll(() => module.setup(moduleContext))
 const sides = (level: Level) =>
   findFaces(level)
     .map((face) =>
-      face.wallSides
+      face.halves
         .map((s) => `${s.wallId}:${s.side}`)
         .sort()
         .join(),
