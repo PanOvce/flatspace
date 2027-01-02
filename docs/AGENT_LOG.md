@@ -22,7 +22,7 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**Wave 0 is merged and published at <https://panovce.github.io/flatspace/>.** Wave 1 runs with 6 agents. First group: A, B, C, C2, I, J. Next: D, E, F, G, H, K, L.
+**Wave 0 is merged and published at <https://panovce.github.io/flatspace/>.** The first 6 of 13 packages of Wave 1 are merged: A, B, C, C2, I, J. Next: D, E, F, G, H, K, L. Nothing is running.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
@@ -30,7 +30,8 @@ Rules:
 - [x] Owner's answer: Wave 0 is a tiny working app, see PLAN.md 5.1.
 - [x] Owner merged the plan and said to start Wave 0.
 - [x] Owner merged Wave 0 and turned on GitHub Pages.
-- [ ] Owner's answer: could this ever be commercial, and is English the right first language? See PLAN.md 8. The first matters before package F starts.
+- [x] Owner's answer: wall detection uses classic image processing. Package F can start.
+- [ ] Owner's answer: is English the right first language? See PLAN.md 8.
 - [x] Owner said to start Wave 1 with 6 agents.
 
 ## Shared knowledge
@@ -91,7 +92,8 @@ Read from its source, not run. (2027-01-01)
 - **Out of scope, decided by the owner:** shopping list and prices, dimensioned PDF floor plan, snapping to lines inside PDFs, DXF import. Don't build or prepare for these. (2027-01-01)
 - **Keep built-in furniture minimal, decided by the owner.** Build only the starter set in PLAN.md 2.4. Don't add items or spend time on fine detail. (2027-01-01)
 - **Believable, not photorealistic, decided by the owner.** Follow *Visual target* in PLAN.md 2.3. No path tracing or similar. (2027-01-01)
-- Assumed, not yet confirmed by the owner: possibly commercial, English interface. (2027-01-01)
+- **Wall detection uses classic image processing, decided by the owner.** No trained models. (2027-01-02)
+- Assumed, not yet confirmed by the owner: possibly commercial, so everything bundled must allow it; English interface. (2027-01-01)
 
 ## Foundation
 

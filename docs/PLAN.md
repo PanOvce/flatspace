@@ -448,11 +448,11 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 
 ## 8. Decisions needed
 
-1. **Will this ever be commercial?** I assumed it might be, so everything bundled allows it. If it is strictly personal, trained wall-detection models become an option.
-2. **Interface language?** I assumed English, with text kept in translation files so others can be added.
+1. **Interface language?** I assumed English, with text kept in translation files so others can be added.
 
 Decided (2027-01-01):
 
+- Wall detection uses classic image processing, not trained models (2027-01-02). Everything bundled must still allow commercial use.
 - v1 has straight walls, flat ceilings and one floor. Sloped ceilings, curved walls and several floors come later.
 - Agents may commit, push and open pull requests. Only the owner merges to `main`.
 - Wave 0 delivers a tiny working app, see 5.1.
