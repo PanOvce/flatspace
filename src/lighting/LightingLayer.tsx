@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { type Matrix4, PCFShadowMap } from 'three'
+import { Color, type Matrix4, PCFShadowMap } from 'three'
 import { editorStore, projectStore, useEditor, useProject } from '@/core'
 import { Pipeline } from './pipeline'
 import { initialQuality } from './quality'
@@ -9,10 +9,19 @@ import { HURRY, isSoftwareRenderer, QUALITY } from './settings'
 import { type Signature, signature } from './signature'
 import { Used } from './used'
 
+/**
+ * Smoothed edges in front of the sky mix with the plain background of the scene. By day it stays as
+ * it is; in the evening and at night it has to be dark, or everything gets a bright outline.
+ */
+const DUSK = new Color(0.45, 0.28, 0.22)
+const NIGHT = new Color(0.016, 0.026, 0.065)
+
 type Drawn = {
   rig: LightRig
   pipeline: Pipeline
   used: Used
+  /** The background of the scene by day. */
+  background?: Color
   /** What the averaged picture shows. */
   seen?: Signature & { view: Matrix4; projection: Matrix4; width: number; height: number }
   passes: number
@@ -84,6 +93,7 @@ export function LightingLayer() {
       clearTimeout(mine.rest)
       rig.group.removeFromParent()
       rig.dispose(scene)
+      if (mine.background) scene.background = mine.background
       pipeline.dispose()
       used.release()
     }
@@ -127,7 +137,12 @@ export function LightingLayer() {
       seen.projection.equals(camera.projectionMatrix) &&
       seen.width === width &&
       seen.height === height
-    pipeline.sky = rig.state.sky
+    pipeline.sky = rig.state
+    if (scene.background instanceof Color) {
+      now.background ??= scene.background.clone()
+      const { glow, dark } = rig.state
+      scene.background.copy(now.background).lerp(NIGHT, dark).lerp(DUSK, glow)
+    }
 
     const time = performance.now()
     const moving = time - now.frameAt < PAUSE_MS

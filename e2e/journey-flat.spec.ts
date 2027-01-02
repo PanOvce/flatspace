@@ -5,7 +5,15 @@
 import { readFile } from 'node:fs/promises'
 import { type Browser, expect, type Page, test } from '@playwright/test'
 import type { Level, Project } from '@/contracts'
-import { material, show3d, showFurnish, showPlan, showProjects, showScene } from './layout'
+import {
+  material,
+  show3d,
+  showFurnish,
+  showPlan,
+  showProjects,
+  showScene,
+  showSunDetails,
+} from './layout'
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
@@ -332,7 +340,7 @@ test('group and align furniture', async () => {
 test('set north and the time of day', async () => {
   await page.keyboard.press('Escape')
   await show3d(page)
-  await showScene(page, 'Light')
+  await showSunDetails(page)
   const light = region('Light')
   await light.getByLabel('North', { exact: true }).press('End')
   await light.getByRole('combobox', { name: 'Season' }).selectOption('summer')
@@ -340,7 +348,8 @@ test('set north and the time of day', async () => {
   await light.getByLabel('Time of day').press('Home')
   const { northAngle, sun } = await project()
   expect(northAngle).toBe(359)
-  // The first light of the day is low and in the east.
+  // The day starts at midnight, in the north.
+  expect(sun.elevation).toBeLessThan(0)
   expect(sun.elevation).toBeLessThan(before.elevation)
   expect(sun.direction).toBeLessThan(90)
 })

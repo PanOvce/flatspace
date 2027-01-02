@@ -4,7 +4,7 @@
  */
 import { expect, type Page, test } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
-import { show3d, showScene } from './layout'
+import { show3d, showScene, showSunDetails } from './layout'
 
 test.describe.configure({ mode: 'default', timeout: 120_000 })
 test.use({ viewport: { width: 360, height: 240 } })
@@ -253,6 +253,34 @@ test('lamps light their room at night, unless switched off', async ({ page }) =>
   expect(Math.abs(light(await colour(page, [0.05, 0.1, 0.15, 0.15])) - bedroom)).toBeLessThan(2)
 })
 
+test('one click makes it day or night, and the view then rests', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 640 })
+  await open(page, 'two-rooms', [2500, 1500, 3000, 180, 0])
+  const WINDOW: Area = [0.45, 0.45, 0.1, 0.05]
+  await showScene(page, 'Light')
+  const seen: Record<string, { sky: number[]; all: number }> = {}
+  for (const name of ['Morning', 'Day', 'Evening', 'Night']) {
+    const before = await draws(page)
+    await page.getByRole('button', { name, exact: true }).click()
+    await settled(page)
+    const after = await draws(page)
+    expect(after).toBeGreaterThan(before)
+    await page.waitForTimeout(1000)
+    expect(await draws(page)).toBe(after)
+    seen[name] = { sky: await colour(page, WINDOW), all: light(await colour(page)) }
+  }
+  const { Morning, Day, Evening, Night } = seen
+  if (!Morning || !Day || !Evening || !Night) throw new Error('Not all were seen')
+  expect(Day.all).toBeGreaterThan(Morning.all + 5)
+  expect(Morning.all).toBeGreaterThan(Evening.all + 5)
+  expect(Evening.all).toBeGreaterThan(Night.all + 20)
+  // Dark, but never black.
+  expect(Night.all).toBeGreaterThan(40)
+  const warmth = ([r = 0, , b = 0]: number[]) => r - b
+  expect(warmth(Evening.sky)).toBeGreaterThan(20)
+  expect(warmth(Night.sky)).toBeLessThan(-20)
+})
+
 test('the picture refines, stops, and is the one that is captured', async ({ page }) => {
   await open(page, 'furnished', [800, 1650, 3000, -140, -15])
   const after = await draws(page)
@@ -315,7 +343,7 @@ test('quality and sun can be changed in the panel, and a drag is one undo step',
   await settled(page)
   expect(Math.abs(light(await colour(page, MIDDLE)) - low)).toBeLessThan(6)
 
-  await showScene(page, 'Light')
+  await showSunDetails(page)
   const slider = page.getByLabel('Sun height')
   await slider.scrollIntoViewIfNeeded()
   const value = await slider.inputValue()
