@@ -1,1 +1,47 @@
-{ "saveFailed": "Your changes could not be saved in this browser." }
+{
+  "projects": "Projects",
+  "new": "New",
+  "newName": "My flat",
+  "unnamed": "Unnamed",
+  "name": "Project name",
+  "open": "Open",
+  "more": "Options for {{name}}",
+  "rename": "Rename",
+  "duplicate": "Duplicate",
+  "export": "Export",
+  "import": "Import",
+  "delete": "Delete",
+  "cancel": "Cancel",
+  "retry": "Try again",
+  "deleteTitle": "Delete “{{name}}”?",
+  "deleteText": "This can't be undone. Export it first if you may need it again.",
+  "notStored": "This project is stored with your first change.",
+  "sample": "This is a sample. Changes to it are not saved.",
+  "keepSample": "Save as my project",
+  "keptBoth": "This project was also changed in another tab. Both versions were kept: you are now in your own copy.",
+  "deletedElsewhere": "This project was deleted in another tab. It is stored again if you change it here.",
+  "problem": {
+    "full": "Your changes are not saved: the browser's storage is full. Export the project or delete one you don't need.",
+    "failed": "That could not be stored in this browser. Export the project to be safe."
+  },
+  "project": {
+    "damaged": "This project is damaged and can't be opened. It has not been changed.",
+    "newer-version": "This project was saved by a newer version of Flatspace. Reload the page to update. It has not been changed."
+  },
+  "file": {
+    "label": "Flatspace file",
+    "foreign": "This is not a Flatspace file.",
+    "damaged": "This file is damaged or incomplete. Nothing was imported.",
+    "newer-version": "This file was made by a newer version of Flatspace. Reload the page to update.",
+    "too-large": "This project file is too large.",
+    "incomplete": "The file was made, but a picture or model of this project was missing in this browser."
+  },
+  "backup": {
+    "none": "Stored only in this browser. No backup file yet.",
+    "outdated": "Backup file from {{date}}, changed since then.",
+    "current": "Backup file from {{date}} is up to date.",
+    "advice": "A good moment to export a new one.",
+    "notKept": "The browser may delete stored projects when space runs low or after a long break.",
+    "remind": "You have done a lot since your last backup file. You can export one under Projects."
+  }
+}
