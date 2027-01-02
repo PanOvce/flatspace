@@ -704,6 +704,35 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Not done or not tested:** No location, date or civil time conversion. Blocked storage tested with mocks. No touch or non-Chromium browser testing.
 
+### New furniture and better ready-made flats
+
+**Status:** pull request open (2027-01-02). The owner approved these eight pieces on top of the starter set.
+
+**What works now:** toilet, washbasin, bath, shower, desk, TV, floor lamp and curtains, all made by code and adjustable in size. The studio and the two-room flat are furnished, have real doors and, in the two-room flat, a bathroom. The box is last in the list.
+
+**How to use it from other modules:**
+
+- `smooth.ts` has the round shapes: `skin` puts a surface over outlines above each other (bowls, tubs, lamp shades), `mixer` is a tap, and `fitted` corrects the last millimetres so that the pieces fill the size.
+- A lamp made by code names its shining parts in `glow`. They keep the colour or cloth that was chosen, and cast no shadow.
+- `template-kit.ts` draws a flat by the names of its corners: `against` a wall, `hang` on one, `on` another item. Rooms are made there too, so that floors, tiles and ceiling lamps belong to them from the start.
+
+**Decisions and why:**
+
+- **The TV hangs on a wall.** On furniture, it would stand on the floor whenever there is no table or chest.
+- **Curtains stand on the floor against the wall.** The placement rules push everything that hangs on a wall away from windows. New ones go to a free window of the room, also when it isn't in view, otherwise to a wall. The option *Closed* covers the window.
+- Heights of washbasin and bath include the tap, and the shower's its pipe.
+- Our steel looks dark in indoor light, so taps are glossy light grey paint.
+- North is at the bottom of the furnished flats, so that the sun comes in through the large windows.
+
+**Surprises and dead ends:** Cloth close to the wall let the window sill and skirting board through. There are 45 mm free behind it now. The Vite server needs its file watcher, otherwise screenshots show old code.
+
+**Not done or not tested:**
+
+- Curtains keep their width, whatever the window. Dragging furniture to a window with curtains gives an overlap warning, and nobody can walk through curtains in front of a balcony door.
+- Closed curtains block the sun, but the calculated daylight ignores them, like all furniture.
+- A very wide washbasin has one basin, not two.
+- Firefox, WebKit and real phones were not tried. Frame times were not measured.
+
 ## Wave 3: checks and polish
 
 ### S. Performance
