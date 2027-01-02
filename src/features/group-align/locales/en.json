@@ -10,10 +10,10 @@
   "align": "Align to the combined outline",
   "fixed": "Align to the fixed items",
   "left": "Left",
-  "centreX": "Centre X",
+  "centreX": "Centre",
   "right": "Right",
   "top": "Top",
-  "centreY": "Centre Y",
+  "centreY": "Middle",
   "bottom": "Bottom",
   "blocked": "Cannot align here. A wall or column is in the way.",
   "overlap": "Aligned items overlap other furniture."

@@ -2,8 +2,9 @@ import { samples } from '@fixtures'
 import { beforeAll, expect, it } from 'vitest'
 import { loadModules } from '@/app/load-modules'
 import type { Item, Level } from '@/contracts'
-import { activeLevel, defaultWallFinish, editorStore, projectStore, select } from '@/core'
+import { activeLevel, defaultWallFinish, editorStore, projectStore, select, service } from '@/core'
 import { align, inspect, regroup } from './actions'
+import { obstructionTest } from './outline'
 
 beforeAll(loadModules)
 const level = () => activeLevel(projectStore.getState().project)
@@ -150,6 +151,43 @@ it('warns about overlap without snapping or refusing', () => {
   align('left')
   expect(level().items.b?.position.x).toBe(705)
   expect(editorStore.getState().notice).toBe('group-align:overlap')
+})
+it('does not warn about overlaps inside a group', () => {
+  start({
+    a: box(1500, 500, { groupId: 'g' }),
+    b: box(1600, 500, { groupId: 'g' }),
+    c: box(800, 1500),
+  })
+  align('left')
+  expect(level().items.a?.position.x).toBe(800)
+  expect(editorStore.getState().notice).toBeNull()
+})
+
+it.each(Object.entries(samples))('accepts items flush with any wall in %s', (_, make) => {
+  projectStore.load(make())
+  const { defaults } = projectStore.getState().project
+  const blocked = obstructionTest(level(), defaults)
+  const nodes = Object.values(level().nodes)
+  const size = { x: 400, y: 400, z: 200 }
+  let placed = 0
+  for (const from of nodes) {
+    for (const to of nodes) {
+      const point = { x: (from.x + to.x) / 2, y: 0, z: (from.y + to.y) / 2 }
+      const spot = service('placement').place({
+        level: level(),
+        defaults,
+        size,
+        rotationY: 0,
+        mount: 'floor',
+        point,
+      })
+      if (!spot.valid) continue
+      placed++
+      const item = box(0, 0, { size, position: spot.position, rotationY: spot.rotationY })
+      expect(blocked(item)).toBe(false)
+    }
+  }
+  expect(placed).toBeGreaterThan(0)
 })
 
 it('uses the combined bounds of multiple locked items at arbitrary angles', () => {
