@@ -8,9 +8,9 @@ Read these before you start:
 2. [docs/AGENT_LOG.md](docs/AGENT_LOG.md): *Shared knowledge*, and the sections of the packages you depend on.
 3. [src/contracts/conventions.ts](src/contracts/conventions.ts): units, axes, which side of a wall is left. Most bugs start here.
 
-## Wave 3
+## Current work
 
-All Wave 1 and Wave 2 packages are merged. [Wave 3](docs/PLAN.md#54-wave-3-checks-and-polish-up-to-6-agents) covers checks and polish. Reuse the existing panels and services described in the agent log.
+All Wave 1 and Wave 2 packages are merged. Wave 2b adds the last v1 features (Y and Z). [Wave 3](docs/PLAN.md#54-waves-2b-3-and-4) covers checks and polish. Reuse the existing panels and services described in the agent log.
 
 ## Rules
 

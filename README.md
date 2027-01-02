@@ -15,7 +15,7 @@ Recreate your flat and try out how it would look with new furniture, colours and
 - Build a straight or L-shaped kitchen along the walls of a room.
 - Start from a template, export the 3D view as PNG, manage projects and export a `.flatspace` backup. Autosaves live in this browser. Save a backup before clearing site data or switching devices.
 
-Waves 1 and 2 are merged. [Wave 3](docs/PLAN.md#54-wave-3-checks-and-polish-up-to-6-agents) covers testing and polish. So far only Chromium has been tested.
+Waves 1 and 2 are merged. [Wave 3](docs/PLAN.md#54-waves-2b-3-and-4) covers testing and polish. So far only Chromium has been tested.
 
 ## Run locally
 
