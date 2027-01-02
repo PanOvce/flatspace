@@ -24,22 +24,24 @@ jobs:
         with: { path: dist }
   e2e:
     runs-on: ubuntu-latest
-    # GitHub's machines have no graphics card, so 3D is slow there. Four of them share the tests.
+    # GitHub's machines have no graphics card, so 3D is slow there. Five of them share the
+    # tests, in the groups listed in playwright.config.ts.
     timeout-minutes: 12
     strategy:
       fail-fast: false
-      matrix: { shard: [1, 2, 3, 4] }
+      matrix: { group: [view, light, samples, items, rest] }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with: { node-version-file: .node-version, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm e2e --shard=${{ matrix.shard }}/4
+      - run: pnpm exec playwright install --only-shell chromium
+      - run: pnpm e2e
+        env: { E2E_GROUP: "${{ matrix.group }}" }
       - uses: actions/upload-artifact@v7
         if: failure()
-        with: { name: "playwright-report-${{ matrix.shard }}", path: playwright-report }
+        with: { name: "playwright-report-${{ matrix.group }}", path: playwright-report }
   models:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -49,7 +51,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version-file: .node-version, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --only-shell chromium
       - run: pnpm exec playwright test -c src/models/browser.config.ts --workers=1
   deploy:
     if: github.ref == 'refs/heads/main'

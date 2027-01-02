@@ -8,7 +8,26 @@ const hash = createHash('sha256')
 const port = 20_000 + (hash.readUInt16BE(0) % 20_000)
 const baseURL = `http://localhost:${port}`
 
+// On GitHub each machine runs one group, and the groups should take about equally long. A file that
+// is in no group runs in `rest`. The names must match the list in .github/workflows/ci.yml.
+const groups: Record<string, string[]> = {
+  view: ['viewer3d'],
+  light: ['lighting', 'doors', 'templates', 'sun', 'lamps'],
+  samples: ['journey-samples'],
+  items: ['journey-flat', 'catalogue', 'item-placement', 'placement'],
+}
+const files = (names: string[]) => names.map((name) => `**/${name}.spec.ts`)
+
+function selectGroup(group: string | undefined) {
+  if (!group) return {}
+  if (group === 'rest') return { testIgnore: files(Object.values(groups).flat()) }
+  const names = groups[group]
+  if (!names) throw new Error(`Unknown E2E_GROUP: ${group}`)
+  return { testMatch: files(names) }
+}
+
 export default defineConfig({
+  ...selectGroup(process.env.E2E_GROUP),
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
