@@ -835,3 +835,5 @@ The software values come from 2 to 15 frames, so they are rough.
 **Surprises and dead ends:** Playwright's `dragTo` waits for the card that covers the target. Move the mouse in steps, and wait for the preview before letting go.
 
 **Not done or not tested:** Guidance after the first walls, such as what to do next. Chromium with a mouse only.
+
+**Planned (2027-01-02):** Add [help finding 3D models](PLAN.md#25-importing-glb-models) in **My models**. The IKEA downloader is an external reference only. Users still import their own `.glb` files through the existing picker or drop target. This update covers the plan only.
