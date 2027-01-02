@@ -9,7 +9,14 @@ import catalogue from '../module'
 
 // Flat colours are enough here, and other modules can't be imported.
 const materials: MaterialsService = {
-  forSurface: ({ tint = '#ffffff' }) => new MeshStandardMaterial({ color: tint, roughness: 0.8 }),
+  forSurface: ({ tint = '#ffffff', materialId }) => {
+    const glass = materialId === 'materials.clearGlass'
+    return new MeshStandardMaterial({
+      color: tint,
+      roughness: 0.8,
+      ...(glass && { transparent: true, opacity: 0.25 }),
+    })
+  },
   forPart: (finish, original) =>
     finish?.kind === 'replace'
       ? materials.forSurface(finish.use)

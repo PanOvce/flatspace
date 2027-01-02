@@ -14,16 +14,18 @@ function disposeMaterial(material: Material) {
   material.dispose()
 }
 
-type PieceProps = { item: Item; id: string; geometry: BufferGeometry; part?: Part }
+type Glow = NonNullable<GeneratedType['glow']>[string]
+type PieceProps = { item: Item; id: string; geometry: BufferGeometry; part?: Part; glow?: Glow }
 
-function Piece({ id, geometry, material, part }: PieceProps & { material: Material }) {
+function Piece({ id, geometry, material, part, glow }: PieceProps & { material: Material }) {
   return (
     <mesh
       geometry={geometry}
       material={material}
       // The 3D view reads which part was clicked from here.
       userData={part ? { part: id } : {}}
-      castShadow={!material.transparent}
+      // A lamp's light is inside the part that glows.
+      castShadow={!material.transparent && !glow}
       receiveShadow
     />
   )
@@ -36,7 +38,30 @@ function PlainPiece(props: PieceProps) {
   const original = forSurface(startUse(part ?? { id, label: '' }))
   const material = forPart(currentFinish(item.parts[id], part), original)
   const shade = props.geometry.hasAttribute('color')
-  return <Piece {...props} material={shade ? withShade(material) : material} />
+  const plain = shade ? withShade(material) : material
+  return props.glow && item.lightOn !== false ? (
+    <GlowingPiece {...props} glow={props.glow} material={plain} />
+  ) : (
+    <Piece {...props} material={plain} />
+  )
+}
+
+/** The same material, with light behind it. Keeps whatever colour or cloth was chosen. */
+function GlowingPiece(props: PieceProps & { material: Material; glow: Glow }) {
+  const { material, glow } = props
+  const lit = useShared(
+    `glow:${material.uuid}:${glow.color}:${glow.intensity}`,
+    () => {
+      const copy = material.clone() as MeshStandardMaterial
+      copy.emissive.set(glow.color).multiply(copy.color)
+      copy.emissiveMap = copy.map
+      copy.emissiveIntensity = glow.intensity
+      return copy
+    },
+    // The textures belong to the library.
+    (copy) => copy.dispose(),
+  )
+  return <Piece {...props} material={lit} />
 }
 
 /** A part with a look of its own, such as leaves or a picture. Only real parts can be coloured. */
@@ -63,7 +88,7 @@ export function GeneratedModel({ type, item }: { type: GeneratedType; item: Item
   return Object.entries(shapes).map(([id, geometry]) => {
     const part = type.parts.find((entry) => entry.id === id)
     const create = type.materials?.[id]
-    const props = { item, id, geometry, part }
+    const props = { item, id, geometry, part, glow: type.glow?.[id] }
     return create ? (
       <OwnPiece key={id} {...props} typeId={type.id} create={create} />
     ) : (

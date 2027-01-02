@@ -40,6 +40,8 @@ export type GeneratedType = Common & {
   build(size: Vec3, options: OptionValues): Shapes
   /** Materials of shapes that aren't simply painted. Shared by all items of the type. */
   materials?: Record<string, () => Material>
+  /** Lamps: how brightly these parts shine while the light is on. They cast no shadow. */
+  glow?: Record<string, { color: string; intensity: number }>
 }
 
 /** A file in `public/assets/catalogue`, with a material named after each part. */

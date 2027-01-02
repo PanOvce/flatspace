@@ -5,8 +5,10 @@ import { createTranslations, loadModules } from '@/app/load-modules'
 import { toMetres, type Vec3 } from '@/contracts'
 import { registries, service } from '@/core'
 import { accessories } from './accessories'
+import { bathroom } from './bathroom'
 import { furniture } from './furniture'
 import { kitchen } from './kitchen'
+import { living } from './living'
 import { formatNumber, parseNumber } from './numbers'
 import { optionValues } from './options'
 import { readyMade } from './ready-made'
@@ -14,7 +16,7 @@ import { boundsOf } from './shapes'
 import { itemTypes, starterTypes, thumbnailOf } from './starter-set'
 import type { GeneratedType, OptionValues } from './starter-type'
 
-const generated = [...furniture, ...kitchen, ...accessories]
+const generated = [...furniture, ...living, ...bathroom, ...kitchen, ...accessories]
 const metres = ({ x, y, z }: Vec3): Vec3 => ({ x: toMetres(x), y: toMetres(y), z: toMetres(z) })
 const defaults = (type: GeneratedType) =>
   optionValues(type.options, { source: { kind: 'catalogue', typeId: type.id } })
@@ -196,6 +198,10 @@ describe.each(readyMade.map((type) => [type.id, type] as const))('%s', (_, type)
 describe('the starter set', () => {
   it('has what the plan lists', () => {
     expect([furniture.length, readyMade.length, accessories.length]).toEqual([7, 4, 11])
+    expect([...living, ...bathroom].map(({ id }) => id.slice(10))).toEqual(
+      'desk tv floor-lamp curtains toilet washbasin bath shower'.split(' '),
+    )
+    expect(itemTypes.at(-1)?.id).toBe('catalogue.placeholder')
     for (const { id } of itemTypes) expect(registries.itemTypes.get(id)).toBeDefined()
   })
 

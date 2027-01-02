@@ -19,7 +19,8 @@
     "prints": "Prints",
     "storage": "Storage",
     "pantry": "Pantry",
-    "kitchen": "Kitchen"
+    "kitchen": "Kitchen",
+    "bathroom": "Bathroom"
   },
   "types": {
     "placeholder": "box",
@@ -30,6 +31,14 @@
     "chest": "chest of drawers",
     "shelf": "shelf",
     "rug": "rug",
+    "desk": "desk",
+    "tv": "TV",
+    "floor-lamp": "floor lamp",
+    "curtains": "curtains",
+    "toilet": "toilet",
+    "washbasin": "washbasin",
+    "bath": "bath",
+    "shower": "shower",
     "chair": "chair",
     "armchair": "armchair",
     "ceiling-lamp": "ceiling lamp",
@@ -67,14 +76,26 @@
     "pot": "Pot",
     "leaves": "Leaves",
     "posts": "Corner posts",
-    "lid": "Lid"
+    "lid": "Lid",
+    "ceramic": "Ceramic",
+    "fittings": "Taps and metal",
+    "basin": "Basin",
+    "tub": "Bath",
+    "tray": "Tray",
+    "panel": "Panels",
+    "glass": "Glass",
+    "drawers": "Drawers",
+    "shade": "Shade",
+    "stand": "Stand",
+    "rod": "Rod"
   },
   "options": {
     "doors": "Doors",
     "drawers": "Drawers",
     "shelves": "Shelves",
     "back": "Back panel",
-    "round": "Round"
+    "round": "Round",
+    "closed": "Closed"
   },
   "fields": {
     "name": "Name",
