@@ -1,0 +1,18 @@
+{
+  "title": "Find walls",
+  "idle": "Works best on solid, dark lines. You can also trace with the Wall tool.",
+  "busy": "Looking for walls…",
+  "empty": "No walls found. Try straightening the picture or trace by hand.",
+  "failed": "Could not scan this picture. Try importing it again or trace by hand.",
+  "detect": "Detect walls",
+  "cancel": "Cancel",
+  "position": "{{current}} of {{total}}",
+  "previous": "Previous suggestion",
+  "next": "Next suggestion",
+  "hint": "Click a line to review it. Drag the white ends to adjust it. Hold Alt to skip snapping.",
+  "thickness": "Thickness (mm)",
+  "accept": "Accept",
+  "reject": "Reject",
+  "all": "Accept all ({{count}})",
+  "edit": "Add detected walls"
+}
