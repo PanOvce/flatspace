@@ -634,7 +634,9 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Status:** merged in #30 (2027-01-02). Lint, types, 488 unit tests and four Chromium tests passed, including straight and L layouts, invalid spans, undo and item placement.
 
-**What works now:** Choose a room and numbered walls, set spans in millimetres, preview the footprint, toggle upper units and appliances, then place the whole kitchen in one undoable edit.
+**What works now:** Choose a room, click a numbered wall in the small picture or in the plan, set spans in centimetres, toggle upper units and appliances, then place the whole kitchen in one undoable edit. The plan shows the design at its real place while the panel is open. It starts at the first wall where a kitchen fits, and an L picks the neighbouring wall that fits.
+
+**A kitchen that stands there (2027-01-02):** selecting a piece shows the panel *Kitchen*: change it in the builder, give one part of all pieces a colour, or delete it. Nothing new is saved in the project: `recognise` reads walls, spans and appliances back from the plinths, so older kitchens work too. `exchange` keeps pieces that don't move with their ids and settings, and gives the others the old colours. A kitchen that was taken apart or moved off its walls gets a message instead. Number of drawers is lost for pieces that change place. There is no duplicate button for a whole kitchen, because a copy would need another wall.
 
 **How to use it from other modules:** The kitchen service supplies grouped items, wall attachments and localized problems. The builder assigns IDs only when placing.
 
