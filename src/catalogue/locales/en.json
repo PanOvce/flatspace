@@ -7,6 +7,7 @@
   "delete": "Delete",
   "noWall": "This hangs on a wall, and there is no free wall for it.",
   "noSpace": "There is no room for this here.",
+  "tight": "There is no free space for this here, so it is in the way of something. Drag it where you want it.",
   "categories": {
     "placeholder": "Any size",
     "furniture": "Furniture",

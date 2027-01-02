@@ -58,7 +58,7 @@ test('typed lengths draw an exact room, and undo continues from the corner befor
     const [px, py] = await at(page, x, y)
     await page.mouse.move(px, py)
     await page.keyboard.type(length)
-    await expect(plan(page).getByText(`${length}▏ cm`)).toBeVisible()
+    await expect(plan(page).getByText(`${length}▏ cm inside`)).toBeVisible()
     await page.keyboard.press('Enter')
   }
   await expect(all(page, 'wall')).toHaveCount(3)
@@ -70,9 +70,9 @@ test('typed lengths draw an exact room, and undo continues from the corner befor
   await clickAt(page, 1000, 1000)
   await expect(all(page, 'wall')).toHaveCount(4)
   await expect(all(page, 'room')).toHaveCount(1)
-  // 412.5 minus two halves of 12 cm.
-  await expect(plan(page).getByText('400.5', { exact: true })).toHaveCount(2)
-  await expect(plan(page).getByText('288', { exact: true })).toHaveCount(2)
+  // What was typed is what the room measures inside.
+  await expect(plan(page).getByText('412.5', { exact: true })).toHaveCount(2)
+  await expect(plan(page).getByText('300', { exact: true })).toHaveCount(2)
 })
 
 test('Escape ends the chain, then leaves the tool', async ({ page }) => {
@@ -163,7 +163,7 @@ test('doors go on walls only, never overlap, and can change wall and swing', asy
 test('the panel changes a wall, and the chosen end moves', async ({ page }) => {
   await page.goto('/?sample=rectangle')
   await clickAt(page, 2000, 3000)
-  const length = page.getByLabel('Length, centre line')
+  const length = page.getByLabel('Between wall centres')
   await expect(length).toHaveValue('400')
   await page.getByLabel('Left', { exact: true }).check()
   await page.getByLabel('Inside, Room').fill('400,5')

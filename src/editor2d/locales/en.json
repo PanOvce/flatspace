@@ -3,6 +3,7 @@
   "roomName": "Room {{number}}",
   "area": "{{area}} m²",
   "cm": "{{length}} cm",
+  "cmInside": "{{length}} cm inside",
   "cmUnit": "cm",
   "mixed": "mixed",
   "several_one": "{{count}} selected",
@@ -34,7 +35,8 @@
     "defaults": "New walls"
   },
   "fields": {
-    "length": "Length, centre line",
+    "length": "Length",
+    "lengthCentre": "Between wall centres",
     "lengthInside": "Inside, {{room}}",
     "movingEnd": "End that moves",
     "thickness": "Thickness",

@@ -1,10 +1,11 @@
 import { useStore } from 'zustand'
-import { type Id, leftNormal, type PlanLayerProps, type Point, type WallShape } from '@/contracts'
+import type { Id, PlanLayerProps, Point, WallShape } from '@/contracts'
 import { service, useEditor, useLevel, useProject } from '@/core'
 import { Dimension, HIGHLIGHT } from '../drawing'
 import { add, straightEdges, unit } from '../math'
 import { type Stretch, takenStretches, usableStretch } from '../openings'
 import { viewport } from '../plan-view'
+import { openSide } from '../walls'
 
 /** Pixels between a wall and its dimension line. */
 const GAP = 13
@@ -91,20 +92,12 @@ export function DimensionsLayer({ mmPerPixel }: PlanLayerProps) {
             <Dimension key={keyOf(a, b)} from={a} to={b} offset={GAP} mmPerPixel={mmPerPixel} />
           ))}
       {visible &&
-        Object.values(shapes).map(({ wallId, ends: [from, to] }) => {
+        Object.values(shapes).map((other) => {
+          const { wallId } = other
           const sides = sidesOf(wallId)
           if (sides.left || sides.right || wallId === chosen) return null
-          const half = (level.walls[wallId]?.thickness ?? 0) / 2
-          const normal = leftNormal(from, to)
-          return (
-            <Dimension
-              key={wallId}
-              from={add(from, normal, half)}
-              to={add(to, normal, half)}
-              offset={GAP}
-              mmPerPixel={mmPerPixel}
-            />
-          )
+          const [from, to] = openSide(other)
+          return <Dimension key={wallId} {...{ from, to, mmPerPixel }} offset={GAP} />
         })}
       {shape && usable && (
         <WallDimensions
