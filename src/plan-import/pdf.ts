@@ -1,5 +1,5 @@
 /** PDF pages as pictures. Loaded only when somebody opens a PDF. */
-import { type DocumentInitParameters, getDocument, GlobalWorkerOptions } from 'pdfjs-dist'
+import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { MAX_PIXELS, PlanFileError } from './file-type'
 import { type Picture, whiteCanvas } from './picture'
@@ -48,7 +48,7 @@ export type Pdf = {
 export async function openPdf(bytes: Uint8Array): Promise<Pdf> {
   const task = getDocument({
     data: bytes,
-    BinaryDataFactory: BundledFiles as unknown as DocumentInitParameters['BinaryDataFactory'],
+    BinaryDataFactory: BundledFiles,
     enableXfa: false,
     maxImageSize: MAX_PIXELS,
     verbosity: 0,

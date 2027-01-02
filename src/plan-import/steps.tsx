@@ -249,7 +249,10 @@ export function CropStep({ picture: { canvas }, preparation: { crop }, onChange 
           if (!a || !b) return null
           return (
             <>
-              <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              >
                 <path
                   d={`M0 0H${size.width}V${size.height}H0ZM${a.x} ${a.y}H${b.x}V${b.y}H${a.x}Z`}
                   fill="#202520"
@@ -367,11 +370,14 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const { points, length } = preparation
-  const [text, setText] = useState(() => (length ? formatNumber(length / 10, i18n.language, 2) : ''))
+  const [text, setText] = useState(() =>
+    length ? formatNumber(length / 10, i18n.language, 2) : '',
+  )
   const shown = finished(picture, preparation)
   const back = invert(shown.matrix)
   const seen = points.map((point) => apply(shown.matrix, point))
-  const held = useRef<number>(undefined)
+  /** The point being dragged, and how far beside it the pointer took hold. */
+  const held = useRef<{ index: number; beside: Point }>(undefined)
   const [focused, setFocused] = useState<number>()
   const [hover, setHover] = useState<Point>()
   const limited = ({ x, y }: Point): Point => ({
@@ -383,7 +389,8 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
       points: Object.assign([...points], { [index]: apply(back, limited(point)) }),
     })
   const perPixel = mmPerPixel(preparation)
-  const metres = (pixels: number) => formatNumber((pixels * (perPixel ?? 0)) / 1000, i18n.language, 2)
+  const metres = (pixels: number) =>
+    formatNumber((pixels * (perPixel ?? 0)) / 1000, i18n.language, 2)
   const [a, b] = points
   const tooClose = a && b && length && !perPixel
   return (
@@ -391,7 +398,11 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-60 flex-1">
           <Hint>
-            {t(points.length < 2 ? `plan-import:scale.${NAMES[points.length]}` : 'plan-import:scale.adjust')}
+            {t(
+              points.length < 2
+                ? `plan-import:scale.${NAMES[points.length]}`
+                : 'plan-import:scale.adjust',
+            )}
           </Hint>
         </div>
         <label htmlFor={id}>{t('plan-import:scale.distance')}</label>
@@ -413,26 +424,37 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
       <Stage
         label={t('plan-import:scale.label')}
         shown={shown}
-        loupe={focused === undefined ? hover : seen[focused]}
+        loupe={hover ?? (focused === undefined ? undefined : seen[focused])}
         onDown={(point, { scale }) => {
           const reach = REACH / scale
           const gaps = seen.map((end) => distance(end, point))
           const nearest = (gaps[1] ?? Number.POSITIVE_INFINITY) < (gaps[0] ?? 0) ? 1 : 0
-          const grabbed = (gaps[nearest] ?? Number.POSITIVE_INFINITY) <= reach
-          held.current = grabbed || seen.length === 2 ? nearest : seen.length
+          const near = seen[nearest]
+          if (near && distance(near, point) <= reach) {
+            // Taking hold of a point must not move it; the pointer is rarely exactly on it.
+            held.current = {
+              index: nearest,
+              beside: { x: near.x - point.x, y: near.y - point.y },
+            }
+            setHover(near)
+            return
+          }
+          const index = seen.length === 2 ? nearest : seen.length
+          held.current = { index, beside: { x: 0, y: 0 } }
           setHover(limited(point))
-          // Taking hold of a point must not move it; the pointer is rarely exactly on it.
-          if (!grabbed) put(held.current, point)
+          put(index, point)
         }}
         onMove={(point) => {
-          setHover(limited(point))
-          if (held.current !== undefined) put(held.current, point)
+          const { index, beside = { x: 0, y: 0 } } = held.current ?? {}
+          const at = limited({ x: point.x + beside.x, y: point.y + beside.y })
+          setHover(at)
+          if (index !== undefined) put(index, at)
         }}
         onUp={() => {
-          if (held.current === 1 && !text) input.current?.focus()
+          if (held.current?.index === 1 && !text) input.current?.focus()
           held.current = undefined
         }}
-        onLeave={() => held.current === undefined && setHover(undefined)}
+        onLeave={() => !held.current && setHover(undefined)}
         onCancel={() => {
           held.current = undefined
         }}
@@ -441,7 +463,10 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
           const [from, to] = seen.map((point) => toScreen(view, point))
           return (
             <>
-              <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              >
                 {from && to && (
                   <line
                     x1={from.x}
@@ -460,7 +485,10 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
                   round
                   label={t(`plan-import:scale.point${index + 1}`)}
                   at={toScreen(view, point)}
-                  onStep={(by) => put(index, { x: point.x + by.x, y: point.y + by.y })}
+                  onStep={(by) => {
+                    setHover(undefined)
+                    put(index, { x: point.x + by.x, y: point.y + by.y })
+                  }}
                   onFocus={() => setFocused(index)}
                   onBlur={() => setFocused(undefined)}
                 />
@@ -471,7 +499,10 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
       </Stage>
       <p role="status" className="min-h-5 text-black/70 text-sm">
         {perPixel
-          ? t('plan-import:scale.size', { width: metres(shown.width), height: metres(shown.height) })
+          ? t('plan-import:scale.size', {
+              width: metres(shown.width),
+              height: metres(shown.height),
+            })
           : tooClose
             ? t('plan-import:scale.tooClose')
             : ''}

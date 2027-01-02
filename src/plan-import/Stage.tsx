@@ -161,8 +161,7 @@ export function Stage({
     const pixel = pixelAt(event)
     return { x: (pixel.x - view.x) / view.scale, y: (pixel.y - view.y) / view.scale }
   }
-  const moveCentre = (x: number, y: number) =>
-    setCentre({ x: clamp(x, 0, 1), y: clamp(y, 0, 1) })
+  const moveCentre = (x: number, y: number) => setCentre({ x: clamp(x, 0, 1), y: clamp(y, 0, 1) })
 
   /** Zooms so that what is under `pixel` stays there. */
   const zoomAt = (pixel: Point, factor: number) => {
@@ -193,7 +192,11 @@ export function Stage({
   }, [])
 
   const zoomButton = (name: string, text: string, run: () => void) => (
-    <Button aria-label={t(`plan-import:zoom.${name}`)} title={t(`plan-import:zoom.${name}`)} onClick={run}>
+    <Button
+      aria-label={t(`plan-import:zoom.${name}`)}
+      title={t(`plan-import:zoom.${name}`)}
+      onClick={run}
+    >
       {text}
     </Button>
   )
@@ -242,12 +245,7 @@ export function Stage({
         {size && children?.(view, size)}
       </div>
       {loupe && loupeAt && size && (
-        <Loupe
-          shown={shown}
-          point={loupe}
-          view={view}
-          left={loupeAt.x > size.width / 2}
-        />
+        <Loupe shown={shown} point={loupe} view={view} left={loupeAt.x > size.width / 2} />
       )}
       <div className="absolute bottom-3 left-3 flex gap-1 rounded-xl bg-[#fffef9]/95 p-1 shadow-black/10 shadow-lg">
         {zoomButton('out', '−', () => zoomAt(middle, 1 / 1.5))}

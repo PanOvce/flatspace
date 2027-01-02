@@ -2,13 +2,7 @@
 import type { Size } from './preparation'
 
 export type PlanFileProblem =
-  | 'empty'
-  | 'tooLarge'
-  | 'tooManyPixels'
-  | 'unsupported'
-  | 'damaged'
-  | 'encrypted'
-  | 'noPage'
+  'empty' | 'tooLarge' | 'tooManyPixels' | 'unsupported' | 'damaged' | 'encrypted' | 'noPage'
 
 /** `problem` is also the key of the text shown to the user. */
 export class PlanFileError extends Error {

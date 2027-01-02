@@ -1,0 +1,92 @@
+{
+  "title": "Picture to trace",
+  "panel": {
+    "hint": "Put a picture or PDF of your floor plan under the drawing, then draw over it.",
+    "import": "Import a picture or PDF",
+    "move": "Move or turn",
+    "done": "Done moving",
+    "moveHint": "Drag the picture, or its round handle to turn it. Arrow keys move it by 1 cm. Esc ends.",
+    "turned": "Turned",
+    "quarter": "Turn a quarter to the left",
+    "rescale": "Change scale",
+    "replace": "Replace",
+    "remove": "Remove"
+  },
+  "adjust": { "move": "Move the picture", "turn": "Turn the picture" },
+  "dialog": "Import a floor plan",
+  "cancel": "Cancel",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Put it in the plan",
+  "saving": "Saving…",
+  "rescale": "Change the scale",
+  "rescaleHint": "Only the picture changes its size. What you have drawn stays as it is.",
+  "finishRescale": "Use this scale",
+  "steps": {
+    "file": "File",
+    "page": "Page",
+    "crop": "Crop",
+    "straighten": "Straighten",
+    "scale": "Scale"
+  },
+  "file": {
+    "choose": "Choose a file or drop it here",
+    "reading": "Reading the file…",
+    "types": "PNG, JPG, WebP or PDF, up to 100 MB",
+    "private": "The file stays on your computer. Nothing is uploaded.",
+    "input": "File with the floor plan"
+  },
+  "page": {
+    "hint": "Which page shows your flat?",
+    "opening": "Opening the page…",
+    "number": "Page {{number}}",
+    "failed": "Page {{number}} has no preview"
+  },
+  "crop": {
+    "label": "Crop the picture",
+    "hint": "Draw a rectangle around your flat. Drag its edges to adjust it. Scroll to zoom, drag with the right button to move the picture.",
+    "reset": "Whole picture",
+    "topLeft": "Top left corner",
+    "topRight": "Top right corner",
+    "bottomRight": "Bottom right corner",
+    "bottomLeft": "Bottom left corner"
+  },
+  "straighten": {
+    "label": "Straighten the picture",
+    "hint": "Draw a line along a long wall to make it straight, or use the slider.",
+    "left": "Quarter left",
+    "right": "Quarter right",
+    "slider": "Small turn",
+    "angle": "Turn by"
+  },
+  "scale": {
+    "label": "Set the scale",
+    "first": "Click one end of something whose length you know. A long distance is more exact.",
+    "second": "Now click the other end.",
+    "adjust": "Drag the points to adjust them, or use the arrow keys. Then type the real distance.",
+    "distance": "Real distance",
+    "point1": "First point",
+    "point2": "Second point",
+    "size": "The whole picture is {{width}} × {{height}} m.",
+    "tooClose": "The points are too close together."
+  },
+  "zoom": { "in": "Zoom in", "out": "Zoom out", "fit": "Show everything" },
+  "problems": {
+    "empty": "This file is empty.",
+    "tooLarge": "This file is larger than 100 MB. Save the plan as a smaller picture.",
+    "tooManyPixels": "This picture has too many pixels. Save it in a smaller size.",
+    "unsupported": "This kind of file can't be read. Use PNG, JPG, WebP or PDF.",
+    "damaged": "This file is damaged and can't be read.",
+    "encrypted": "This PDF has a password. Save a copy without one and try again.",
+    "noPage": "This page doesn't exist.",
+    "offline": "Part of the app could not be loaded. Check your connection and try again.",
+    "other": "That didn't work. Nothing was changed."
+  },
+  "edits": {
+    "import": "Import a picture",
+    "rescale": "Change the scale of the picture",
+    "move": "Move the picture",
+    "turn": "Turn the picture",
+    "remove": "Remove the picture"
+  }
+}

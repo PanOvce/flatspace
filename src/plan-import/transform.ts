@@ -24,14 +24,7 @@ export function combine(second: Matrix, first: Matrix): Matrix {
 
 export function invert([a, b, c, d, e, f]: Matrix): Matrix {
   const size = a * d - b * c
-  return [
-    d / size,
-    -b / size,
-    -c / size,
-    a / size,
-    (c * f - d * e) / size,
-    (b * e - a * f) / size,
-  ]
+  return [d / size, -b / size, -c / size, a / size, (c * f - d * e) / size, (b * e - a * f) / size]
 }
 
 /** Cosine and sine, exact for quarter turns. */
