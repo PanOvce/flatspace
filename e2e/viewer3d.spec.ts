@@ -9,8 +9,20 @@ async function camera(page: Page) {
   return { x, z, yaw: -turn }
 }
 
+/** Waits until slow frames have caught up, so that the mini-map shows where the camera is now. */
+async function settled(page: Page) {
+  let before = ''
+  for (let same = 0; same < 4; ) {
+    await page.waitForTimeout(100)
+    const now = JSON.stringify(await camera(page))
+    same = now === before ? same + 1 : 0
+    before = now
+  }
+}
+
 /** Looks at a point by dragging. Assumes the pitch that the room menu sets, -12 degrees. */
 async function lookAt(page: Page, target: Spot, pitch = { from: -12, to: -12 }) {
+  await settled(page)
   const { x, z, yaw } = await camera(page)
   const wanted = (Math.atan2(x - target.x, z - target.z) * 180) / Math.PI
   const turn = ((((wanted - yaw) % 360) + 540) % 360) - 180
@@ -24,6 +36,7 @@ async function lookAt(page: Page, target: Spot, pitch = { from: -12, to: -12 }) 
     dx -= step[0]
     dy -= step[1]
   }
+  await settled(page)
 }
 
 async function goTo(page: Page, room: string) {
@@ -50,10 +63,21 @@ async function walkTo(page: Page, target: Spot) {
     const now = await left()
     // There, past it, or stopped by a wall.
     still = now === before ? still + 1 : 0
-    if (now < 200 || now > before || still > 10) break
+    if (now < 200 || now > before || still > 25) break
     before = now
   }
   await page.keyboard.up('w')
+  await settled(page)
+}
+
+/** Walks to a point and makes sure to get there, also when frames are slow. */
+async function reach(page: Page, target: Spot) {
+  const away = async () => {
+    const { x, z } = await camera(page)
+    return Math.hypot(x - target.x, z - target.z)
+  }
+  for (let i = 0; i < 6 && (await away()) > 300; i++) await walkTo(page, target)
+  expect(await away()).toBeLessThan(300)
 }
 
 async function open3d(page: Page, sample: string, mode = 'Walk') {
@@ -76,8 +100,10 @@ const DOOR = { x: 4300, z: 3000 }
 
 test('a closed door stops walking, and a click opens it', async ({ page }, info) => {
   await open3d(page, 'two-rooms')
+  // Slowly, so that a long frame is a short way.
+  await page.getByLabel('Speed').fill('1000')
   await goTo(page, 'Living room')
-  await walkTo(page, { x: 4300, z: 4600 })
+  await reach(page, { x: 4300, z: 4600 })
   await walkTo(page, { x: 4300, z: 1000 })
   expect((await camera(page)).z).toBeGreaterThan(3200)
   await expect(here(page)).toHaveText('Living room')
@@ -89,7 +115,7 @@ test('a closed door stops walking, and a click opens it', async ({ page }, info)
   await page.waitForTimeout(1500)
   await page.screenshot({ path: info.outputPath('open.png') })
   // Back to the middle of the doorway, then through it.
-  await walkTo(page, { x: DOOR.x, z: 4200 })
+  await reach(page, { x: DOOR.x, z: 4200 })
   await walkTo(page, { x: DOOR.x, z: 1200 })
   await expect(here(page)).toHaveText('Bedroom')
 })
