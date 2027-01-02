@@ -416,8 +416,8 @@ The owner decided on 2027-01-02 that the interface comes before the remaining fi
 | 2 | New layout | Build and Furnish on the left, the selection on the right, view controls in 3D | Merged in #42 |
 | 3 | Safe dragging in 3D | Looking around never moves an item that wasn't selected before | Merged in #43 |
 | 4 | Start and hints | Ways to start in an empty plan and 3D view. Covers most of X | Merged in #43 |
-| 5 | Light and materials | Warmer light, a better first viewpoint, real wood, cloth and metal on our furniture | #44 |
-| 6 | Model trial | One sofa and one cabinet in the target quality, before any other model changes | Being built: realistic, and adjustable in size |
+| 5 | Light and materials | Warmer light, a better first viewpoint, real wood, cloth and metal on our furniture | Merged in #44, stronger textures in #48, brighter rooms in #50 |
+| 6 | Realistic furniture | Our own furniture looks real and stays adjustable in size | Sofa and cabinets merged in #46, table, bed and shelf in #49, kitchen in #51. Not done: accessories, ready-made models and the rug |
 
 Keyboard use and contrast are part of steps 1 and 2, with a final check in U. Performance work waits until there is a measured problem.
 

@@ -22,7 +22,7 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**All v1 features and the checks of Wave 3a are merged**, and steps 1 to 4 of the [user experience plan](PLAN.md#54a-user-experience-first) too (#42, #43). Step 5, light and materials, is #44. Step 6 waits for the owner. What else is left: [PLAN.md 5.4b](PLAN.md#54b-left-before-the-release). [Open the app](https://panovce.github.io/flatspace/).
+**All v1 features and the checks of Wave 3a are merged**, and steps 1 to 4 of the [user experience plan](PLAN.md#54a-user-experience-first) too (#42, #43). Step 5, light and materials, and step 6, realistic furniture, are nearly done; see the table there. What else is left: [PLAN.md 5.4b](PLAN.md#54b-left-before-the-release). [Open the app](https://panovce.github.io/flatspace/).
 
 Steps 3, 4 and 5 together passed lint, types, 586 unit tests and 14 browser tests (placing, starting, 3D view). GitHub runs the rest in Chromium. The first load is about 600 kB of compressed JavaScript and CSS. **The new layout, start screen and light were not tried in Firefox, WebKit, Edge, on phones or with a screen reader.** Labels can still crowd small plans.
 
