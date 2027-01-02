@@ -3,6 +3,7 @@
   "idle": "Works best on solid, dark lines. You can also trace with the Wall tool.",
   "busy": "Looking for walls…",
   "empty": "No walls found. Try straightening the picture or trace by hand.",
+  "drawn": "Every line found in the picture is already drawn.",
   "failed": "Could not scan this picture. Try importing it again or trace by hand.",
   "detect": "Detect walls",
   "cancel": "Cancel",
