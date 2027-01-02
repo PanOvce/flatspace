@@ -57,8 +57,9 @@ function arrange(own: [Id, Opening][], start: number, end: number): Map<Id, Open
     // Only those that reach into a joint pay for the missing space, each for its own part.
     const less = Math.max(0, Math.min(missing, over(opening, start, end)))
     const width = opening.width - less
-    missing -= less
-    if (less && width < MIN_OPENING) continue
+    const goes = less > 0 && width < MIN_OPENING
+    missing -= goes ? opening.width : less
+    if (goes) continue
     kept.set(id, { ...opening, width: tidy(width) })
   }
   let low = start

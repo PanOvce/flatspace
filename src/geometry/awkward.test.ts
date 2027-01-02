@@ -334,6 +334,13 @@ describe('openings at the ends of a wall', () => {
     expect(level().openings.o0?.width).toBe(3950)
   })
 
+  it('leave their whole width to the others when they go', () => {
+    const { store, level } = corner(window('w', 500, 600), window('w', 1500, 600))
+    store.edit('thicker', (draft) => void (draft.walls.side!.thickness = 7400))
+    expect(level().openings.o0).toBeUndefined()
+    expect(level().openings.o1).toMatchObject({ offset: 0, width: 300 })
+  })
+
   it('stay as they were saved when an edit has nothing to do with them', () => {
     const { store, level } = corner(window('w', 3000))
     expect(level().openings.o0?.offset).toBe(3000)
