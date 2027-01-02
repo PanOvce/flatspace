@@ -1,0 +1,22 @@
+import { expect, test } from '@playwright/test'
+
+test('preview, validate and undo a kitchen as one edit', async ({ page }) => {
+  await page.goto('/?sample=rectangle')
+  await page.getByText('Design kitchen').click()
+  const place = page.getByText('Place kitchen')
+  const end = page.getByLabel('End (mm)', { exact: true })
+  await end.fill('100')
+  await expect(place).toBeDisabled()
+  await end.fill('2500')
+  await expect(place).toBeEnabled()
+  await place.click()
+  const items = page.locator('[data-kind=item]')
+  expect(await items.count()).toBeGreaterThan(3)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(items).toHaveCount(0)
+  await page.getByText('Design kitchen').click()
+  await page.getByLabel('L-shaped kitchen').check()
+  await expect(place).toBeEnabled()
+  await place.click()
+  await expect(items.first()).toBeVisible()
+})
