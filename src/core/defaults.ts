@@ -16,7 +16,9 @@ export const paintedPart = (color: string): PartFinish => ({ kind: 'replace', us
 export const surface = (base: MaterialUse): SurfaceFinish => ({ base, zones: [] })
 
 export const defaultWallFinish = () => surface(paint('#f4f1ea'))
-export const defaultFloorFinish = () => surface(paint('#c9a57b'))
+/** Boards, so that another colour still gives boards. Registered by the materials module. */
+export const defaultFloorFinish = () =>
+  surface({ materialId: 'materials.oakBoards', tint: '#c9a57b' })
 export const defaultCeilingFinish = () => surface(paint('#ffffff'))
 
 export const emptyLevel = (): Level => ({
