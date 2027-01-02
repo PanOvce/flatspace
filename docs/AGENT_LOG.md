@@ -149,7 +149,7 @@ Read from its source, not run. (2027-01-01)
 - Corners within 1 mm merge. An existing corner that didn't move wins over a moved or new one. Of duplicate walls, the older stays and takes over openings and items.
 - A tip that ends inside the wall it crosses is removed.
 - Rooms match by shared wall length, then size. Ceiling lamps move to the room they hang in after a split or merge.
-- Less than 0.01 m² of floor is not a room.
+- Less than 0.01 mÂ˛ of floor is not a room.
 - Higher walls run past lower ones, otherwise they have a notch above a half-height wall.
 - Openings are cut off inside a joint, because blocks there would turn inside out in 3D.
 - Half-height walls block walking; I read the brief that way. Walls and sills up to 200 mm are stepped over, and openings that end below 1.5 m block.
@@ -505,17 +505,17 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### K. kitchen
 
-**Status:** not started
+**Status:** Implemented on 2027-01-02. Local check and build passed, including 12 kitchen tests.
 
-**What works now:** -
+**What works now:** Straight and right-angle L layouts, automatic worktop and recessed plinth segments, base and wall cabinets, tall fridge, oven, sink and hob. Registered catalogue types include a separate tall pantry. All have editable finishes, plan symbols and generated models.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Call `service('kitchen').layout(request)` with increasing wall-side u spans in mm. Either run order works. Extend both spans to the shared node or the adjoining wall face. Translate each returned problem key with `t`. On success assign each item a fresh ID in one project edit. Keep the supplied group ID and wall attachments.
 
-**Decisions and why:** -
+**Decisions and why:** Reserve a 600 mm blind corner once, then allow at least 300 mm per leg. Appliances need 600 mm each, with the oven under the hob when both are requested. The fridge goes at a free end. Small remainders become fillers. The request has no pantry count, so a separate pantry is available through the catalogue.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** Left-side opening offsets must be mirrored. The blind corner needs opening checks on both walls.
 
-**Not done or not tested:** -
+**Not done or not tested:** Q owns the builder UI. No browser visual check. Layout checks supporting walls, heights and openings. Existing furniture, columns, unrelated walls and door swings still need placement review. An opening conflict returns a problem without retrying appliance orders.
 
 ### L. ui
 
