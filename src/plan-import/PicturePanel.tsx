@@ -66,10 +66,11 @@ export function PicturePanel() {
             <div className="flex-1">
               <AngleInput
                 label={t('plan-import:panel.turned')}
-                value={underlay.rotation}
+                // Clockwise, like the slider in the dialog.
+                value={0 - underlay.rotation}
                 limit={360}
                 disabled={!size}
-                onSave={turn}
+                onSave={(degrees) => turn(0 - degrees)}
               />
             </div>
             <Button
@@ -77,9 +78,9 @@ export function PicturePanel() {
               disabled={!size}
               aria-label={t('plan-import:panel.quarter')}
               title={t('plan-import:panel.quarter')}
-              onClick={() => turn(underlay.rotation + 90)}
+              onClick={() => turn(underlay.rotation - 90)}
             >
-              ↺
+              ↻
             </Button>
           </div>
           <Button onClick={() => show('rescale')}>{t('plan-import:panel.rescale')}</Button>

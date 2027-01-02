@@ -39,10 +39,11 @@ async function drawing(page: Page, type = 'image/png', scale = 1): Promise<Buffe
 function pdf(pages: { size: string; content: string }[], encrypted = false): File {
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R /OpenAction << /S /JavaScript /JS (app.alert\\(1\\)) >> >>',
-    `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${4 + 2 * i} 0 R`).join(' ')}] >>`,
+    `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${5 + 2 * i} 0 R`).join(' ')}] >>`,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /ZapfDingbats >>',
     ...pages.flatMap(({ size, content }, i) => [
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${size}] /Contents ${5 + 2 * i} 0 R /Resources << /Font << /F 3 0 R >> >> >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${size}] /Contents ${6 + 2 * i} 0 R /Resources << /Font << /F 3 0 R /G 4 0 R >> >> >>`,
       `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
     ]),
   ]
@@ -61,7 +62,10 @@ function pdf(pages: { size: string; content: string }[], encrypted = false): Fil
   return { name: 'plan.pdf', mimeType: 'application/pdf', buffer: Buffer.from(text, 'latin1') }
 }
 const TWO_PAGES = [
-  { size: '595 842', content: 'BT /F 40 Tf 100 700 Td (Brochure) Tj ET' },
+  {
+    size: '595 842',
+    content: 'BT /F 40 Tf 100 700 Td (Brochure) Tj /G 90 Tf 0 -200 Td (abc) Tj ET',
+  },
   {
     size: '842 595',
     content: '8 w 100 100 600 400 re S 400 100 m 400 500 l S BT /F 30 Tf 180 300 Td (Hall) Tj ET',
@@ -136,7 +140,7 @@ test('a PNG is cropped, straightened, scaled, and changed afterwards', async ({ 
 
   // A line along something that is 5 degrees off, in a picture that is straight.
   const straighten = stage(page, 'Straighten the picture')
-  const angle = page.getByLabel('Turn by')
+  const angle = page.getByLabel('Turn right by')
   const from = await onStage(straighten, [1000, 800], 200, 300)
   await drag(page, from, [from[0] + 300, from[1] + 300 * Math.tan((5 * Math.PI) / 180)])
   expect(Number(await angle.inputValue())).toBeCloseTo(-5, 0)
@@ -213,28 +217,30 @@ test('a PNG is cropped, straightened, scaled, and changed afterwards', async ({ 
   await page.keyboard.press('ArrowLeft')
   await expect.poll(async () => (await placement(page)).x).toBeCloseTo(second.x - 10, 3)
   await page.screenshot({ path: info.outputPath('adjust.png') })
-  await button(page, 'Turn a quarter to the left').click()
-  await expect.poll(async () => (await placement(page)).turn).toBe(-90)
+  await button(page, 'Turn a quarter to the right').click()
+  await expect.poll(async () => (await placement(page)).turn).toBe(90)
   await page.keyboard.press('Escape')
   await expect(move).toHaveCount(0)
 
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()
   await page.reload()
   await expect(picture(page)).toHaveCount(1)
-  expect((await placement(page)).turn).toBe(-90)
+  expect((await placement(page)).turn).toBe(90)
   await button(page, 'Remove').click()
   await expect(picture(page)).toHaveCount(0)
 })
 
 test('a page of a PDF is chosen from previews', async ({ page }, info) => {
-  const requests: string[] = []
-  page.on('request', (request) => requests.push(request.url()))
+  const loaded: string[] = []
+  page.on('response', (response) => response.ok() && loaded.push(response.url()))
   await page.goto('/')
   await expect(plan(page)).toBeVisible()
-  expect(requests.filter((url) => /pdf/.test(url))).toEqual([])
+  expect(loaded.filter((url) => /pdf/.test(url))).toEqual([])
   await button(page, 'Import a picture or PDF').click()
   await fileInput(page).setInputFiles(pdf(TWO_PAGES))
   await expect(dialog(page).locator('[data-state=ready]')).toHaveCount(2)
+  // A font that the PDF names but doesn't contain comes from the site.
+  await expect.poll(() => loaded.filter((url) => /FoxitDingbats/.test(url))).toHaveLength(1)
   await page.screenshot({ path: info.outputPath('pages.png') })
   await button(page, 'Page 2').click()
   await expect(stage(page, 'Crop the picture')).toBeVisible()

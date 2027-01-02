@@ -112,7 +112,7 @@ function Page({
       pdf.render(number, 300).then(
         ({ canvas }) => {
           if (closed) return
-          canvas.className = 'max-h-full max-w-full shadow'
+          canvas.className = 'max-h-44 max-w-full shadow'
           element.querySelector('[data-page]')?.replaceChildren(canvas)
           setState('ready')
         },

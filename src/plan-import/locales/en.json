@@ -6,8 +6,8 @@
     "move": "Move or turn",
     "done": "Done moving",
     "moveHint": "Drag the picture, or its round handle to turn it. Arrow keys move it by 1 cm. Esc ends.",
-    "turned": "Turned",
-    "quarter": "Turn a quarter to the left",
+    "turned": "Turned right",
+    "quarter": "Turn a quarter to the right",
     "rescale": "Change scale",
     "replace": "Replace",
     "remove": "Remove"
@@ -57,7 +57,7 @@
     "left": "Quarter left",
     "right": "Quarter right",
     "slider": "Small turn",
-    "angle": "Turn by"
+    "angle": "Turn right by"
   },
   "scale": {
     "label": "Set the scale",

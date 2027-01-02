@@ -123,9 +123,10 @@ export function Stage({
   useLayoutEffect(() => {
     const element = box.current
     if (!element) return
-    const observer = new ResizeObserver(() =>
-      setSize({ width: element.clientWidth, height: element.clientHeight }),
-    )
+    const measure = () => setSize({ width: element.clientWidth, height: element.clientHeight })
+    // Before the first picture is shown, so that not even a very quick click lands wrong.
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
   }, [])
