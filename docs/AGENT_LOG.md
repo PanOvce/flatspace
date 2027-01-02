@@ -664,17 +664,38 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### S. Performance
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** moving the camera, editing and dragging in 3D take much less work, most of all in large flats and with imported models. Closed 3D views are freed. `scripts/performance` measures all of this. Numbers, conditions and how to measure on a laptop: [notes/performance.md](notes/performance.md).
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- `node scripts/performance/measure.ts --compare origin/main --rounds 3` compares a checkout with main. Without options it takes about a minute and a half.
+- `e2e/performance-limits.spec.ts` counts draw calls, light calculations and GPU buffers instead of timing. If it fails, something draws or calculates more often than it has to.
+- The 3D view frees what its scene used when it closes. Textures and geometries shared by modules are sent to the GPU again when it opens.
+- `capturePng` always draws the full picture, also on slow computers.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- Refining waits 100 ms after the last change. Before, the scene and all shadows were drawn a second time between any two movements of the mouse. This was the largest cost.
+- Daylight is calculated again only if rooms, openings, lamps or sun change, not for paint or furniture. Switching the nearest lamps rewrites only the rooms they touch. Slow light follows one picture after the edit.
+- Parts of an imported model with the same material are joined when it is loaded. Transparent, animated and mirrored parts stay separate.
+- Without a graphics card, movement is drawn simply from the first picture.
+
+**Surprises and dead ends:**
+
+- three.js adds `dispose` listeners to shared materials, geometries and textures. Each one kept the whole renderer of a closed view alive.
+- Picture comparisons are wrong if they are taken before refining has ended. Count quiet looks, not time.
+- PNG sizes don't show whether a picture was drawn with fewer pixels, because noise is added at full size.
+
+**Not done or not tested:**
+
+- **60 fps on integrated graphics is not verified.** No such computer was available.
+- Opening 3D didn't get faster, about 0.4 to 0.6 s with a fast graphics card. Preparing shaders takes most of the first opening.
+- Moving an item in the plan or a corner redraws all shadows: 2452 draw calls with 100 items, 13,552 in the large flat.
+- Without a graphics card the first picture still blocks the page for up to a second.
+- Dragging in the plan takes 23 to 32 ms per step in the large flat. That is in `editor2d` and was not examined.
+- Only Chromium was measured. `low` was compared in pictures, but timed only without a graphics card.
 
 ### T. Browser compatibility
 
