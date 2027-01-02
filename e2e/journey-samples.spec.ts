@@ -3,7 +3,7 @@
 import { samples } from '@fixtures'
 import { expect, type Page, test } from '@playwright/test'
 import type { Item, Level, Point, Project } from '@/contracts'
-import { show3d, showFurnish, showPlan, showProjects, showScene } from './layout'
+import { material, show3d, showFurnish, showPlan, showProjects, showScene } from './layout'
 
 test.describe.configure({ timeout: 120_000 })
 
@@ -113,7 +113,7 @@ for (const name of Object.keys(samples)) {
     if (!wallId || !a || !b) throw new Error('No wall')
     await clickPlan(page, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
     await page.getByLabel('Surface', { exact: true }).selectOption('left')
-    await page.getByLabel('Finish', { exact: true }).selectOption({ label: 'Red brick' })
+    await material(page, 'Red brick').click()
     expect((await level(page)).walls[wallId]?.left.base.materialId).toBe('materials.redBrick')
 
     // The turn handle of a selected sofa can cover what is behind it, so the sofa comes last.

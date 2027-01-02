@@ -46,3 +46,9 @@ export const projectMenu = (page: Page) => page.getByRole('button', { name: /^Pr
 export async function showProjects(page: Page) {
   if (!(await projects(page).isVisible())) await projectMenu(page).click()
 }
+
+/** One of the pictures of materials in the panel of what is selected. */
+export const material = (page: Page, name: string) =>
+  page
+    .getByRole('group', { name: 'Material', exact: true })
+    .getByRole('button', { name, exact: true })

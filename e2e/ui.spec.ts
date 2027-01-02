@@ -54,8 +54,8 @@ for (const [width, height, sample] of [
             return (
               rect.top > (narrow ? 88 : 60) &&
               rect.bottom < innerHeight - 65 &&
-              rect.left > (narrow ? 0 : 258) &&
-              rect.right < innerWidth - (narrow ? 0 : 286)
+              rect.left > (narrow ? 12 : 290) &&
+              rect.right < innerWidth - (narrow ? 12 : 310)
             )
           }),
         ),
@@ -93,7 +93,7 @@ test('the right panel has only what belongs to the selection, and the plan stays
     panel.getByRole('region').evaluateAll((all) => all.map((one) => one.ariaLabel))
 
   await items.first().click()
-  expect(await sections()).toEqual(['Properties', 'Turn', 'Colours and materials'])
+  expect(await sections()).toEqual(['Item', 'Colours and materials', 'Turn', 'Properties'])
   expect(await place()).toEqual(before)
   await items.nth(1).click({ modifiers: ['Shift'] })
   expect(await sections()).toEqual(['Group and align'])

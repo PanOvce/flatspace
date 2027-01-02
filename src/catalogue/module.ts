@@ -1,7 +1,7 @@
 import { type CatalogueService, defineModule, SHELVES } from '@/contracts'
 import { registries as allRegistries } from '@/core'
 import { itemsPanelOf } from './ItemsPanel'
-import { PropertiesPanel } from './PropertiesPanel'
+import { ItemPanel, MeasuresPanel } from './PropertiesPanel'
 import { itemTypes, startParts } from './starter-set'
 
 const catalogue: CatalogueService = {
@@ -36,13 +36,18 @@ export default defineModule({
         Panel: itemsPanelOf(shelf),
       })
     }
-    registries.panels.add({
-      id: 'catalogue.properties',
-      order: 10,
-      place: 'selection',
-      label: 'catalogue:properties',
-      visible: ({ selection }) => selection.length === 1 && selection[0]?.kind === 'item',
-      Panel: PropertiesPanel,
-    })
+    // Colours and materials lie between these two, see `features/restyling`.
+    for (const [id, order, label, Panel] of [
+      ['item', 10, 'catalogue:item', ItemPanel],
+      ['properties', 20, 'catalogue:properties', MeasuresPanel],
+    ] as const)
+      registries.panels.add({
+        id: `catalogue.${id}`,
+        order,
+        place: 'selection',
+        label,
+        visible: ({ selection }) => selection.length === 1 && selection[0]?.kind === 'item',
+        Panel,
+      })
   },
 })

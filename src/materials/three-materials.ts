@@ -68,7 +68,7 @@ function remember<T extends Material>(store: Map<string, T>, key: string, value:
   return value
 }
 const photos = new Map<string, ReturnType<typeof photo>>()
-function load(id: string) {
+export function load(id: string) {
   let pending = photos.get(id)
   if (!pending) {
     pending = photo(id)

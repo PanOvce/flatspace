@@ -6,6 +6,7 @@
   "speed": "Speed",
   "centimetres": "{{value}} cm",
   "metresPerSecond": "{{value}} m/s",
+  "touchHelp": "Tap a door to open or close it.",
   "help": "F looks around with the mouse, Shift goes faster, the left and right arrows turn. Click a door to open or close it.",
   "mouseLook": "Esc to release the mouse",
   "map": "Map of the flat",

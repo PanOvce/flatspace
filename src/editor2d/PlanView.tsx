@@ -20,7 +20,7 @@ import {
   useProject,
   useRegistry,
 } from '@/core'
-import { Button, Icon } from '@/ui/controls'
+import { Button, Icon, useTouch } from '@/ui/controls'
 import { currentLevel } from './current'
 import { deleteSelection } from './delete-selection'
 import { distance, middle } from './math'
@@ -203,6 +203,7 @@ function ViewControls() {
 
 export function PlanView() {
   const { t, i18n } = useTranslation()
+  const touch = useTouch()
   const svg = useRef<SVGSVGElement>(null)
   const size = usePlanSize(svg)
   const { origin, mmPerPixel } = useStore(viewport)
@@ -320,7 +321,9 @@ export function PlanView() {
   }
 
   const { x, y } = origin ?? { x: 0, y: 0 }
-  const hint = `editor2d:hints.${toolId.replace('editor2d.', '')}`
+  const name = toolId.replace('editor2d.', '')
+  const touchHint = `editor2d:touchHints.${name}`
+  const hint = touch && i18n.exists(touchHint) ? touchHint : `editor2d:hints.${name}`
   return (
     <>
       <svg

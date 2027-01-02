@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { show3d } from './layout'
+import { material, show3d } from './layout'
 
 test('a clicked wall has independent sides and editable zones', async ({ page }) => {
   await page.goto('/?sample=rectangle')
@@ -45,4 +45,16 @@ test('parts change independently and reset can be undone', async ({ page }) => {
   await expect(color).toHaveValue(start)
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(color).toHaveValue(/123456/)
+})
+
+test('a ready-made chair shows its own colour and gets it back', async ({ page }) => {
+  await page.goto('/?sample=rectangle')
+  await page.getByRole('button', { name: 'Add chair', exact: true }).click()
+  const color = page.getByLabel('Colour code')
+  await expect(color).toHaveValue('#1b2a41')
+  // Looking at it changes nothing: the last step is still that it was added.
+  await color.fill('#aa3344')
+  await expect(material(page, 'Paint')).toHaveAttribute('aria-pressed', 'true')
+  await material(page, 'Original').click()
+  await expect(color).toHaveValue('#1b2a41')
 })
