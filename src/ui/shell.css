@@ -1,7 +1,7 @@
 /* biome-ignore-all lint/style/noDescendingSpecificity: grouped by place on the page, and no two of these rules meet */
 .fs-editor {
   color: var(--color-ink);
-  /* Where things in the lower left corner of the plan and of the 3D view start. */
+  /* Where the zoom buttons of the plan start. */
   --view-left: 270px;
 }
 .fs-header,
@@ -232,11 +232,11 @@
 .fs-dock {
   position: absolute;
   bottom: 16px;
-  /* In the middle, but right of the map. */
-  left: max(490px, 50% - 215px);
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column-reverse;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
   pointer-events: none;
 }
@@ -255,10 +255,16 @@
   overflow: auto;
 }
 
-/* Above the bar, and on touch screens above the controls for walking. */
-.fs-editor[data-view="scene"] .fs-details {
-  max-height: calc(100dvh - 146px);
+/* The map has the lower left corner of the 3D view. The left panel ends above it. */
+@media (width >= 960px) {
+  .fs-map {
+    width: 248px;
+  }
+  .fs-editor[data-view="scene"] .fs-library {
+    max-height: max(180px, 100dvh - 344px);
+  }
 }
+/* On touch screens the controls for walking are in the lower right corner. */
 @media (pointer: coarse) {
   .fs-editor[data-view="scene"] .fs-details {
     max-height: calc(100dvh - 282px);
@@ -326,10 +332,7 @@
     padding: 6px 9px;
   }
   .fs-dock {
-    left: 50%;
-    transform: translateX(-50%);
     flex-direction: column;
-    align-items: center;
     z-index: 2;
   }
   .fs-dock-bar {

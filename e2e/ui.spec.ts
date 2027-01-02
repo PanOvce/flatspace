@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { showBuild } from './layout'
+import { show3d, showBuild, showFurnish } from './layout'
 
 test('shortcuts respect the dialog, focused controls and the active drawing tool', async ({
   page,
@@ -111,4 +111,27 @@ test('the grid is there only while drawing', async ({ page }) => {
   await expect(grid).toHaveCount(1)
   await page.getByRole('tab', { name: 'Furnish' }).click()
   await expect(grid).toHaveCount(0)
+})
+
+test('in 3D the left panel, the map and the bar do not cover each other', async ({ page }) => {
+  await page.goto('/?sample=furnished')
+  await show3d(page)
+  await showFurnish(page)
+  const map = page.locator('.fs-map')
+  await expect(map.getByRole('img')).toBeVisible()
+  for (const width of [1280, 960]) {
+    await page.setViewportSize({ width, height: 800 })
+    const [panel, corner, bar] = await Promise.all(
+      [page.locator('.fs-library'), map, page.locator('.fs-dock-bar')].map((one) =>
+        one.boundingBox(),
+      ),
+    )
+    if (!panel || !corner || !bar) throw new Error('Something is missing')
+    expect(corner.x).toBeLessThan(20)
+    expect(panel.y + panel.height).toBeLessThan(corner.y)
+    expect(corner.x + corner.width).toBeLessThan(bar.x)
+    expect(bar.x + bar.width / 2).toBeCloseTo(width / 2, 0)
+  }
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.screenshot({ path: test.info().outputPath('3d.png') })
 })

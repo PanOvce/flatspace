@@ -225,7 +225,7 @@ export function SelectionStatus() {
 
 export function MiniMap() {
   return (
-    <div className="absolute bottom-4 left-(--view-left) flex flex-col gap-2 rounded-2xl bg-panel p-2 shadow-black/10 shadow-lg">
+    <div className="fs-map absolute bottom-2.5 left-2.5 flex flex-col gap-2 rounded-2xl bg-panel p-2 shadow-black/10 shadow-lg">
       <FlatMap />
       <RoomMenu />
     </div>
