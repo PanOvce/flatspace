@@ -29,9 +29,11 @@ async function lookAt(page: Page, target: Spot, pitch = { from: -12, to: -12 }) 
   let [dx, dy] = [-turn / 0.17, (pitch.from - pitch.to) / 0.17]
   while (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
     const step = [dx, dy].map((d) => Math.max(-280, Math.min(280, d))) as [number, number]
-    await page.mouse.move(640, 400)
+    // Start above furniture so the gesture turns the camera instead of moving an item.
+    const startY = step[1] < -120 ? 400 : 180
+    await page.mouse.move(640, startY)
     await page.mouse.down()
-    await page.mouse.move(640 + step[0], 400 + step[1], { steps: 3 })
+    await page.mouse.move(640 + step[0], startY + step[1], { steps: 3 })
     await page.mouse.up()
     dx -= step[0]
     dy -= step[1]

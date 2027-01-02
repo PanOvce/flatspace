@@ -39,7 +39,7 @@ function place(model: ModelInfo, label: string) {
     const id = newId()
     projectStore.edit(label, (draft) => {
       draft.items[id] = {
-        source: { kind: 'model', assetId },
+        source: { kind: 'model', assetId, mount },
         name,
         size,
         position,
@@ -273,6 +273,8 @@ export function Models() {
           <button
             type="button"
             className={`${button} min-w-0 flex-1 break-words text-left`}
+            draggable
+            data-placement-model={JSON.stringify(item)}
             onClick={() => setMessage(place(item, t('place')) ? '' : t('space'))}
           >
             + {item.name}

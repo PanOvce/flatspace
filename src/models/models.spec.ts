@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { sample } from './sample'
 
 test('reviews a batch and reuses a saved model in another sample', async ({ page }) => {
@@ -35,7 +35,7 @@ test('reviews a batch and reuses a saved model in another sample', async ({ page
 
 test('drops a GLB with an oversized embedded image', async ({ page }) => {
   await page.goto('/?sample=awkward')
-  await expect(page.getByText('My models', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'My models', exact: true })).toBeVisible()
   const uri = await page.evaluate(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 4096
@@ -47,11 +47,11 @@ test('drops a GLB with an oversized embedded image', async ({ page }) => {
     textures: [{ source: 0 }],
     materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }],
   })
-  await page.evaluate(
-    (bytes) => {
+  await page.getByRole('application', { name: 'Floor plan' }).evaluate(
+    (plan, bytes) => {
       const dataTransfer = new DataTransfer()
       dataTransfer.items.add(new File([new Uint8Array(bytes)], 'Wide.glb'))
-      window.dispatchEvent(new DragEvent('drop', { dataTransfer }))
+      plan.dispatchEvent(new DragEvent('drop', { dataTransfer, bubbles: true }))
     },
     Array.from(new Uint8Array(await blob.arrayBuffer())),
   )
