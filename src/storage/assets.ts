@@ -1,5 +1,5 @@
 /** Images, textures and models, stored once by the hash of their content. */
-import type { Id } from '@/contracts'
+import type { Id, Project } from '@/contracts'
 import { projectStore } from '@/core'
 import { database } from './database'
 import { inOrder } from './records'
@@ -43,6 +43,11 @@ export function findAssetIds(data: unknown, found = new Set<Id>()): Set<Id> {
     }
   }
   return found
+}
+
+export async function hasMissingAssets(project: Project): Promise<boolean> {
+  const ids = [...findAssetIds(project)]
+  return (await database.assets.bulkGet(ids)).includes(undefined)
 }
 
 let joined = false

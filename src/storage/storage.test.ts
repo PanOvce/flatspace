@@ -4,7 +4,7 @@ import { strToU8, unzipSync, type Zippable, zipSync } from 'fflate'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Project } from '@/contracts'
 import { editorStore, projectStore } from '@/core'
-import { contentHash, deleteUnusedAssets, findAssetIds } from './assets'
+import { contentHash, deleteUnusedAssets, findAssetIds, hasMissingAssets } from './assets'
 import { database } from './database'
 import { LIMITS, packProject, unpackProject } from './project-file'
 import { freeName } from './records'
@@ -89,6 +89,14 @@ describe('assets', () => {
     expect([
       ...findAssetIds({ x: [{ assetId: a }], text: `photo:${b}`, c: 'c'.repeat(65) }),
     ]).toEqual(expect.arrayContaining([a, b]))
+  })
+
+  it('are reported when a project misses one', async () => {
+    const id = await storage.putAsset(picture('tiles'))
+    const project = withPicture(samples.rectangle(), id)
+    expect(await hasMissingAssets(project)).toBe(false)
+    await database.assets.clear()
+    expect(await hasMissingAssets(project)).toBe(true)
   })
 
   it('are cleaned up only when nothing can reach them', async () => {

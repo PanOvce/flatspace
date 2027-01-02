@@ -298,17 +298,43 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### D. storage
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** autosave, several projects with a small drawing of each, `.flatspace` files, files stored once, backup status and a weekly reminder at most. **Projects** in the top bar opens the list. Projects stored by the first published version still open. Works on all samples.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Through `service('storage')`. Just edit the project; nothing has to be saved by hand.
+- Store a file with `putAsset` and keep the id anywhere in the project, also in item options. Exporting and cleaning up look for ids in every text of the document.
+- Give pictures a type such as `image/png`. Only files with an `image/` type are ever cleaned up.
+- `projectStore.load(project)` is safe at any time: unsaved changes of the previous project are stored first. A loaded project that isn't stored yet is stored at once.
+- `saveProject` throws if another tab changed the project since this tab read it.
+- For the project screen (packages L and R): `project-actions.ts` has create, open, rename, duplicate, delete, import and export without any interface. `ProjectsPanel.tsx` can be thrown away.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- **Two tabs:** every save checks that the stored project is still the one this tab knows. A tab without changes follows the other one, which clears its undo history. If both changed the project, the first save counts and the other tab goes on in its own copy. No locking, so a forgotten tab never blocks anyone.
+- **Closing the page:** writing to the database may not finish then, so the last changes also go to `localStorage`, and the next start stores them.
+- **A failed save** is shown, retried after 2 to 30 seconds and with the next change, and the browser asks before closing. Switching projects is refused until it is saved; exporting and deleting still work.
+- **Cleaning up** runs 5 seconds after the start and after deleting a project, only if no other tab is open (Web Locks), and only for files older than a day that no project, undo step or rescued change mentions.
+- **Imports always get a new id**, so they can't replace anything. The name stays the same, even if it exists twice.
+- The drawings are made from the data when the list is shown, so they are never outdated and nothing extra is stored.
+- The tables are still database version 1. New fields are optional, so no open tab is blocked by an upgrade.
+- A sample is not saved. The panel offers to keep it, and leaving an edited sample for another project keeps a copy.
+
+**Surprises and dead ends:**
+
+- `parseProject` returns fields in another order than they were stored, so comparing projects as JSON text fails.
+- Dexie doesn't open the database again after a failed attempt. `reopenIfFailed` does.
+- A Radix menu gives the focus back to its button when it closes, which closed the rename field. `onCloseAutoFocus` prevents it.
+
+**Not done or not tested:**
+
+- **Unused models are never deleted**, because "My models" (package G) may need them and the contract has no way to say so.
+- There is no older document format yet. The test uses an invented one and replaces `parseProject`, so the upgrade steps in `core/format.ts` themselves are untested.
+- Tried only in Chromium. Full storage and a blocked database were only simulated in unit tests. Firefox's question about persistent storage, private windows and phones were not tried.
+- The check for other open tabs before cleaning up, the 10-second warning for a blocked save, and the question before closing have no test.
+- The reminder after 150 saves is a guess. Saving very large projects and files near the 1 GB limit was not measured.
 
 ### E. plan-import
 

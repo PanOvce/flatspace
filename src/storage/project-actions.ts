@@ -1,6 +1,7 @@
 /** What the project list can do. Without interface, so that another one can use it too. */
 import type { Id, Project } from '@/contracts'
 import { editorStore, emptyProject, projectStore, SELECT_TOOL } from '@/core'
+import { hasMissingAssets } from './assets'
 import { autosaveState, discardChanges, saveNow, startAutosave } from './autosave'
 import { askToKeepData } from './backup'
 import { copyOf, freeName, markOpened, rememberCurrent, writeProject } from './records'
@@ -101,6 +102,9 @@ export async function downloadProject(id: Id) {
   link.download = `${project.name.replace(/[^\p{L}\p{N} ()_-]+/gu, ' ').trim() || 'flat'}.flatspace`
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  if (await hasMissingAssets(project)) {
+    editorStore.setState({ notice: 'storage:file.incomplete' })
+  }
 }
 
 export async function openFile(file: Blob) {

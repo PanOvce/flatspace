@@ -20,6 +20,7 @@ async function choose(page: Page, project: string, action: string) {
 
 async function rename(page: Page, from: string, to: string) {
   await choose(page, from, 'Rename')
+  await expect(page.getByLabel('Project name')).toBeFocused()
   await page.getByLabel('Project name').fill(to)
   await page.getByLabel('Project name').press('Enter')
   await expect(panel(page).getByText(to, { exact: true })).toBeVisible()

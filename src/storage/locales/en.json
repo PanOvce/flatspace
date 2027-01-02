@@ -33,7 +33,8 @@
     "foreign": "This is not a Flatspace file.",
     "damaged": "This file is damaged or incomplete. Nothing was imported.",
     "newer-version": "This file was made by a newer version of Flatspace. Reload the page to update.",
-    "too-large": "This file is too large."
+    "too-large": "This project file is too large.",
+    "incomplete": "The file was made, but a picture or model of this project was missing in this browser."
   },
   "backup": {
     "none": "Stored only in this browser. No backup file yet.",
