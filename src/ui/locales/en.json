@@ -2,11 +2,28 @@
   "loading": "Loading…",
   "undo": "Undo",
   "redo": "Redo",
-  "modes": { "plan": "Plan", "walk": "Walk", "fly": "Fly" },
-  "status": { "saving": "Saving…", "saved": "Saved", "error": "Not saved" },
+  "modes": {
+    "plan": "Plan",
+    "walk": "Walk",
+    "fly": "Fly"
+  },
+  "status": {
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Not saved"
+  },
   "hints": {
     "plan": "Scroll to zoom · Drag with the right button to move the plan · Esc ends a wall",
     "walk": "W A S D to move · Drag to look around",
     "fly": "W A S D to move · Q E for height · Drag to look around"
-  }
+  },
+  "help": "Keyboard shortcuts",
+  "close": "Close",
+  "modifier": "Ctrl / Cmd",
+  "tools": "Drawing tools",
+  "panels": "Panels",
+  "jump": "Jump to panel",
+  "views": "View",
+  "hide": "Hide panels",
+  "show": "Show panels"
 }
