@@ -6,6 +6,7 @@ import { toMetres, type Vec3 } from '@/contracts'
 import { registries, service } from '@/core'
 import { accessories } from './accessories'
 import { furniture } from './furniture'
+import { kitchen } from './kitchen'
 import { formatNumber, parseNumber } from './numbers'
 import { optionValues } from './options'
 import { readyMade } from './ready-made'
@@ -13,7 +14,7 @@ import { boundsOf } from './shapes'
 import { itemTypes, starterTypes, thumbnailOf } from './starter-set'
 import type { GeneratedType, OptionValues } from './starter-type'
 
-const generated = [...furniture, ...accessories]
+const generated = [...furniture, ...kitchen, ...accessories]
 const metres = ({ x, y, z }: Vec3): Vec3 => ({ x: toMetres(x), y: toMetres(y), z: toMetres(z) })
 const defaults = (type: GeneratedType) =>
   optionValues(type.options, { source: { kind: 'catalogue', typeId: type.id } })
@@ -49,7 +50,15 @@ describe.each(generated.map((type) => [type.id, type] as const))('%s', (_, type)
     ] as const) {
       const size = metres({ x: type.size.x * x, y: type.size.y * y, z: type.size.z * z })
       for (const options of [defaults(type), ...extremes(type)]) {
-        expectBounds(boundsOf(type.build(size, options)), size)
+        const shapes = type.build(size, options)
+        // Basins, taps and hobs reach beyond the worktop they belong to.
+        const bounds = boundsOf(shapes.stone ? { stone: shapes.stone } : shapes)
+        // A filler ends where the fronts beside it do, not at their handles.
+        if (type.id === 'kitchen.filler') {
+          expect(size.z / 2 - bounds.max.z).toBeLessThan(0.03)
+          bounds.max.z = size.z / 2
+        }
+        expectBounds(bounds, size)
       }
     }
   })

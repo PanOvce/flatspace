@@ -14,7 +14,7 @@ export type OptionValues = Record<string, number | boolean>
  * `finish`: the library material that has this colour. Without it the part is painted.
  */
 export type Part = { id: string; label: string; color?: string; finish?: Finish }
-export type Finish = Pick<MaterialUse, 'materialId' | 'glossiness'>
+export type Finish = Pick<MaterialUse, 'materialId' | 'glossiness' | 'tileSize'>
 
 /** One merged geometry per part, in metres, standing at the origin with the front facing +z. */
 export type Shapes = Record<string, BufferGeometry>

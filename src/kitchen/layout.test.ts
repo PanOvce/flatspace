@@ -1,8 +1,11 @@
 import { samples } from '@fixtures'
-import { expect, it } from 'vitest'
+import { beforeAll, expect, it } from 'vitest'
+import { loadModules } from '@/app/load-modules'
 import { type Item, type KitchenRequest, projectSchema, toRadians } from '@/contracts'
 import { activeLevel } from '@/core'
 import { layout } from './layout'
+
+beforeAll(loadModules)
 
 const top = { wallId: 'd-a', side: 'left', start: 0, end: 4000 } as const
 const right = { wallId: 'c-d', side: 'left', start: 0, end: 3000 } as const
@@ -168,4 +171,20 @@ it('uses a filler for a narrow remainder and mirrors the opposite face', () => {
   expect(items.map(kind)).toEqual(['plinth', 'base', 'sink', 'wall', 'plinth', 'filler', 'worktop'])
   expect(items[2]?.position).toEqual({ x: 3600, y: 860, z: -360 })
   expect(items[5]?.size.x).toBe(60)
+})
+
+it('gives drawers to every second free cabinet, and never to the one with the sink', () => {
+  const r = request()
+  r.appliances = ['sink']
+  const { items } = layout(r)
+  const drawers = items.flatMap(({ source }) =>
+    source.kind === 'catalogue' && source.typeId === 'kitchen.base'
+      ? [source.params?.drawers ?? 0]
+      : [],
+  )
+  expect(drawers.length).toBeGreaterThan(3)
+  expect(drawers[0]).toBe(0)
+  drawers.slice(1).forEach((count, i) => {
+    expect(count).toBe(i % 2 ? 0 : 3)
+  })
 })

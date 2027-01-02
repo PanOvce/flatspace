@@ -1,6 +1,6 @@
 import { type Item, type KitchenRequest, type KitchenService, toDegrees } from '@/contracts'
-import { newId, paintedPart } from '@/core'
-import { colors, finishes, type Kind, sizes } from './units'
+import { newId, service } from '@/core'
+import { type Kind, sizes } from './units'
 
 type Span = KitchenRequest['runs'][number]
 const depth = 600
@@ -112,14 +112,16 @@ export const layout: KitchenService['layout'] = (request) => {
         problems.add('kitchen:opening')
     }
   }
-  function add(run: Run, kind: Kind, u: number, width: number, y: number) {
+  function add(run: Run, kind: Kind, u: number, width: number, y: number, drawers = 0) {
     const [, h, d] = sizes[kind]
     const x = u + width / 2,
       z = run.half + d / 2
     checkSpan(run, u, width, y, h)
+    const typeId = `kitchen.${kind}`
     items.push({
+      ...service('catalogue').createItem(typeId),
       groupId,
-      source: { kind: 'catalogue', typeId: `kitchen.${kind}` },
+      source: { kind: 'catalogue', typeId, ...(drawers && { params: { drawers } }) },
       position: { x: run.a.x + run.dx * x - run.dy * z, y, z: run.a.y + run.dy * x + run.dx * z },
       rotationY: toDegrees(Math.atan2(-run.dy, run.dx)),
       size: { x: width, y: h, z: d },
@@ -128,7 +130,6 @@ export const layout: KitchenService['layout'] = (request) => {
             attachedTo: { kind: 'wall', wallId: run.wallId, side: run.side, at: { x, y } },
           } as const)
         : {}),
-      parts: Object.fromEntries(finishes[kind].map((part) => [part, paintedPart(colors[part])])),
     })
   }
   if (
@@ -139,6 +140,7 @@ export const layout: KitchenService['layout'] = (request) => {
   const slots = appliances
     .filter((a) => a !== 'oven' || !appliances.includes('hob'))
     .sort((a, b) => Number(b === 'fridge') - Number(a === 'fridge'))
+  let plain = 0
   for (const run of order) {
     const length = run.hi - run.lo
     if (length < 300 - epsilon) return fail('short')
@@ -146,7 +148,7 @@ export const layout: KitchenService['layout'] = (request) => {
     const reverse = !!corner && run !== corner
     let remaining = length
     let cursor = reverse ? run.hi : run.lo
-    function cabinet(width: number, appliance?: (typeof appliances)[number]) {
+    function cabinet(width: number, appliance?: (typeof appliances)[number], drawers = 0) {
       const u = reverse ? cursor - width : cursor
       cursor += reverse ? -width : width
       add(run, 'plinth', u, width, 0)
@@ -155,7 +157,8 @@ export const layout: KitchenService['layout'] = (request) => {
         return
       }
       const oven = appliance === 'oven' || (appliance === 'hob' && appliances.includes('oven'))
-      add(run, oven ? 'oven' : width < 300 - epsilon ? 'filler' : 'base', u, width, 100)
+      const kind = oven ? 'oven' : width < 300 - epsilon ? 'filler' : 'base'
+      add(run, kind, u, width, 100, kind === 'base' ? drawers : 0)
       add(run, appliance === 'sink' || appliance === 'hob' ? appliance : 'worktop', u, width, 860)
       if (request.wallUnits && width >= 300 - epsilon && appliance !== 'hob')
         add(run, 'wall', u, width, 1440)
@@ -166,7 +169,8 @@ export const layout: KitchenService['layout'] = (request) => {
     }
     if (remaining > epsilon) {
       const count = Math.ceil(remaining / 900)
-      for (let i = 0; i < count; i++) cabinet(remaining / count)
+      // Drawers and doors take turns.
+      for (let i = 0; i < count; i++) cabinet(remaining / count, undefined, plain++ % 2 ? 0 : 3)
     }
     if (run === corner && second) {
       cabinet(depth)

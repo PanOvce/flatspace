@@ -22,7 +22,7 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**All v1 features and the checks of Wave 3a are merged**, and steps 1 to 4 of the [user experience plan](PLAN.md#54a-user-experience-first) too (#42, #43). Step 5, light and materials, is #44. Step 6 waits for the owner. What else is left: [PLAN.md 5.4b](PLAN.md#54b-left-before-the-release). [Open the app](https://panovce.github.io/flatspace/).
+**All v1 features and the checks of Wave 3a are merged**, and steps 1 to 4 of the [user experience plan](PLAN.md#54a-user-experience-first) too (#42, #43). Step 5, light and materials, and step 6, realistic furniture, are nearly done; see the table there. What else is left: [PLAN.md 5.4b](PLAN.md#54b-left-before-the-release). [Open the app](https://panovce.github.io/flatspace/).
 
 Steps 3, 4 and 5 together passed lint, types, 586 unit tests and 14 browser tests (placing, starting, 3D view). GitHub runs the rest in Chromium. The first load is about 600 kB of compressed JavaScript and CSS. **The new layout, start screen and light were not tried in Firefox, WebKit, Edge, on phones or with a screen reader.** Labels can still crowd small plans.
 
@@ -543,7 +543,9 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Status:** merged in #19 (2027-01-02)
 
-**What works now:** Straight and right-angle L layouts, automatic worktop and recessed plinth segments, base and wall cabinets, tall fridge, oven, sink and hob. Registered catalogue types include a separate tall pantry. All have editable finishes, plan symbols and generated models.
+**What works now:** Straight and right-angle L layouts, automatic worktop and recessed plinth segments, base and wall cabinets, tall fridge, oven, sink and hob. Registered catalogue types include a separate tall pantry. All have editable finishes and plan symbols.
+
+**Realistic look (2027-01-02):** the pieces are generated types in `src/catalogue/kitchen.ts` now, built from the same blocks as the other furniture, with thumbnails. This package only decides where they stand. Cabinets wider than 620 mm have two doors. The setting *Drawers* turns doors into drawers; `layout` gives them to every second cabinet without an appliance. Basin, tap and hob reach beyond the size of their worktop piece on purpose, so that the worktop stays level. Base cabinets are open at the top, where the worktop lies. Saved kitchens in the old starting colours get the new materials by themselves, and keep doors. Not done: framed fronts, a cooker hood, and worktop seams in patterns with large veins.
 
 **How to use it from other modules:** Call `service('kitchen').layout(request)` with increasing wall-side u spans in mm. Either run order works. Extend both spans to the shared node or the adjoining wall face. Translate each returned problem key with `t`. On success assign each item a fresh ID in one project edit. Keep the supplied group ID and wall attachments.
 
