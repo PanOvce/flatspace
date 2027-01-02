@@ -205,17 +205,44 @@ Read from its source, not run. (2027-01-01)
 
 ### C. viewer3d
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** the flat in 3D with doors, windows, columns, skirting boards and surface zones; walking, flying and mouse look (F); doors that open on a click; mini-map, room menu, eye height and speed; selecting walls by side, floors, ceilings, openings, columns and items; `capturePng`.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Wall side coordinates: u is measured from the wall's **node**, not from the joined corner, as in the sample `furnished`. On the right side, u equals an opening's `offset`. A zone that reaches a wall's end also covers the extra bit of an outer corner.
+- Later zones in the list cover earlier ones.
+- Mark the meshes of an item with `userData={{ part: 'body' }}` so that a click finds the part. An item with one part needs no mark. Imported models use the material's name.
+- An opening's parts are `frame` (also window sashes and the sill board) and `leaf`. Trim, handles and glass have fixed looks.
+- Anything that animates in the scene calls `invalidate()` from `useThree`. Outside the canvas, for example after a texture has loaded, import `invalidate` from `@react-three/fiber`.
+- `capturePng` draws a frame the way the screen does, so an effect composer is included, and leaves out the selection lines. It fails when the 3D view is not open.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- `flat.ts` describes the flat as plain data and keeps entries whose content didn't change. Meshes are memoised on them, so editing a wall rebuilds only what it touches.
+- Doors and windows are built in the opening's own axes. Moving a wall moves them without rebuilding.
+- Floors in doorways, and ceilings above half-height walls and full-height openings, belong to no room's outline. They are separate pieces (`gaps`).
+- The insides of openings and the ends of walls take the finish of the side with a room, the left one if both have one.
+- An invisible roof, 10 cm above the ceilings, only casts a shadow. Without it the sun draws a bright line along the ceiling, because the shadow bias skips the first centimetres.
+- The left and right arrows turn instead of stepping sideways, so that the view works with the keyboard alone. A and D step sideways.
+- A room's starting place is the free spot with the widest view, found on a grid. Changing from flying to walking moves the camera to the nearest free spot in the nearest room.
+- Clicking a door leaf opens it and selects it; clicking the frame only selects.
+
+**Surprises and dead ends:**
+
+- three.js 0.188 warns that `PCFSoftShadowMap` was removed, and uses `PCFShadowMap`. React Three Fiber asks for the old one through `shadows`. C2 can set the type itself.
+- Without a graphics card a frame can take a tenth of a second. Browser tests must read the mini-map marker (`[data-marker]`) instead of counting on time.
+- The placement test `random.test.ts` can pass its 5 second limit when browser tests run at the same time. Alone it passes.
+
+**Not done or not tested:**
+
+- Imported models were only tried with the stand-in that fails, which shows the plain box. Loading, scaling and recolouring a real `.glb` is untested until package G.
+- `capturePng`, mouse look and repeated edits without leaking geometry were checked once with a script, not by a permanent test. `capturePng` is untested with an effect composer.
+- Thin bright lines remain in some corners and along skirting boards. They come from the stand-in sun's shadow bias (C2).
+- White doors and frames hardly stand out from white walls until there is better light.
+- Open door leaves and furniture don't block walking (P). Windows don't open. Touch can look around and use the room menu, but not walk.
+- Frame rate was not measured. The flat was not looked at from above or outside, nor in another browser than Chromium.
 
 ### C2. lighting
 
