@@ -570,17 +570,17 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### O. Restyling surfaces and items
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** Select one surface or part, change its finish and reset it. Wall sides have separate bases and editable rectangular zones. Applying a finish to the room changes inward wall bases and preserves zones.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Select a wall with side and optional zero-based zone, a room with floor or ceiling, a column, or an item or opening with a part. Direct zone picking and stable imported part identity depend on #26.
 
-**Decisions and why:** -
+**Decisions and why:** The panel reuses FinishEditor and replaces the temporary colour panel. Manual side and zone choices also work from the plan.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** A catalogue canvas timed out in a parallel run. All three catalogue and both restyling Chromium tests passed serially.
 
-**Not done or not tested:** -
+**Not done or not tested:** Lint, types and 480 unit tests passed. Combined picking with #26, physical touch devices and other browsers remain unverified.
 
 ### P. Lamps and furniture collision
 
