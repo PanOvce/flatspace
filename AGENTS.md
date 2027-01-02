@@ -8,9 +8,9 @@ Read these before you start:
 2. [docs/AGENT_LOG.md](docs/AGENT_LOG.md): *Shared knowledge*, and the sections of the packages you depend on.
 3. [src/contracts/conventions.ts](src/contracts/conventions.ts): units, axes, which side of a wall is left. Most bugs start here.
 
-## Wave 2
+## Wave 3
 
-All 13 Wave 1 packages are merged. Check [the dependency table](docs/PLAN.md#53-wave-2-features-that-join-modules-up-to-6-agents) before starting a feature. Q depends on M. Reuse the existing panels and services described in the agent log.
+All Wave 1 and Wave 2 packages are merged. [Wave 3](docs/PLAN.md#54-wave-3-checks-and-polish-up-to-6-agents) covers checks and polish. Reuse the existing panels and services described in the agent log.
 
 ## Rules
 
@@ -44,7 +44,7 @@ A folder in `src/` or `src/features/` with a `module.ts` is part of the app; not
 - Texts are in `locales/en.json` and used as `t('<last folder name>:<key>')`.
 - **Registries** hold tools, plan layers, 3D layers, views, panels, actions, item types, materials and normalizers. See `src/contracts/registries.ts`.
 - **Services** are what modules offer each other: `service('geometry')`. See `src/contracts/services.ts`.
-- Package O replaces the temporary item colour panel. Coordinate changes to existing modules with the coordinator.
+- Coordinate changes to existing modules with the coordinator.
 
 ## Changing the project
 

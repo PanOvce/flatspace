@@ -22,9 +22,14 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**Wave 1 is complete.** All 13 packages are on main as of #22 (f3bb9fc). [Open the app](https://panovce.github.io/flatspace/). Wave 2 has not started. M, N, O, P and R can start independently. Q needs M.
+**Waves 1 and 2 are complete.** All 19 packages are on main as of #25 (a16ce53). [Open the app](https://panovce.github.io/flatspace/). Wave 3 has not started.
 
-The combined editor and responsive shell passed lint, type checking, 479 unit tests, the production build and 60 browser tests before merge. Labels can still crowd small plans. Physical phones and screen readers remain unverified.
+The combined main passed lint, type checking, 493 unit tests, the production build, 74 browser tests and 2 model import tests. The first load is about 578 kB of compressed JavaScript and CSS. Only Chromium was tested. Labels can still crowd small plans. Physical phones and screen readers remain unverified.
+
+**v1 features in PLAN.md section 2 that no package built:**
+
+- Grouping and aligning items. Only the kitchen builder creates groups, and there is no way to select several items.
+- Setting the flat's orientation and the time of day. `northAngle` is saved but nothing edits it. The Light panel sets the sun's height and direction directly.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
@@ -43,11 +48,11 @@ Facts that affect more than one package. Format: fact, why it matters, source, d
 ### Tools and versions
 
 - **Use Node 24 and pnpm 12 as specified in package.json.** Vitest 5 and pdfjs-dist 6 don't support Node 20. On Windows, winget's `OpenJS.NodeJS.LTS` now installs 26, so ask for version 24. (npm and winget, 2027-01-01)
-- **Keep three.js at 0.188.** `postprocessing` 6.39.7 accepts only versions below 0.189, so upgrade both together. (npm, 2027-01-01)
+- **Keep three.js at 0.188 unless you also check the lighting.** C2 uses its own render passes, which an upgrade can change without an error. `postprocessing`, the original reason for the limit, was removed. (2027-01-02)
 - **Use Biome, not ESLint.** `typescript-eslint` 8.79 supports TypeScript only below 6.1, and we use 7.1. (npm, 2027-01-01)
 - **Stay on React Three Fiber 9.** Version 10 is still in beta. (npm, 2027-01-01)
 - **Keep React below 19.4.** React Three Fiber 9.8.2 doesn't accept 19.4 or later. (npm, 2027-01-01)
-- **Detection runs in a dedicated TypeScript worker.** OpenCV.js remains in package.json but the detector does not load it. See F for pixel coordinates and cancellation. (2027-01-02)
+- **Detection runs in a dedicated TypeScript worker.** It does not use OpenCV.js, which was removed from package.json. See F for pixel coordinates and cancellation. (2027-01-02)
 - **pnpm holds back versions published very recently.** If it adds `minimumReleaseAgeExclude` to `pnpm-workspace.yaml`, take the previous version instead. That is why `react-i18next` is 18.0.5. (2027-01-02)
 - **Only files that define a module may be called `module.ts`.** The app discovers modules in `src/` and `src/features/`. (2027-01-02)
 - **Don't run `pnpm format` together with tests or a build.** They read half-written files and fail in confusing ways. (2027-01-02)
@@ -86,7 +91,7 @@ Read from its source, not run. (2027-01-01)
 - **Browser tests use a port made from the checkout's path and up to two local workers. CI uses one worker.** Don't change that: with a shared port, agents tested each other's builds. (2027-01-02)
 - **Keep `e2e/tiny-app.spec.ts` passing unchanged.** Put your own browser tests in `e2e/<package>.spec.ts`. (2027-01-02)
 
-- **Model import has a separate Chromium suite.** Run `pnpm exec playwright test -c src/models/browser.config.ts` alongside the normal browser suite for model changes. (2027-01-02)
+- **Model import has a separate Chromium suite.** Run `pnpm exec playwright test -c src/models/browser.config.ts` as well as the normal browser suite for model changes. CI runs both. (2027-01-02)
 
 ### Decisions
 
@@ -272,7 +277,7 @@ Read from its source, not run. (2027-01-01)
 - Daylight is calculated on the processor from rooms and openings, and given to three.js as a grid of light probes. Any standard material uses it unchanged, and light doesn't leak through walls, because every cell belongs to the room on its side of the wall.
 - Invisible casters (`casters.ts`) copy walls, ceilings and closed doors for shadows, so nothing depends on how package C draws.
 - The nearest lamps cast shadows, 3 in standard and 1 in low. The others are part of the grid, behind walls too.
-- Own render passes instead of `postprocessing`: averaging at rest needs control over every pass. That package is unused now.
+- Own render passes instead of `postprocessing`: averaging at rest needs control over every pass. That package has since been removed.
 - A computer that needs more than 60 ms for a picture gets a simpler one while the camera moves, and the full one half a second after it stops. The frame times below were measured before this was added.
 - Brightness below 0.8 is not tone mapped, so that paint keeps its colour. Measured on a wall 2.5 m away in `two-rooms`, four paints came out at 0.99 to 1.04 times their own brightness, with each channel's share within 0.05. Small channels of strong colours rise most, for example blue in `#a8472f`. Measured before a last change to the balance of sun and sky; the browser test checks looser limits.
 
@@ -540,11 +545,9 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ## Wave 2: joined features
 
-M should reuse G’s model library and J’s placement rules. N should overlay F’s suggestions on E’s calibrated picture and keep manual tracing available. R should extend the existing project list and model drop handling.
-
 ### M. Placing items in 2D and 3D
 
-**Status:** implemented on top of the merged restyling and picking changes.
+**Status:** merged in #28 (2027-01-02)
 
 **What works now:** Drag from Items or My models into the plan or 3D. Click a tile for automatic placement. Drag an item to move it. Use the plan handle or Shift-drag in 3D to turn it in 15° steps (Alt for 1°). R turns right. The panel also has both directions. Escape cancels a pointer drag and undo reverses one gesture.
 
@@ -558,7 +561,7 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### N. Plan import and review
 
-**Status:** implemented, awaiting review (2027-01-02)
+**Status:** merged in #25 (2027-01-02)
 
 **What works now:** Detect walls on a calibrated picture or PDF page. Pick a line or step through suggestions, drag ends, change thickness, reject, accept one or accept all remaining lines in one undo step. Cancel or press Escape to discard pending suggestions. The Wall tool still traces manually.
 
@@ -572,7 +575,7 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### O. Restyling surfaces and items
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #27, with picking fixes in #26 (2027-01-02)
 
 **What works now:** Select one surface or part, change its finish and reset it. Wall sides have separate bases and editable rectangular zones. Applying a finish to the room changes inward wall bases and preserves zones.
 
@@ -586,7 +589,7 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### P. Lamps and furniture collision
 
-**Status:** Implemented. Lint, types, 489 unit tests and 14 Chromium tests passed, including lighting, doors, viewer and lamp controls.
+**Status:** merged in #29 (2027-01-02). Lint, types, 489 unit tests and 14 Chromium tests passed, including lighting, doors, viewer and lamp controls.
 
 **What works now:** Walk slides along solid furniture, imported models and columns. Fly stays unrestricted. The Light panel switches all catalogue lamps in one undoable edit.
 
@@ -600,7 +603,7 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### Q. Kitchen builder interface
 
-**Status:** Implemented. Lint, types, 488 unit tests and four Chromium tests passed, including straight and L layouts, invalid spans, undo and item placement.
+**Status:** merged in #30 (2027-01-02). Lint, types, 488 unit tests and four Chromium tests passed, including straight and L layouts, invalid spans, undo and item placement.
 
 **What works now:** Choose a room and numbered walls, set spans in millimetres, preview the footprint, toggle upper units and appliances, then place the whole kitchen in one undoable edit.
 
@@ -614,7 +617,7 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### R. Templates, project screen, PNG export
 
-**Status:** Implemented. Lint, types, 491 unit tests, 15 Chromium tests for storage, templates and plan import, and both standalone model tests passed.
+**Status:** merged in #31 (2027-01-02). Lint, types, 491 unit tests, 15 Chromium tests for storage, templates and plan import, and both standalone model tests passed.
 
 **What works now:** Create an empty rectangle, studio or two-room flat from Projects. Search and sort saved projects. Export the current Walk or Fly view as PNG. Dropped GLBs go to model review.
 

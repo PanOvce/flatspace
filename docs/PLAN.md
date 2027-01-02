@@ -1,6 +1,6 @@
 # Flatspace: product and technical plan
 
-**2027-01-02** · Foundation and all 13 Wave 1 packages merged. Wave 2 is next. Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
+**2027-01-02** · Foundation, all 13 Wave 1 packages and all 6 Wave 2 packages merged. Wave 3 is next. Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
 
 ## 1. What we are building
 
@@ -170,7 +170,7 @@ Versions checked against npm on 2027-01-01.
 | Packages | pnpm | Parallel checkouts share one package store, saving disk and install time |
 | UI | React 19.3 | Best ecosystem for 3D editors through React Three Fiber. Stay below 19.4, see 3.1 |
 | 3D | three.js 0.188, React Three Fiber 9.8, drei 10.7 | Native GLB support, mature controls and helpers |
-| Effects | postprocessing 6.39 and its React wrapper | Selection outlines and edge smoothing; the existing app's ambient occlusion is ported into it |
+| Effects | Our own render passes in `lighting/` | Averaging at rest needs control over every pass; the existing app's ambient occlusion is ported into them |
 | 2D editor | Plain SVG rendered by React | See 3.1 |
 | State | Zustand 5 + Immer 11 | Small; Immer shares unchanged parts, so undo can keep whole projects |
 | Validation | Zod 4 | Checks project files and drives format upgrades |
@@ -193,7 +193,7 @@ Versions checked against npm on 2027-01-01.
 - **No physics engine.** Walking only needs a circle against wall lines in 2D.
 - **Biome instead of ESLint.** `typescript-eslint` currently supports TypeScript only below 6.1.
 - **Node 24 for development.** Vitest 5 and pdfjs 6 need Node 22 or newer.
-- **three.js pinned to 0.188.** The current `postprocessing` release does not accept 0.189 or later, so the two must be upgraded together.
+- **three.js pinned to 0.188.** The lighting uses its own render passes, so check the picture when upgrading.
 - **React kept below 19.4.** React Three Fiber 9.8 does not accept 19.4 or later.
 - **Classic image processing.** The worker joins adjacent dark runs into wall strips and returns suggestions in image pixels. It needs no OpenCV.js download. Diagonal walls and noisy plans may require manual tracing.
 
@@ -320,7 +320,7 @@ public/assets/  bundled CC0 models, textures, lighting
 
 ## 5. Build plan: parallel by default
 
-The foundation and Wave 1 are complete. Wave 2 connects the modules into editing workflows. Wave 3 covers testing and polish.
+The foundation, Wave 1 and Wave 2 are complete. Wave 3 covers testing and polish.
 
 ```
 Wave 0            Wave 1 (13 packages at once)          Wave 2 (6)            Wave 3 (6)
@@ -370,7 +370,7 @@ All packages above are merged. See the [Wave 1 notes](AGENT_LOG.md#wave-1-indepe
 
 ### 5.3 Wave 2: features that join modules (up to 6 agents)
 
-M, N, O, P and R have all prerequisites on main. Start M early because Q needs its placement tools.
+All six are merged. See the [Wave 2 notes](AGENT_LOG.md#wave-2-joined-features) for their interfaces and known limitations.
 
 | | Feature | Needs |
 |---|---|---|
@@ -387,7 +387,7 @@ Split by concern: **S** performance, **T** browser compatibility, **U** accessib
 
 ### 5.5 Longest chain
 
-The remaining chain is **M → Q → Wave 3**. The kitchen builder uses the same placement tools as other furniture.
+Only Wave 3 remains.
 
 ### 5.6 Rules that keep agents out of each other's way
 

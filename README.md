@@ -9,11 +9,13 @@ Recreate your flat and try out how it would look with new furniture, colours and
 ## What works today
 
 - Draw walls and openings, check room areas and explore in Walk or Fly mode.
-- Open **Picture to trace** to import an image or PDF. Crop it, set the scale using a known distance and trace walls by hand.
-- Import a self-contained `.glb` in **My models** and place a saved model. Change colours on selected item parts.
-- Manage projects and export a `.flatspace` backup. Autosaves live in this browser. Save a backup before clearing site data or switching devices.
+- Open **Picture to trace** to import an image or PDF. Crop it and set the scale using a known distance. Trace walls by hand, or detect them and review the suggestions.
+- Drag furniture, lamps and accessories into the plan or 3D view, then move and turn them. Import your own self-contained `.glb` files in **My models**.
+- Change colours and materials on floors, ceilings, wall sides, wall zones and item parts.
+- Build a straight or L-shaped kitchen along the walls of a room.
+- Start from a template, export the 3D view as PNG, manage projects and export a `.flatspace` backup. Autosaves live in this browser. Save a backup before clearing site data or switching devices.
 
-Wave 1 is merged. [Wave 2](docs/PLAN.md#53-wave-2-features-that-join-modules-up-to-6-agents) covers interactive placement in both views, wall review, surface editing, working lamps, furniture collision, a kitchen builder, templates and PNG export.
+Waves 1 and 2 are merged. [Wave 3](docs/PLAN.md#54-wave-3-checks-and-polish-up-to-6-agents) covers testing and polish. So far only Chromium has been tested.
 
 ## Run locally
 
