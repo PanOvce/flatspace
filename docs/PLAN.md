@@ -114,6 +114,12 @@ Not needed: path tracing, mirror-accurate reflections, simulated bounced light, 
 
 Draco, Meshopt and KTX2 compressed models are supported. Oversized textures are scaled down on import. Very heavy models trigger a warning with their triangle count.
 
+**Where can I find 3D models?** Add this help link beside **Import .glb files** in **My models**. The guide should cover three things.
+
+- **Finding models.** List [Poly Haven](https://polyhaven.com/models), [Sketchfab](https://sketchfab.com/) and [Kenney](https://kenney.nl/assets) as model libraries. Mention [Blender](https://www.blender.org/) for converting other formats to a self-contained `.glb`.
+- **Independent tools.** Link to the [IKEA 3D Model Downloader repository](https://github.com/apinanaivot/IKEA-3D-Model-Download-Button) so users can review the tool themselves. Make clear that Flatspace is unaffiliated with IKEA and the tool's authors. Keep this a reference only. Flatspace won't install the script, fetch models from product links or bundle branded assets.
+- **Importing and sharing.** Ask users to check the source's terms and the model's licence. They obtain the file separately, then drop it into Flatspace or choose it in **My models**. Remind them that a `.flatspace` export includes the models used in the project, so they should check permission before sharing it.
+
 ### 2.6 Colours and materials
 
 | Feature | Priority |
@@ -439,6 +445,7 @@ Keyboard use and contrast are part of steps 1 and 2, with a final check in U. Pe
 
 - Everything together on all sample flats, also in Firefox, WebKit and Edge. None of the steps in 5.4a was tried there.
 - U: drawing and moving by keyboard, screen reader labels, contrast.
+- X: add the [model resources guide](#25-importing-glb-models) and check that users can find it beside the import button and import a local file without opening any external site.
 - By the owner: a laptop with integrated graphics, real phones and Safari, and a real scanned plan, which stays out of this repository.
 
 ### 5.5 Longest chain
