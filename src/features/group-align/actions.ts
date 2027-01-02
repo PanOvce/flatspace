@@ -102,13 +102,14 @@ export function align(direction: Direction) {
   const fixed = units.filter((u) => u.fixed)
   const reference = bounds((fixed.length ? fixed : units).flatMap((u) => u.points))[direction]
   const axis = ['left', 'centreX', 'right'].includes(direction) ? 'x' : 'z'
-  const moved = new Set<string>()
+  /** Everything that moves, with its unit. */
+  const moved = new Map<string, Set<string>>()
   const changes = new Map<string, number>()
   for (const { set, points, fixed } of units) {
     const delta = reference - bounds(points)[direction]
     if (fixed || Math.abs(delta) < 1e-7) continue
     for (const id of set) {
-      moved.add(id)
+      moved.set(id, set)
       const link = activeLevel(project).items[id]?.attachedTo
       if (link?.kind === 'item' && set.has(link.itemId)) continue
       changes.set(id, delta)
@@ -128,15 +129,18 @@ export function align(direction: Direction) {
   preview.edit(label, translate)
   const after = activeLevel(preview.getState().project)
   const blocked = obstructionTest(after, project.defaults)
-  for (const id of moved) {
+  for (const id of moved.keys()) {
     const item = after.items[id]
     if (item && blocked(item)) {
       editorStore.setState({ notice: 'group-align:blocked' })
       return
     }
   }
-  const overlap = [...moved].some(
-    (id) => service('placement').overlaps(after, project.defaults, id).length,
+  // Parts of one group may overlap on purpose, and aligning doesn't change that.
+  const overlap = [...moved].some(([id, unit]) =>
+    service('placement')
+      .overlaps(after, project.defaults, id)
+      .some((other) => !unit.has(other)),
   )
   projectStore.edit(label, translate)
   editorStore.setState({ notice: overlap ? 'group-align:overlap' : null })

@@ -9,6 +9,9 @@ import {
 } from '@/contracts'
 import { service } from '@/core'
 
+/** Saved positions are rounded, so an item flush with an angled wall can reach slightly into it. */
+const TOUCH = 0.5
+
 function corners({ x, y }: Point, size: Vec3, angle: number) {
   const c = Math.cos(toRadians(angle)),
     s = Math.sin(toRadians(angle))
@@ -63,7 +66,12 @@ export function obstructionTest(level: Level, defaults: Defaults) {
     })
   }
   return (item: Item) => {
-    const box = outline(item)
+    const size = {
+      ...item.size,
+      x: Math.max(item.size.x - 2 * TOUCH, TOUCH),
+      z: Math.max(item.size.z - 2 * TOUCH, TOUCH),
+    }
+    const box = outline({ ...item, size })
     return solids.some(({ points, bottom, top }) => {
       if (item.position.y >= top || item.position.y + item.size.y <= bottom) return false
       // Positive intersection area excludes contact along a face or at a corner.
