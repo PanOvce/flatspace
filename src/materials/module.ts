@@ -1,21 +1,14 @@
 import { defineModule } from '@/contracts'
-import { PAINT } from '@/core'
 import { ColorPanel } from './ColorPanel'
 import { FinishEditor } from './FinishEditor'
+import { definitions } from './library'
 import { forPart, forSurface } from './three-materials'
 
 export default defineModule({
   name: 'materials',
   setup({ provide, registries }) {
     provide('materials', { forSurface, forPart, FinishEditor })
-    registries.materials.add({
-      id: PAINT,
-      label: 'materials:paint',
-      category: 'paint',
-      color: '#ffffff',
-      glossiness: 0.1,
-      tileSize: 1000,
-    })
+    for (const definition of definitions) registries.materials.add(definition)
     registries.panels.add({
       id: 'materials.color',
       order: 20,
