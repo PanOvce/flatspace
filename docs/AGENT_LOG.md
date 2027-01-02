@@ -195,7 +195,7 @@ Read from its source, not run. (2027-01-01)
 **Surprises and dead ends:**
 
 - `tiny-app.spec.ts` finds buttons by part of their name, so no other visible button may contain "wall", "select", "walk" or "fly". That is why the tool is called "Half-height".
-- Zoom to fit leaves space for today's toolbars and panels: `MARGIN` in `plan-view.ts`. Package L must adjust it with the layout.
+- Coordinator update (2027-01-02). Zoom to fit keeps the desktop margins and reduces padding on short screens to leave room for the toolbars and zoom buttons. Tested with the awkward sample at 360 × 240.
 
 **Not done or not tested:**
 
