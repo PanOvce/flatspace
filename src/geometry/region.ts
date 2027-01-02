@@ -28,6 +28,25 @@ const PROBE = 0.02
 const MIN_PIECE = 100
 
 type Edge = { a: Point; b: Point }
+/** A piece of an edge in one direction. `floor` says what is on its left. */
+type Half = Edge & {
+  angle: number
+  length: number
+  floor: boolean | undefined
+  used: boolean
+  twin: Half
+  next: Half
+}
+
+const half = (a: Point, b: Point) =>
+  ({
+    a,
+    b,
+    angle: Math.atan2(b.y - a.y, b.x - a.x),
+    length: distance(a, b),
+    floor: undefined,
+    used: false,
+  }) as unknown as Half
 
 /** `inside` minus all `solids`. Outlines run counter-clockwise, holes clockwise. */
 export function subtract(
@@ -76,24 +95,55 @@ export function subtract(
         contains(solid, p)
       )
     })
-  const leaving = new Map<string, (Edge & { angle: number; used: boolean })[]>()
-  for (const { a, b } of pieces.values()) {
-    const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
-    const normal = leftOf(unit(a, b))
-    const left = isFloor(add(middle, normal, PROBE))
-    if (left === isFloor(add(middle, normal, -PROBE))) continue
-    const [from, to] = left ? [a, b] : [b, a]
-    const edge = { a: from, b: to, angle: Math.atan2(to.y - from.y, to.x - from.x), used: false }
-    const list = leaving.get(key(from))
-    if (list) list.push(edge)
-    else leaving.set(key(from), [edge])
+  // Every piece is walked in both directions, each time round the space on its left. Asking once
+  // for each space, and not for each piece, can't leave an outline open where edges almost touch.
+  const leaving = new Map<string, Half[]>()
+  const halves: Half[] = []
+  for (const [id, { a, b }] of pieces) {
+    const [there, back] = [half(a, b), half(b, a)]
+    there.twin = back
+    back.twin = there
+    halves.push(there, back)
+    const [from, to] = id.split(' ') as [string, string]
+    for (const [name, one] of from === key(a)
+      ? ([
+          [from, there],
+          [to, back],
+        ] as const)
+      : ([
+          [to, there],
+          [from, back],
+        ] as const)) {
+      const list = leaving.get(name)
+      if (list) list.push(one)
+      else leaving.set(name, [one])
+    }
   }
+  for (const list of leaving.values()) {
+    list.sort((p, q) => p.angle - q.angle)
+    list.forEach((one, i) => {
+      one.twin.next = list[(i + 1) % list.length] as Half
+    })
+  }
+  for (const start of halves) {
+    if (start.floor !== undefined) continue
+    let longest = start
+    for (let one = start; one.floor === undefined; one = one.next) {
+      one.floor = false
+      if (one.length > longest.length) longest = one
+    }
+    const { a, b } = longest
+    const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+    if (!isFloor(add(middle, leftOf(unit(a, b)), PROBE))) continue
+    for (let one = start; !one.floor; one = one.next) one.floor = true
+  }
+  const edgesOfFloor = halves.filter((one) => one.floor && !one.twin.floor)
 
   const outlines: Point[][] = []
   const holes: Point[][] = []
-  for (const start of [...leaving.values()].flat()) {
+  for (const start of edgesOfFloor) {
     const loop: Point[] = []
-    let edge: typeof start | undefined = start
+    let edge: Half | undefined = start
     while (edge && !edge.used) {
       edge.used = true
       loop.push(edge.a)
@@ -104,7 +154,7 @@ export function subtract(
       }
       edge = leaving
         .get(key(edge.b))
-        ?.filter((next) => !next.used)
+        ?.filter((next) => next.floor && !next.twin.floor && !next.used)
         .sort((p, q) => turn(p.angle) - turn(q.angle))[0]
     }
     const clean = simplify(loop)
@@ -179,27 +229,56 @@ export function bridge({ outlines, holes }: { outlines: Point[][]; holes: Point[
   return { outline: join(main, loose), holes: rings }
 }
 
-/** Connects the nearest piece first, so that no connection crosses another piece. */
-function join(main: Point[], pieces: Point[][]): Point[] {
-  const rest = [...pieces]
-  let whole = main
-  while (rest.length) {
-    let best = { gap: Infinity, piece: 0, i: 0, j: 0 }
-    rest.forEach((piece, index) => {
-      whole.forEach((p, i) => {
-        piece.forEach((q, j) => {
-          const gap = distance(p, q)
-          if (gap < best.gap) best = { gap, piece: index, i, j }
-        })
+type Link = { gap: number; i: number; j: number; p: Point; q: Point }
+
+/**
+ * The shortest line between two outlines, from `p` after corner `i` of one to `q` after corner `j`
+ * of the other. Between corners only, the line could run across the floor.
+ */
+function shortest(one: Point[], other: Point[]): Link {
+  let best: Link = { gap: Infinity, i: 0, j: 0, p: { x: 0, y: 0 }, q: { x: 0, y: 0 } }
+  const offer = (corners: Point[], edges: Point[], swapped: boolean) => {
+    corners.forEach((corner, i) => {
+      edges.forEach((a, j) => {
+        const b = edges[(j + 1) % edges.length] as Point
+        // The same as `project`, without its many small objects: this runs for all pairs.
+        const [dx, dy] = [b.x - a.x, b.y - a.y]
+        const along = ((corner.x - a.x) * dx + (corner.y - a.y) * dy) / (dx * dx + dy * dy || 1)
+        const t = Math.min(Math.max(along, 0), 1)
+        const gap = Math.hypot(a.x + dx * t - corner.x, a.y + dy * t - corner.y)
+        // A corner is better than a place as near in the middle of an edge.
+        if (gap >= best.gap - 1e-6) return
+        const nearest = t === 0 ? a : t === 1 ? b : tidyPoint({ x: a.x + dx * t, y: a.y + dy * t })
+        best = swapped
+          ? { gap, i: j, j: i, p: nearest, q: corner }
+          : { gap, i, j, p: corner, q: nearest }
       })
     })
-    const [piece = []] = rest.splice(best.piece, 1)
-    whole = [
-      ...whole.slice(0, best.i + 1),
-      ...piece.slice(best.j),
-      ...piece.slice(0, best.j + 1),
-      ...whole.slice(best.i),
-    ]
+  }
+  offer(one, other, false)
+  offer(other, one, true)
+  return best
+}
+
+/** Connects the nearest piece first, so that no connection crosses another piece. */
+function join(main: Point[], pieces: Point[][]): Point[] {
+  let rest = pieces.map((piece) => ({ piece, link: shortest(main, piece) }))
+  let whole = main
+  while (rest.length) {
+    const next = rest.reduce((best, one) => (one.link.gap < best.link.gap ? one : best))
+    const { i, j, p, q } = next.link
+    const { piece } = next
+    const around = [...piece.slice(j + 1), ...piece.slice(0, j + 1)]
+    whole = withoutRepeats([...whole.slice(0, i + 1), p, q, ...around, q, p, ...whole.slice(i + 1)])
+    rest = rest
+      .filter((one) => one !== next)
+      .map(({ piece }) => ({ piece, link: shortest(whole, piece) }))
   }
   return whole
 }
+
+const withoutRepeats = (loop: Point[]) =>
+  loop.filter((p, i) => {
+    const before = loop.at(i - 1) as Point
+    return p.x !== before.x || p.y !== before.y
+  })

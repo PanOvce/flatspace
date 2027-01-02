@@ -1,7 +1,7 @@
 /** Walls in 3D: how high, where their faces end, and the blocks between their openings. */
 import type { Defaults, Id, Level, Opening, WallBlock, WallShape } from '@/contracts'
-import { floorPlan } from './floor-plan'
-import { joinWalls, outlineOf } from './joints'
+import { cachePerStructure, floorPlan } from './floor-plan'
+import { joinWalls, outlineOf, type WallEnds } from './joints'
 import { faceOfRoom } from './rooms'
 
 /** Walls reach the highest ceiling beside them, also the one of the room they stand free in. */
@@ -66,8 +66,23 @@ export function cutOpenings(
   return blocks
 }
 
-export function wallShapes(level: Level, defaults: Defaults): Record<Id, WallShape> {
+type Joined = { inputs: unknown[]; heights: Record<Id, number>; ends: Map<Id, WallEnds> }
+const cache = cachePerStructure<Joined>()
+
+/** Kept for each set of walls, because fitting the openings and drawing both need it. */
+function joined(level: Level, defaults: Defaults): Joined {
+  const inputs = [level.rooms, defaults.wallHeight]
+  const found = cache.get(level)
+  if (found?.inputs.every((input, i) => input === inputs[i])) return found
   const heights = wallHeights(level, defaults)
+  return cache.set(level, { inputs, heights, ends: joinWalls(level, heights) })
+}
+
+/** The ends of every wall as they are in 3D, where low walls don't cut into high ones. */
+export const joinedWalls = (level: Level, defaults: Defaults) => joined(level, defaults).ends
+
+export function wallShapes(level: Level, defaults: Defaults): Record<Id, WallShape> {
+  const { heights, ends: all } = joined(level, defaults)
   const openings = new Map<Id, Opening[]>()
   for (const opening of Object.values(level.openings)) {
     const list = openings.get(opening.wallId)
@@ -75,7 +90,7 @@ export function wallShapes(level: Level, defaults: Defaults): Record<Id, WallSha
     else openings.set(opening.wallId, [opening])
   }
   const shapes: Record<Id, WallShape> = {}
-  for (const [wallId, ends] of joinWalls(level, heights)) {
+  for (const [wallId, ends] of all) {
     const { from, to, length, left, right, clear } = ends
     const height = heights[wallId] as number
     shapes[wallId] = {

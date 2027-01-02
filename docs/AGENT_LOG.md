@@ -720,17 +720,37 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### W. Awkward geometry
 
-**Status:** not started
+**Status:** in review (2027-01-02)
 
-**What works now:** -
+**What works now:** Thick walls at short ones, rooms whose floor is in several parts, and openings beside changed joints. The four samples give exactly the same walls, rooms and saved data as before, also after moving any of their corners by 7 mm.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Openings keep clear of the joints when walls change: normalizer `geometry.fit-openings` (order 35, after `editor2d.fit-openings`). Nothing to call.
+- A room's `outline` can run along a line in both directions. Such a line joins two parts of its floor and normally lies inside a wall.
+- `floorPlan` now remembers results for each pair of `walls` and `nodes`. While a corner is dragged, the flat before and after share `walls`.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- A corner's tip may not be longer than the shorter wall plus half the other's thickness. Before, a 175 mm stub in a 400 mm wall got a 430 mm spike. Ordinary sharp corners keep theirs.
+- A wall can cover floor of a room it doesn't belong to, such as a thick wall right behind a thin one. That floor is no longer counted.
+- Openings slide out of a joint, get narrower only without room and are removed below 100 mm, like at a split. This happens only when the edit changed the joint. Older projects stay as saved, and a drag back restores the opening.
+- Walls are never moved to fix a drawing.
+
+**Surprises and dead ends:**
+
+- In random edits, 12% of the openings were partly hidden in a joint: drawn in the plan, cut off in 3D. Splitting only looked at openings across the new wall's centre line, not its thickness.
+- Deciding for each edge whether floor lies beside it left outlines open where edges almost touch. `region.ts` now asks once for each space, so an outline always closes.
+- Joining parts of a floor at their nearest corners could run the line across the floor and break the 3D triangles. It now uses the nearest places on the edges.
+
+**Measured:** a drag step with all geometry and opening normalizers, old and new code in turn on a busy computer, median: 112 walls 6.4 and 6.3 ms, with 112 windows 7.7 and 7.4 ms, `awkward` 1.6 ms for both.
+
+**Not done or not tested:**
+
+- A partition that ends at a wall's face instead of its centre line still leaves one room with one name, although its floor is in two parts. Two rooms would need the wall split there, because a wall side belongs to one room.
+- A line between two parts of a floor could in theory cross another room, if that is the shortest way. None of 5,422 random floors had one.
+- Openings that were already hidden in an older project stay hidden until their wall or its neighbours change.
+- Only Chromium and a mouse. Lengths typed in panels were not tried in the browser.
 
 ### X. Help texts
 
