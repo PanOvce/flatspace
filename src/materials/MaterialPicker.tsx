@@ -48,7 +48,8 @@ type Props = {
 /** Pictures of the materials. Those that suit what is selected come first. */
 export function MaterialPicker({ value, color, onChange }: Props) {
   const { t } = useTranslation()
-  const target = useEditor((state) => state.selection[0])
+  // For several things, such as a whole kitchen, no single look is the original one.
+  const target = useEditor(({ selection }) => (selection.length === 1 ? selection[0] : undefined))
   const level = useLevel()
   const custom = useProject((project) => project.customMaterials)
   const all = useRegistry('materials')
