@@ -90,6 +90,7 @@ Read from its source, not run. (2027-01-01)
 ### Testing side by side
 
 - **Browser tests use a port made from the checkout's path and up to two local workers. CI uses one worker.** Don't change that: with a shared port, agents tested each other's builds. (2027-01-02)
+- **On GitHub, browser tests run in the groups listed in `playwright.config.ts`.** New files run in `rest` by themselves. When one group takes much longer than the others, ask the coordinator to move a file. (2027-01-02)
 - **Keep `e2e/tiny-app.spec.ts` passing unchanged.** Put your own browser tests in `e2e/<package>.spec.ts`. (2027-01-02)
 
 - **Model import has a separate Chromium suite.** Run `pnpm exec playwright test -c src/models/browser.config.ts` as well as the normal browser suite for model changes. CI runs both. (2027-01-02)
