@@ -6,15 +6,25 @@
   "empty": "Draw a closed room to start a kitchen.",
   "corner": "L-shaped kitchen",
   "units": "Upper cabinets",
-  "a": "First wall",
-  "b": "Second wall",
-  "from": "Start (mm)",
-  "to": "End (mm)",
+  "first": "First wall",
+  "second": "Second wall",
+  "from": "Start (cm)",
+  "to": "End (cm)",
   "place": "Place kitchen",
-  "wall": "Wall {{n}} · {{length}} mm",
+  "wall": "Wall {{n}} · {{length}} cm",
   "note": "Measure from the left as you face each wall. Check clearance around other furniture after placing.",
   "preview": "Kitchen footprint",
   "close": "Close builder",
+  "pick": "Click a wall here or in the plan to put the kitchen there.",
+  "kitchen": "Kitchen",
+  "change": "Change kitchen",
+  "update": "Update kitchen",
+  "cancel": "Cancel",
+  "delete": "Delete kitchen",
+  "colours": "Colours of the whole kitchen",
+  "part": "Part of the kitchen",
+  "whole": "Select the whole kitchen",
+  "apart": "This kitchen was taken apart or moved away from its walls, so the builder can't change it. Its pieces can still be changed one by one.",
   "count": "{{count}} pieces",
   "fit": {
     "title": "Kitchen doesn't fit",
@@ -22,6 +32,6 @@
     "wall": "A part of it stands in a wall or column.",
     "gap": "A part of it has no wall behind it.",
     "opening": "It covers a door or window.",
-    "help": "Cabinets keep their sizes when walls move. Move the wall back, move the kitchen, or delete it and build a new one."
+    "help": "Cabinets keep their sizes when walls move. Move the wall back, move the kitchen, or press Change kitchen."
   }
 }
