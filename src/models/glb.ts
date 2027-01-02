@@ -15,6 +15,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
 import { type ModelInfo, toMetres, toMillimetres, toRadians } from '@/contracts'
+import { joinMeshes } from './merge'
 import { t } from './translate'
 
 export type Draft = Omit<ModelInfo, 'assetId'>
@@ -187,6 +188,7 @@ export async function decode(file: Blob, stored = false) {
     const index = parser.associations.get(texture)?.textures
     if (canvas && index !== undefined && !stored) resized.set(index, canvas.toDataURL())
   }
+  if (stored) joinMeshes(scene)
   const correction = stored ? json.asset.extras?.flatspace : undefined
   const turn = correction?.frontRotation ?? 0
   if (!Number.isFinite(turn)) invalid()

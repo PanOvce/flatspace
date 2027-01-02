@@ -10,14 +10,13 @@ import {
   Box3,
   ClampToEdgeWrapping,
   Data3DTexture,
-  DataUtils,
   HalfFloatType,
   Light,
   LinearFilter,
   RGBAFormat,
   Vector3,
 } from 'three'
-import { COEFFICIENTS, type Daylight, lightAt } from './daylight'
+import { COEFFICIENTS, type Daylight, type LampLight, lightColumn, near } from './daylight'
 import { inRoom, roomAt, type Space, type SpaceRoom } from './space'
 
 const CELL = 0.1
@@ -39,43 +38,114 @@ export class LightGrid extends Light {
     super(0xffffff, 1)
   }
 
-  /** `data` has the coefficients of cell (x, y, z) at `(z * ny + y) * nx + x`. */
-  write(nx: number, ny: number, nz: number, cells: Float32Array) {
+  /** Makes the texture fit. The caller then fills it. Returns whether it is a new one. */
+  private resize(nx: number, ny: number, nz: number): boolean {
     const depth = BLOCKS * (nz + 2)
-    let texture = this.texture
-    if (
-      texture?.image.width !== nx ||
-      texture.image.height !== ny ||
-      texture.image.depth !== depth
-    ) {
-      texture?.dispose()
-      texture = new Data3DTexture(new Uint16Array(nx * ny * depth * 4), nx, ny, depth)
-      texture.format = RGBAFormat
-      texture.type = HalfFloatType
-      texture.minFilter = texture.magFilter = LinearFilter
-      texture.wrapS = texture.wrapT = texture.wrapR = ClampToEdgeWrapping
-      this.texture = texture
-    }
-    const data = texture.image.data as unknown as Uint16Array
-    const layer = nx * ny
+    const old = this.texture
+    this.resolution.set(nx, ny, nz)
+    if (old?.image.width === nx && old.image.height === ny && old.image.depth === depth)
+      return false
+    old?.dispose()
+    const texture = new Data3DTexture(new Uint16Array(nx * ny * depth * 4), nx, ny, depth)
+    texture.format = RGBAFormat
+    texture.type = HalfFloatType
+    texture.minFilter = texture.magFilter = LinearFilter
+    texture.wrapS = texture.wrapT = texture.wrapR = ClampToEdgeWrapping
+    this.texture = texture
+    return true
+  }
+
+  private finish(nx: number, ny: number, nz: number) {
+    if (!this.texture) return
+    const data = this.texture.image.data as unknown as Uint16Array
+    // The first and last slice are repeated, so that blocks don't blend into each other.
+    const slice = nx * ny * 4
     for (let block = 0; block < BLOCKS; block++) {
-      for (let slice = 0; slice < nz + 2; slice++) {
-        // The first and last slice are repeated, so that blocks don't blend into each other.
-        const z = Math.min(nz - 1, Math.max(0, slice - 1))
-        let to = (block * (nz + 2) + slice) * layer * 4
-        let from = z * layer * COEFFICIENTS + block * 4
-        for (let i = 0; i < layer; i++) {
-          for (let c = 0; c < 4; c++) {
-            const value = block * 4 + c < COEFFICIENTS ? (cells[from + c] as number) : 0
-            data[to + c] = DataUtils.toHalfFloat(value)
+      const start = block * (nz + 2) * slice
+      data.copyWithin(start, start + slice, start + 2 * slice)
+      data.copyWithin(start + (nz + 1) * slice, start + nz * slice, start + (nz + 1) * slice)
+    }
+    this.texture.needsUpdate = true
+  }
+
+  /** The same light everywhere. */
+  writeEven(light: Float32Array) {
+    this.resize(1, 1, 1)
+    const data = this.texture?.image.data as unknown as Uint16Array
+    for (let k = 0; k < COEFFICIENTS; k++) {
+      data[((k >> 2) * 3 + 1) * 4 + (k & 3)] = toHalf(light[k] as number)
+    }
+    this.finish(1, 1, 1)
+  }
+
+  /**
+   * Blends the light of each room to its cells. `outdoors` is used for cells outside the flat.
+   * With `rooms`, the other rooms and the cells outside stay as they are, if the size still fits.
+   */
+  write(
+    map: CellMap,
+    values: readonly Float32Array[],
+    outdoors: Float32Array,
+    rooms?: ReadonlySet<number>,
+  ) {
+    const { cell, nx, ny, nz, owner, lattices, latticeWidth } = map
+    const some = this.resize(nx, ny, nz) ? undefined : rooms
+    const data = this.texture?.image.data as unknown as Uint16Array
+    const block = (nz + 2) * ny * nx * 4
+    const N = COEFFICIENTS
+    const step = ny * N
+    // The lattice left and right of a cell, already blended for its row. Cells next to each other
+    // mostly share it.
+    const left = new Float32Array(step)
+    const right = new Float32Array(step)
+    for (let z = 0; z < nz; z++) {
+      const gz = ((z + 0.5) * cell) / LATTICE
+      const lz = Math.floor(gz)
+      const fz = gz - lz
+      let blendedRoom = -1
+      let blendedAt = -1
+      for (let x = 0; x < nx; x++) {
+        const room = owner[z * nx + x] as number
+        if (some && !some.has(room)) continue
+        const from = values[room]
+        const nodes = lattices[room]?.nodes
+        const first = ((z + 1) * ny * nx + x) * 4
+        if (!from || !nodes) {
+          for (let k = 0; k < N; k++) {
+            const value = toHalf(outdoors[k] as number)
+            const to = first + (k >> 2) * block + (k & 3)
+            for (let y = 0; y < ny; y++) data[to + y * nx * 4] = value
           }
-          to += 4
-          from += COEFFICIENTS
+          continue
+        }
+        const gx = ((x + 0.5) * cell) / LATTICE
+        const lx = Math.floor(gx)
+        const fx = gx - lx
+        const key = lz * latticeWidth + lx
+        if (blendedRoom !== room || blendedAt !== lx) {
+          blendedRoom = room
+          blendedAt = lx
+          const a = (nodes[key] as number) * step
+          const b = (nodes[key + 1] as number) * step
+          const c = (nodes[key + latticeWidth] as number) * step
+          const d = (nodes[key + latticeWidth + 1] as number) * step
+          for (let k = 0; k < step; k++) {
+            left[k] = (from[a + k] as number) * (1 - fz) + (from[c + k] as number) * fz
+            right[k] = (from[b + k] as number) * (1 - fz) + (from[d + k] as number) * fz
+          }
+        }
+        for (let y = 0; y < ny; y++) {
+          const at = y * N
+          const to = first + y * nx * 4
+          for (let k = 0; k < N; k++) {
+            data[to + (k >> 2) * block + (k & 3)] = toHalf(
+              (left[at + k] as number) * (1 - fx) + (right[at + k] as number) * fx,
+            )
+          }
         }
       }
     }
-    this.resolution.set(nx, ny, nz)
-    texture.needsUpdate = true
+    this.finish(nx, ny, nz)
   }
 
   override dispose() {
@@ -242,55 +312,71 @@ export function mapCells(space: Space, maxTextureSize = 2048): CellMap | null {
   }
 }
 
-/** Coefficients of every cell. `outdoors` is used for cells outside the flat. */
-export function fillCells(
-  map: CellMap,
-  space: Space,
-  light: Daylight,
-  outdoors: Float32Array,
-): Float32Array {
-  const { cell, layer, nx, ny, nz, owner, lattices, latticeWidth } = map
-  const N = COEFFICIENTS
-  const values = lattices.map(({ room, spots }) => {
-    const result = new Float32Array(spots.length * ny * N)
+const heightsOf = ({ ny, layer }: CellMap) =>
+  Array.from({ length: ny }, (_, y) => (y + 0.5) * layer)
+
+function boxOf(spots: Lattice['spots']) {
+  const box = { from: { x: Infinity, z: Infinity }, to: { x: -Infinity, z: -Infinity } }
+  for (const [x, z] of spots) {
+    box.from.x = Math.min(box.from.x, x)
+    box.from.z = Math.min(box.from.z, z)
+    box.to.x = Math.max(box.to.x, x)
+    box.to.z = Math.max(box.to.z, z)
+  }
+  return box
+}
+
+/** The light on the lattice of each room: for every spot, all heights. */
+export function fillLattices(map: CellMap, light: Daylight): Float32Array[] {
+  const heights = heightsOf(map)
+  const step = heights.length * COEFFICIENTS
+  return map.lattices.map(({ room, spots }) => {
+    const result = new Float32Array(spots.length * step)
+    const mine = near(light, boxOf(spots))
     spots.forEach(([x, z], i) => {
-      for (let y = 0; y < ny; y++) {
-        const spot = { x, y: (y + 0.5) * layer, z }
-        lightAt(space, light, room, spot, result, (i * ny + y) * N)
-      }
+      lightColumn(mine, room, x, z, heights, result, i * step)
     })
     return result
   })
-  const cells = new Float32Array(nx * ny * nz * N)
-  for (let z = 0; z < nz; z++) {
-    const gz = ((z + 0.5) * cell) / LATTICE
-    const lz = Math.floor(gz)
-    const fz = gz - lz
-    for (let x = 0; x < nx; x++) {
-      const room = owner[z * nx + x] as number
-      const from = values[room]
-      const nodes = lattices[room]?.nodes
-      const gx = ((x + 0.5) * cell) / LATTICE
-      const lx = Math.floor(gx)
-      const fx = gx - lx
-      const key = lz * latticeWidth + lx
-      for (let y = 0; y < ny; y++) {
-        const to = ((z * ny + y) * nx + x) * N
-        if (!from || !nodes) {
-          cells.set(outdoors, to)
-          continue
-        }
-        const a = ((nodes[key] as number) * ny + y) * N
-        const b = ((nodes[key + 1] as number) * ny + y) * N
-        const c = ((nodes[key + latticeWidth] as number) * ny + y) * N
-        const d = ((nodes[key + latticeWidth + 1] as number) * ny + y) * N
-        for (let k = 0; k < N; k++) {
-          cells[to + k] =
-            ((from[a + k] as number) * (1 - fx) + (from[b + k] as number) * fx) * (1 - fz) +
-            ((from[c + k] as number) * (1 - fx) + (from[d + k] as number) * fx) * fz
-        }
-      }
+}
+
+/**
+ * Takes lamps away again that three.js draws itself. Returns the values for `write`, which share
+ * the rooms that no such lamp reaches, and the rooms that one does reach.
+ */
+export function withoutLamps(
+  map: CellMap,
+  values: readonly Float32Array[],
+  lamps: readonly LampLight[],
+): { values: Float32Array[]; rooms: Set<number> } {
+  const heights = heightsOf(map)
+  const step = heights.length * COEFFICIENTS
+  const rooms = new Set<number>()
+  const result = map.lattices.map(({ room, spots }) => {
+    const all = values[room] as Float32Array
+    let copy: Float32Array | undefined
+    for (const lamp of lamps) {
+      spots.forEach(([x, z], i) => {
+        if (!lamp.reaches(x, z)) return
+        copy ??= all.slice()
+        if (lamp.add(x, z, heights, copy, i * step, -1)) rooms.add(room)
+      })
     }
-  }
-  return cells
+    return copy && rooms.has(room) ? copy : all
+  })
+  return { values: result, rooms }
+}
+
+const bits = new Uint32Array(1)
+const float = new Float32Array(bits.buffer)
+/** The same as `DataUtils.toHalfFloat` within its range, several times faster. */
+export function toHalf(value: number): number {
+  float[0] = value
+  const all = bits[0] as number
+  const sign = (all >>> 16) & 0x8000
+  const exponent = ((all >>> 23) & 0xff) - 127
+  // Too small to matter: below 0.00006.
+  if (exponent < -14) return sign
+  if (exponent > 15) return sign | 0x7bff
+  return sign | ((exponent + 15) << 10) | ((all >>> 13) & 0x3ff)
 }

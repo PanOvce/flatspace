@@ -8,7 +8,7 @@
  */
 
 import type { Lamp } from './lamps'
-import { type Barrier, type Gap, inRoom, type Space, type Spot, sees } from './space'
+import { type Gap, inRoom, Sight, type Space, type SpaceRoom, type Spot } from './space'
 import type { Rgb, SunState } from './sun'
 
 const SKY: Rgb = [0.95, 0.99, 1.04]
@@ -37,15 +37,16 @@ type Emitter = {
   nz: number
   area: number
   light: Rgb
-  wall: Barrier
+  /** Further away, it is too faint to count. */
+  reach: number
+  sight: Sight
 }
 
 export type Daylight = {
   /** Even brightness of each room on top of the base. */
   even: Rgb[]
   emitters: Emitter[]
-  /** Lamps that are not drawn by three.js. */
-  lamps: Lamp[]
+  lamps: LampLight[]
 }
 
 const gapArea = (gap: Gap) => (gap.end - gap.start) * (gap.top - gap.bottom)
@@ -122,17 +123,21 @@ function makeEmitters(space: Space, sun: SunState, even: Rgb[]): Emitter[] {
         for (let column = 0; column < columns; column++) {
           const s = gap.start + ((column + 0.5) / columns) * (gap.end - gap.start)
           for (let row = 0; row < rows; row++) {
+            const area = gapArea(gap) / (columns * rows)
+            const spot = {
+              x: from.x + along.x * s + left.x * side * half,
+              y: gap.bottom + ((row + 0.5) / rows) * (gap.top - gap.bottom),
+              z: from.z + along.z * s + left.z * side * half,
+            }
+            const reach = Math.sqrt((area * (light[1] as number)) / (Math.PI * FAINT))
             emitters.push({
-              spot: {
-                x: from.x + along.x * s + left.x * side * half,
-                y: gap.bottom + ((row + 0.5) / rows) * (gap.top - gap.bottom),
-                z: from.z + along.z * s + left.z * side * half,
-              },
+              spot,
               nx: left.x * side,
               nz: left.z * side,
-              area: gapArea(gap) / (columns * rows),
+              area,
               light,
-              wall,
+              reach,
+              sight: new Sight(space, spot, reach, wall),
             })
           }
         }
@@ -142,18 +147,13 @@ function makeEmitters(space: Space, sun: SunState, even: Rgb[]): Emitter[] {
   return emitters
 }
 
-/** `lamps` are all lamps that are on; `drawn` are the ones three.js draws with shadows. */
-export function daylight(
-  space: Space,
-  sun: SunState,
-  lamps: Lamp[] = [],
-  drawn: readonly Lamp[] = [],
-): Daylight {
+/** `lamps` are all lamps that are on, also those that three.js draws with shadows. */
+export function daylight(space: Space, sun: SunState, lamps: Lamp[] = []): Daylight {
   const even = evenLight(space, sun, lamps)
   return {
     even,
     emitters: makeEmitters(space, sun, even),
-    lamps: lamps.filter((lamp) => !drawn.includes(lamp)),
+    lamps: lamps.map((lamp) => new LampLight(space, lamp)),
   }
 }
 
@@ -167,68 +167,143 @@ function shine(
   light: Rgb,
   scale: number,
 ) {
-  const basis = [
-    0.282095,
-    0.488603 * y,
-    0.488603 * z,
-    0.488603 * x,
-    1.092548 * x * y,
-    1.092548 * y * z,
-    0.315392 * (3 * z * z - 1),
-    1.092548 * x * z,
-    0.546274 * (x * x - y * y),
-  ]
-  for (let i = 0; i < 9; i++) {
-    const weight = (basis[i] as number) * scale
-    for (let c = 0; c < 3; c++) {
-      const k = at + i * 3 + c
-      out[k] = (out[k] as number) + weight * (light[c] as number)
-    }
+  for (let c = 0; c < 3; c++) {
+    const value = scale * (light[c] as number)
+    const k = at + c
+    out[k] = (out[k] as number) + 0.282095 * value
+    out[k + 3] = (out[k + 3] as number) + 0.488603 * y * value
+    out[k + 6] = (out[k + 6] as number) + 0.488603 * z * value
+    out[k + 9] = (out[k + 9] as number) + 0.488603 * x * value
+    out[k + 12] = (out[k + 12] as number) + 1.092548 * x * y * value
+    out[k + 15] = (out[k + 15] as number) + 1.092548 * y * z * value
+    out[k + 18] = (out[k + 18] as number) + 0.315392 * (3 * z * z - 1) * value
+    out[k + 21] = (out[k + 21] as number) + 1.092548 * x * z * value
+    out[k + 24] = (out[k + 24] as number) + 0.546274 * (x * x - y * y) * value
   }
 }
 
 /** π because three.js divides by it when it turns light into colour. */
 const EVEN_TO_SH = Math.PI / 0.886227
 
+type Box = SpaceRoom['box']
+const distanceTo = ({ from, to }: Box, x: number, z: number) =>
+  Math.hypot(Math.max(from.x - x, 0, x - to.x), Math.max(from.z - z, 0, z - to.z))
+
+/** Only the lights that can matter in a part of the flat. */
+export const near = (light: Daylight, box: Box): Daylight => ({
+  even: light.even,
+  emitters: light.emitters.filter(
+    ({ spot, nx, nz, reach }) =>
+      distanceTo(box, spot.x, spot.z) <= reach &&
+      // Something of it lies in front.
+      Math.max((box.from.x - spot.x) * nx, (box.to.x - spot.x) * nx) +
+        Math.max((box.from.z - spot.z) * nz, (box.to.z - spot.z) * nz) >
+        0,
+  ),
+  lamps: light.lamps.filter((lamp) => lamp.reachesBox(box)),
+})
+
+let seen = new Uint8Array(16)
+/** Room to note which of these heights see a light. */
+function noteFor(heights: readonly number[]) {
+  if (seen.length < heights.length) seen = new Uint8Array(heights.length)
+  return seen
+}
+
+/** One lamp for many places. */
+export class LampLight {
+  private sight: Sight
+  /** Further away, the lamp is too faint to count. */
+  private reach: number
+  private peak: number
+
+  constructor(
+    space: Space,
+    private lamp: Lamp,
+  ) {
+    this.peak = Math.max(...lamp.power)
+    this.reach = Math.sqrt(Math.max(0, this.peak / FAINT - 0.1))
+    this.sight = new Sight(space, lamp.position, this.reach)
+  }
+
+  reachesBox(box: Box) {
+    const { x, z } = this.lamp.position
+    return distanceTo(box, x, z) <= this.reach
+  }
+
+  reaches(x: number, z: number) {
+    const { x: qx, z: qz } = this.lamp.position
+    return (qx - x) ** 2 + (qz - z) ** 2 <= this.reach * this.reach
+  }
+
+  /** Adds its light to the places above (x, z), or takes it away with a `sign` of -1. */
+  add(
+    x: number,
+    z: number,
+    heights: readonly number[],
+    out: Float32Array,
+    at: number,
+    sign: 1 | -1 = 1,
+  ): boolean {
+    const { position: q, power } = this.lamp
+    const dx = q.x - x
+    const dz = q.z - z
+    const plan = dx * dx + dz * dz
+    const seen = noteFor(heights)
+    if (!this.reaches(x, z) || !this.sight.column(x, z, heights, seen)) return false
+    for (let i = 0; i < heights.length; i++) {
+      if (!seen[i]) continue
+      const dy = q.y - (heights[i] as number)
+      const d2 = plan + dy * dy
+      const amount = 1 / (d2 + 0.1)
+      if (amount * this.peak < FAINT) continue
+      const d = Math.sqrt(d2) || 1
+      shine(out, at + i * COEFFICIENTS, dx / d, dy / d, dz / d, power, sign * amount * Math.PI)
+    }
+    return true
+  }
+}
+
 /**
- * Light arriving at a spot in a room, as spherical harmonics, written to `out` from `at`. Leaves out
- * `sun.base`, which comes from the environment map.
+ * Light arriving at places above each other in a room, as spherical harmonics, written to `out`
+ * from `at`. Leaves out `sun.base`, which comes from the environment map.
  */
-export function lightAt(
-  space: Space,
+export function lightColumn(
   light: Daylight,
   room: number,
-  spot: Spot,
+  x: number,
+  z: number,
+  heights: readonly number[],
   out: Float32Array,
-  at = 0,
+  at: number,
 ) {
-  out.fill(0, at, at + COEFFICIENTS)
+  const seen = noteFor(heights)
+  out.fill(0, at, at + heights.length * COEFFICIENTS)
   light.even[room]?.forEach((v, c) => {
-    out[at + c] = v * EVEN_TO_SH
+    for (let i = 0; i < heights.length; i++) out[at + i * COEFFICIENTS + c] = v * EVEN_TO_SH
   })
-  for (const { spot: q, nx, nz, area, light: colour, wall } of light.emitters) {
-    const dx = q.x - spot.x
-    const dy = q.y - spot.y
-    const dz = q.z - spot.z
+  for (const { spot: q, nx, nz, area, light: colour, sight } of light.emitters) {
+    const dx = q.x - x
+    const dz = q.z - z
     const towards = -(dx * nx + dz * nz)
     if (towards <= 0) continue
-    const d2 = dx * dx + dy * dy + dz * dz
-    const d = Math.sqrt(d2)
-    // The second part keeps it from growing without limit close to the opening.
-    const amount = (area * (towards / d)) / (Math.PI * d2 + area)
-    if (amount * (colour[1] as number) < FAINT || !sees(space, spot, q, wall)) continue
-    shine(out, at, dx / d, dy / d, dz / d, colour, amount * Math.PI)
+    const plan = dx * dx + dz * dz
+    const green = colour[1] as number
+    // Nowhere above this place can more arrive than straight across.
+    if ((area / (Math.PI * plan + area)) * green < FAINT) continue
+    if (!sight.column(x, z, heights, seen)) continue
+    for (let i = 0; i < heights.length; i++) {
+      if (!seen[i]) continue
+      const dy = q.y - (heights[i] as number)
+      const d2 = plan + dy * dy
+      const d = Math.sqrt(d2)
+      // The second part keeps it from growing without limit close to the opening.
+      const amount = (area * (towards / d)) / (Math.PI * d2 + area)
+      if (amount * green < FAINT) continue
+      shine(out, at + i * COEFFICIENTS, dx / d, dy / d, dz / d, colour, amount * Math.PI)
+    }
   }
-  for (const { position: q, power } of light.lamps) {
-    const dx = q.x - spot.x
-    const dy = q.y - spot.y
-    const dz = q.z - spot.z
-    const d2 = dx * dx + dy * dy + dz * dz
-    const amount = 1 / (d2 + 0.1)
-    if (amount * Math.max(...power) < FAINT || !sees(space, spot, q)) continue
-    const d = Math.sqrt(d2) || 1
-    shine(out, at, dx / d, dy / d, dz / d, power, amount * Math.PI)
-  }
+  for (const lamp of light.lamps) lamp.add(x, z, heights, out, at)
 }
 
 /** Light outside the flat: mostly from above. */

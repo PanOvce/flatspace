@@ -1,7 +1,7 @@
 ﻿import Dexie from 'dexie'
 import type { Object3D } from 'three'
 import type { ModelInfo, ModelsService } from '@/contracts'
-import { service } from '@/core'
+import { activeLevel, projectStore, service } from '@/core'
 import type { Draft } from './glb'
 import { t } from './translate'
 
@@ -30,6 +30,18 @@ async function load(id: string) {
   if (!file) throw new Error(t('missing'))
   return (await (await import('./glb')).decode(file, true)).root
 }
+/** Keeps loaded models for quick changes between plan and 3D, but not those of a closed project. */
+export const forgetUnused = () =>
+  projectStore.subscribe(({ project }, { project: before }) => {
+    if (project.id === before.id) return
+    const used = new Set(
+      Object.values(activeLevel(project).items).map(({ source }) =>
+        source.kind === 'model' ? source.assetId : '',
+      ),
+    )
+    for (const id of loaded.keys()) if (!used.has(id)) loaded.delete(id)
+  })
+
 export const models: ModelsService = {
   async inspect(file) {
     const { info } = await preview(file)
