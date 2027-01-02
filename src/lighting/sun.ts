@@ -22,7 +22,7 @@ const SUN = 2.9
 const LOW_SUN: Rgb = [1, 0.58, 0.3]
 const HIGH_SUN: Rgb = [1, 0.88, 0.7]
 const NIGHT_BASE = 0.1
-const DAY_BASE = 0.35
+const DAY_BASE = 0.5
 
 export const smoothstep = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
