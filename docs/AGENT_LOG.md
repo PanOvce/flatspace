@@ -312,17 +312,39 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### E. plan-import
 
-**Status:** not started
+**Status:** pull request open (2027-01-02)
 
-**What works now:** -
+**What works now:** the panel "Picture to trace" in plan mode imports a PNG, JPG, WebP or PDF: pick a page, crop, straighten, set the scale with two points, done. One undo step. Afterwards the picture can be moved, turned, scaled again, replaced and removed. Tested in the browser with a PNG, a turned 27-megapixel photo, a PDF with two pages, broken and encrypted files, and on all samples.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- **Detecting walls (F, N):** `level.underlay` already is the cropped, straightened picture. Get the file with `service('storage').getAsset(underlay.assetId)`, decode it with `createImageBitmap`, and draw it on a canvas for the `ImageData`. Don't scale it, or scale the results back.
+- A pixel (x, y) lies on the plan at `offset + mmPerPixel * (x cos r + y sin r, -x sin r + y cos r)`, with r = `rotation`. `rotation` is 0 after an import and changes when the user turns the picture.
+- Stored pictures are at most 4096 pixels on a side. Drawings and PDF pages are PNG; JPG and WebP files become JPG, so expect slight noise around lines. Corners that turning uncovers are white.
+- `service('planImport').load(file, page)` stores a whole page without cropping or scale. It throws a `PlanFileError` whose `problem` says why.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- Crop, angle and scale points are kept in pixels of the loaded picture and applied once at the end. That is why going back loses nothing and quality isn't lost in steps.
+- Turns in the interface count clockwise, like the slider; the document stays counter-clockwise.
+- A new picture goes with its middle on the middle of the walls. An existing flat never moves.
+- A file's type comes from its first bytes, and the size in an image's header is checked before decoding (100 MB, 120 megapixels).
+- Scripts in PDFs can't run: pdf.js needs its separate sandbox file for that, and we don't ship it.
+- pdf.js, its worker, fonts and character maps load only when a PDF needs them. They add about 200 small files and 5 MB to the published site, but nothing to the first load. Their licences are published with them.
+
+**Surprises and dead ends:**
+
+- pdf.js 6 takes file names, not addresses, from a custom `BinaryDataFactory`. That lets Vite name the files, so a subfolder works without changing the config. Checked with the build served under `/flatspace/`.
+- The editor doesn't say when it has loaded a new picture. `show-whole-plan.ts` waits for it on the page to zoom to fit, which is a workaround.
+- `tiny-app.spec.ts` and others click the button "Plan" by part of its name, so no visible button may contain "plan" either.
+
+**Not done or not tested:**
+
+- Opacity and hiding: the contract has no place for them.
+- PDFs with a password are refused, not asked for one. HEIC photos and CAD files are refused.
+- Not tested: PDFs with JPEG 2000 or JBIG2 pictures, Asian fonts without embedding, real scans and photos, perspective (not corrected), touch screens, and browsers other than Chromium. In the dialog, touch can zoom with the buttons but can't move the picture.
+- While moving the picture in the plan, two fingers and Space don't move the view; the right mouse button and scrolling do.
+- Removed or replaced pictures stay in storage, because undo may need them. Cleaning up is for package D.
 
 ### F. detect
 

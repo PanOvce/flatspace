@@ -217,15 +217,25 @@ test('a PNG is cropped, straightened, scaled, and changed afterwards', async ({ 
   await page.keyboard.press('ArrowLeft')
   await expect.poll(async () => (await placement(page)).x).toBeCloseTo(second.x - 10, 3)
   await page.screenshot({ path: info.outputPath('adjust.png') })
-  await button(page, 'Turn a quarter to the right').click()
+  // The round handle, dragged from the top to the right. It holds on to the right angle.
+  const grip = await page.locator('[aria-label="Turn the picture"] circle').boundingBox()
+  const body = await picture(page).boundingBox()
+  if (!grip || !body) throw new Error('The picture is not visible')
+  await drag(
+    page,
+    [grip.x + grip.width / 2, grip.y + grip.height / 2],
+    [body.x + body.width / 2 + 200, body.y + body.height / 2 + 2],
+  )
   await expect.poll(async () => (await placement(page)).turn).toBe(90)
+  await button(page, 'Turn a quarter to the right').click()
+  await expect.poll(async () => Math.abs((await placement(page)).turn)).toBe(180)
   await page.keyboard.press('Escape')
   await expect(move).toHaveCount(0)
 
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()
   await page.reload()
   await expect(picture(page)).toHaveCount(1)
-  expect((await placement(page)).turn).toBe(90)
+  expect(Math.abs((await placement(page)).turn)).toBe(180)
   await button(page, 'Remove').click()
   await expect(picture(page)).toHaveCount(0)
 })
