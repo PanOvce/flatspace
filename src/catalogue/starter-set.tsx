@@ -3,6 +3,7 @@ import { accessories } from './accessories'
 import { startUse } from './finishes'
 import { furniture } from './furniture'
 import { GeneratedModel } from './Generated'
+import { kitchen } from './kitchen'
 import { Placeholder } from './Placeholder'
 import { ReadyMadeModel } from './ReadyMade'
 import { readyMade } from './ready-made'
@@ -21,7 +22,7 @@ export const placeholder: ItemType & { parts: Part[] } = {
   Symbol: PlaceholderSymbol,
 }
 
-export const starterTypes: StarterType[] = [...furniture, ...readyMade, ...accessories]
+export const starterTypes: StarterType[] = [...furniture, ...kitchen, ...readyMade, ...accessories]
 
 const modelOf =
   (type: StarterType): ItemType['Model'] =>

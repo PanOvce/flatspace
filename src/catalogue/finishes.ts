@@ -11,6 +11,9 @@ export const LINEN = of('linen')
 export const TWEED = of('tweed')
 export const CARPET = of('loopCarpet')
 export const METAL = of('blackMetal')
+export const STAINLESS = of('steel')
+/** Fine grains, so that it doesn't show where one piece of worktop ends. */
+export const QUARTZ: Finish = { ...of('granite'), tileSize: 200 }
 /** Doors and drawers have a slight shine, unlike walls. */
 export const LACQUER: Finish = { materialId: PAINT, glossiness: 0.4 }
 export const CERAMIC: Finish = { materialId: PAINT, glossiness: 0.35 }

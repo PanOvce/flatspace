@@ -15,6 +15,7 @@
   "glass": "Glass",
   "stone": "Counter surface",
   "trim": "Plinth finish",
+  "drawers": "Drawers",
   "invalid": "Choose one or two valid spans along walls.",
   "corner": "Choose two walls facing into the same right-angle corner and extend both spans to the corner.",
   "short": "Allow at least 300 mm of usable space per run beyond the corner.",

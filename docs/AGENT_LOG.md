@@ -541,7 +541,9 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Status:** merged in #19 (2027-01-02)
 
-**What works now:** Straight and right-angle L layouts, automatic worktop and recessed plinth segments, base and wall cabinets, tall fridge, oven, sink and hob. Registered catalogue types include a separate tall pantry. All have editable finishes, plan symbols and generated models.
+**What works now:** Straight and right-angle L layouts, automatic worktop and recessed plinth segments, base and wall cabinets, tall fridge, oven, sink and hob. Registered catalogue types include a separate tall pantry. All have editable finishes and plan symbols.
+
+**Realistic look (2027-01-02):** the pieces are generated types in `src/catalogue/kitchen.ts` now, built from the same blocks as the other furniture, with thumbnails. This package only decides where they stand. Cabinets wider than 620 mm have two doors. The setting *Drawers* turns doors into drawers; `layout` gives them to every second cabinet without an appliance. Basin, tap and hob reach beyond the size of their worktop piece on purpose, so that the worktop stays level. Base cabinets are open at the top, where the worktop lies. Saved kitchens in the old starting colours get the new materials by themselves, and keep doors. Not done: framed fronts, a cooker hood, and worktop seams in patterns with large veins.
 
 **How to use it from other modules:** Call `service('kitchen').layout(request)` with increasing wall-side u spans in mm. Either run order works. Extend both spans to the shared node or the adjoining wall face. Translate each returned problem key with `t`. On success assign each item a fresh ID in one project edit. Keep the supplied group ID and wall attachments.
 

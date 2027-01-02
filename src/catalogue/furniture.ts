@@ -323,7 +323,7 @@ type Style = {
 }
 
 /** A bar on two posts that ends at `z`. */
-function handleBar(length: number, grip: number, [x, y, z]: At, axis: 0 | 1): Piece[] {
+export function handleBar(length: number, grip: number, [x, y, z]: At, axis: 0 | 1): Piece[] {
   const thick = Math.min(0.0055, grip / 4)
   const reach = length / 2 - Math.min(0.02, length / 6)
   const post = grip - thick

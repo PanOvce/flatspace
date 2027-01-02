@@ -128,3 +128,41 @@ export function PlaceholderSymbol({ item }: ItemViewProps) {
     </>
   )
 }
+
+/** Lines only, so that worktops and what is below them can be seen together. */
+export function KitchenSymbol({ item }: ItemViewProps) {
+  const { x: w, z: d } = item.size
+  const kind = item.source.kind === 'catalogue' ? item.source.typeId.slice(8) : 'base'
+  const upper = kind === 'wall'
+  return (
+    // The colour and width come from the plan, which also shows a selection that way.
+    <g fill="none">
+      <rect
+        // With no fill at all, only the lines would react to a click.
+        fill="transparent"
+        x={-w / 2}
+        y={-d / 2}
+        width={w}
+        height={d}
+        strokeDasharray={upper ? '32 16' : undefined}
+      />
+      {kind === 'sink' && (
+        <rect x={-w * 0.38} y={-d * 0.33} width={w * 0.76} height={d * 0.66} rx={36} />
+      )}
+      {kind === 'hob' &&
+        [-1, 1].flatMap((x) =>
+          [-1, 1].map((z) => (
+            <circle
+              key={`${x},${z}`}
+              cx={x * w * 0.22}
+              cy={z * d * 0.2}
+              r={Math.min(w, d) * 0.13}
+            />
+          )),
+        )}
+      {(kind === 'fridge' || kind === 'tall') && (
+        <path d={`M${-w / 2} ${-d / 2}l${w} ${d}m0 ${-d}l${-w} ${d}`} />
+      )}
+    </g>
+  )
+}
