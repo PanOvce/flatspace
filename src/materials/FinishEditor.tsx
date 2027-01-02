@@ -3,8 +3,8 @@ import { HexColorInput, HexColorPicker } from 'react-colorful'
 import { useTranslation } from 'react-i18next'
 import type { MaterialsService, MaterialUse } from '@/contracts'
 import { PAINT, projectStore, registries, useProject } from '@/core'
-import { Button, Input, Select } from '@/ui/controls'
-import { CATEGORIES } from './library'
+import { Button, Icon, Input } from '@/ui/controls'
+import { MaterialPicker } from './MaterialPicker'
 import { upload } from './photo'
 
 let recent: string[] = []
@@ -25,6 +25,9 @@ const dropper = (
   }
 ).EyeDropper
 
+/** Where the picker starts when the colour isn't known. */
+const UNKNOWN = '#808080'
+
 export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange }) => {
   const { t } = useTranslation()
   const custom = useProject((p) => p.customMaterials)
@@ -37,6 +40,7 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
   )
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
+  const file = useRef<HTMLInputElement>(null)
   const mounted = useRef(false)
   useEffect(() => {
     mounted.current = true
@@ -44,20 +48,22 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
       mounted.current = false
     }
   }, [])
-  const use = value?.kind === 'replace' ? value.use : { materialId: PAINT }
+  // Without a material a part has its own look. Its colour is the tint, or not known.
+  const use: MaterialUse = value?.kind === 'replace' ? value.use : { materialId: '' }
   const source =
     custom.find((m) => m.id === use.materialId) ?? registries.materials.get(use.materialId)
   const tint = value?.kind === 'tint'
-  const color = tint ? value.color : (use.tint ?? source?.color ?? '#ffffff')
-  const replace = (next: MaterialUse) => onChange({ kind: 'replace', use: next })
+  const color = tint ? value.color : (use.tint ?? source?.color)
+  const replace = (next: MaterialUse) =>
+    onChange({ kind: 'replace', use: { ...next, materialId: next.materialId || PAINT } })
   const change = (next: string) => {
-    if (!/^#[0-9a-f]{6}$/i.test(next) || next.toLowerCase() === color.toLowerCase()) return
+    if (!/^#[0-9a-f]{6}$/i.test(next) || next.toLowerCase() === color?.toLowerCase()) return
     if (tint) onChange({ kind: 'tint', color: next })
     else replace({ ...use, tint: next })
   }
   const last = useRef(color)
   useEffect(() => {
-    if (last.current === color) return
+    if (!color || last.current === color) return
     const timer = setTimeout(() => {
       last.current = color
       remember(color)
@@ -115,45 +121,17 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
     )
   return (
     <div className="flex min-w-0 flex-col gap-3 text-sm">
-      <Select
-        aria-label={t('materials:finish')}
-        className="w-full"
-        value={tint ? '' : use.materialId}
-        onChange={(e) =>
-          e.target.value
-            ? replace({ materialId: e.target.value })
-            : onChange({ kind: 'tint', color })
-        }
-      >
-        <option value="">{t('materials:tint')}</option>
-        {CATEGORIES.map((category) => (
-          <optgroup key={category} label={t(`materials:categories.${category}`)}>
-            {registries.materials
-              .list()
-              .filter((m) => m.category === category)
-              .map((m) => (
-                <option key={m.id} value={m.id}>
-                  {t(m.label)}
-                </option>
-              ))}
-          </optgroup>
-        ))}
-        {custom.length > 0 && (
-          <optgroup label={t('materials:custom')}>
-            {custom.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </optgroup>
-        )}
-      </Select>
-      <HexColorPicker color={color} onChange={change} style={{ width: '100%', height: 150 }} />
+      <HexColorPicker
+        color={color ?? UNKNOWN}
+        onChange={change}
+        style={{ width: '100%', height: 130 }}
+      />
       <div className="flex gap-2">
         <HexColorInput
           color={color}
           onChange={change}
-          prefixed
+          prefixed={!!color}
+          placeholder={t('materials:unknown')}
           aria-label={t('materials:hex')}
           className="min-w-0 flex-1 rounded-lg bg-fill px-2 py-1.5 font-mono uppercase outline-offset-1 focus-visible:outline-2 focus-visible:outline-accent"
         />
@@ -175,7 +153,9 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
       {swatches('recent', colors)}
       {swatches('palette', palette)}
       <Button
+        disabled={!color}
         onClick={() =>
+          color &&
           projectStore.edit('materials:palette', (_, project) => {
             const index = project.palette.indexOf(color)
             if (index < 0) project.palette.push(color)
@@ -183,9 +163,34 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
           })
         }
       >
-        {t(palette.includes(color) ? 'materials:remove' : 'materials:save')}
+        {t(color && palette.includes(color) ? 'materials:remove' : 'materials:save')}
       </Button>
-      {!tint && (
+      <MaterialPicker
+        value={use.materialId}
+        color={color}
+        onChange={(id) =>
+          id ? replace({ materialId: id }) : onChange({ kind: 'tint', color: '#ffffff' })
+        }
+      />
+      <div className="grid gap-2">
+        <Button disabled={busy} onClick={() => file.current?.click()}>
+          <Icon name="picture" />
+          {t('materials:upload')}
+        </Button>
+        <input
+          ref={file}
+          hidden
+          type="file"
+          aria-label={t('materials:upload')}
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => {
+            const chosen = e.target.files?.[0]
+            e.target.value = ''
+            if (chosen) void add(chosen)
+          }}
+        />
+      </div>
+      {use.materialId && (
         <details>
           <summary className="cursor-pointer">{t('materials:settings')}</summary>
           <div className="mt-2 grid gap-2">
@@ -220,20 +225,6 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
           </div>
         </details>
       )}
-      <label>
-        {t('materials:upload')}
-        <input
-          className="block w-full text-xs"
-          disabled={busy}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            const file = e.target.files?.[0]
-            e.target.value = ''
-            if (file) void add(file)
-          }}
-        />
-      </label>
       {error && <p role="alert">{t('materials:error')}</p>}
     </div>
   )

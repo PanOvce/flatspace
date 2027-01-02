@@ -5,6 +5,7 @@ import { show3d, showFurnish, showPlan } from './layout'
 const items = (page: Page) =>
   page.getByRole('application', { name: 'Floor plan' }).locator('[data-kind=item]')
 const list = (page: Page) => page.getByRole('region', { name: 'Items' })
+const main = (page: Page) => page.getByRole('region', { name: 'Item', exact: true })
 const properties = (page: Page) => page.getByRole('region', { name: 'Properties' })
 const add = (page: Page, name: string) =>
   list(page)
@@ -65,7 +66,7 @@ test('a selected item can be changed, copied, undone and deleted', async ({ page
   await page.goto('/?sample=rectangle')
   await add(page, 'box')
   const panel = properties(page)
-  await panel.getByLabel('Name').fill('Fridge')
+  await main(page).getByLabel('Name').fill('Fridge')
   const width = panel.getByLabel('Width')
   await width.fill('60,5')
   await width.press('Enter')
@@ -78,7 +79,7 @@ test('a selected item can be changed, copied, undone and deleted', async ({ page
   await expect(items(page).locator('rect')).toHaveAttribute('height', '500')
   await items(page).click()
 
-  const lock = panel.getByRole('button', { name: 'Lock size and position' })
+  const lock = main(page).getByRole('button', { name: 'Lock size and position' })
   await lock.click()
   await expect(width).toBeDisabled()
   await lock.click()
@@ -87,9 +88,9 @@ test('a selected item can be changed, copied, undone and deleted', async ({ page
   await page.screenshot({ path: info.outputPath('named-box.png') })
   await showPlan(page)
 
-  await panel.getByRole('button', { name: 'Duplicate' }).click()
+  await main(page).getByRole('button', { name: 'Duplicate' }).click()
   await expect(items(page)).toHaveCount(2)
-  await panel.getByRole('button', { name: 'Delete' }).click()
+  await main(page).getByRole('button', { name: 'Delete' }).click()
   await expect(items(page)).toHaveCount(1)
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(items(page)).toHaveCount(2)
@@ -113,7 +114,7 @@ test('options, lights and colours change an item in 3D', async ({ page }, info) 
   await page.waitForTimeout(1200)
   const picture = () => page.locator('canvas').screenshot()
   const lit = await picture()
-  await properties(page).getByLabel('Light on').uncheck()
+  await main(page).getByLabel('Light on').uncheck()
   await expect.poll(async () => lit.equals(await picture())).toBe(false)
 
   await showFurnish(page)

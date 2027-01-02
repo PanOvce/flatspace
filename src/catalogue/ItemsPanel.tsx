@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { ItemType, Shelf } from '@/contracts'
 import { useRegistry } from '@/core'
+import { useTouch } from '@/ui/controls'
 import { addItem } from './add-item'
 import { thumbnailOf } from './starter-set'
 
@@ -46,13 +47,14 @@ export const itemsPanelOf = (shelf: Shelf) => () => <ItemsPanel shelf={shelf} />
 
 function ItemsPanel({ shelf }: { shelf: Shelf }) {
   const { t } = useTranslation()
+  const touch = useTouch()
   const types = useRegistry('itemTypes').filter(
     ({ category }) => (SHELF_OF[category] ?? 'furniture') === shelf,
   )
   const categories = [...new Set(types.map(({ category }) => category))]
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-dim text-xs">{t('catalogue:hint')}</p>
+      <p className="text-dim text-xs">{t(touch ? 'catalogue:touchHint' : 'catalogue:hint')}</p>
       {categories.map((category) => (
         <section key={category}>
           {categories.length > 1 && (

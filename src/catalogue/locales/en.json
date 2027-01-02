@@ -1,6 +1,9 @@
 {
   "title": "Items",
   "properties": "Properties",
+  "item": "Item",
+  "exact": "Exact position and angle",
+  "touchHint": "Tap to add.",
   "hint": "Click to add, or drag into the flat.",
   "addItem": "Add {{item}}",
   "duplicate": "Duplicate",

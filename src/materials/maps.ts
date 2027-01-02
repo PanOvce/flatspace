@@ -35,12 +35,14 @@ let worker: Worker | undefined
 function ask(request: Request) {
   if (!worker) {
     worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
-    worker.onmessage = ({ data }: MessageEvent<Answer>) => sharpen(data)
+    worker.onmessage = ({ data }: MessageEvent<Answer>) => {
+      if ('pixels' in data) sharpen(data)
+    }
   }
   worker.postMessage(request)
 }
 
-function sharpen({ name, pixels }: Answer) {
+function sharpen({ name, pixels }: Extract<Answer, { pixels: unknown }>) {
   const maps = requested.get(name)
   if (!maps) return
   requested.delete(name)

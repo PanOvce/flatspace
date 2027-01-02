@@ -73,6 +73,14 @@
     "column": "Click to place a column, or drag to draw one",
     "tape": "Click two points · Shift keeps the tape straight · Esc clears"
   },
+  "touchHints": {
+    "wall": "Tap corner after corner · Choose Select to stop",
+    "door": "Tap a wall",
+    "window": "Tap a wall",
+    "opening": "Tap a wall",
+    "column": "Tap to place a column",
+    "tape": "Tap two points"
+  },
   "edits": {
     "wall": "Draw wall",
     "door": "Add door",

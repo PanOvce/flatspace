@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { activeLevel, editorStore, projectStore, useEditor, useHistory, useLevel } from '@/core'
-import { Button, Icon } from '@/ui/controls'
+import { Button, Icon, useTouch } from '@/ui/controls'
 import { feedback, turn } from './placement'
 
 function selected() {
@@ -37,6 +37,7 @@ export function Rotation() {
     selection.length === 1 && selection[0]?.kind === 'item' ? selection[0].id : undefined,
   )
   const { items } = useLevel()
+  const touch = useTouch()
   const busy = useHistory((state) => state.busy)
   const item = id && items[id]
   if (!item) return null
@@ -53,7 +54,7 @@ export function Rotation() {
           <Icon name="turn-right" /> 15°
         </Button>
       </div>
-      <p className="text-xs text-dim">{t('hint')}</p>
+      <p className="text-xs text-dim">{t(touch ? 'touchHint' : 'hint')}</p>
     </div>
   )
 }

@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { create } from 'zustand'
 import { SHELVES, type Shelf } from '@/contracts'
 import { activeLevel, editorStore, projectStore, SELECT_TOOL, useEditor, useRegistry } from '@/core'
-import { Button, Icon } from './controls'
+import { Button, Icon, useTouch } from './controls'
 import { isIcon } from './controls/Icon'
 import { Section, useNarrow, usePanels } from './panels'
 
 /** The drawing tools: in the Build tab, or on narrow screens as a strip below the top bar. */
 export function Tools({ strip }: { strip?: boolean }) {
   const { t } = useTranslation()
+  const touch = useTouch()
   const tools = useRegistry('tools')
   const active = useEditor(({ mode, toolId }) => (mode === 'plan' ? toolId : undefined))
   const list = useRef<HTMLElement>(null)
@@ -33,7 +34,7 @@ export function Tools({ strip }: { strip?: boolean }) {
         >
           {!strip && isIcon(icon) && <Icon name={icon} />}
           {t(label)}
-          {!strip && shortcut && <kbd>{shortcut.toUpperCase()}</kbd>}
+          {!strip && !touch && shortcut && <kbd>{shortcut.toUpperCase()}</kbd>}
         </Button>
       ))}
     </nav>

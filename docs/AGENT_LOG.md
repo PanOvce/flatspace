@@ -239,7 +239,7 @@ Read from its source, not run. (2027-01-01)
 - Mark the meshes of an item with `userData={{ part: 'body' }}` so that a click finds the part. An item with one part needs no mark. Imported models use the material's name.
 - An opening's parts are `frame` (also window sashes and the sill board) and `leaf`. Trim, handles and glass have fixed looks.
 - Anything that animates in the scene calls `invalidate()` from `useThree`. Outside the canvas, for example after a texture has loaded, import `invalidate` from `@react-three/fiber`.
-- `capturePng` draws a frame the way the screen does, so an effect composer is included, and leaves out the selection lines. It fails when the 3D view is not open.
+- `capturePng` draws a frame the way the screen does, so an effect composer is included, and leaves out the selection lines. Those are hidden by walls and furniture in front of them, and run 20 mm inside a room so that skirting boards don't cover them. It fails when the 3D view is not open.
 
 **Decisions and why:**
 
@@ -449,6 +449,8 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Stronger textures (2027-01-02):** holes, joints and grain are sharp now, up to 1024 pixels across one repeat. `maps.ts` makes a 256 pixel version at once (up to about 50 ms) and `worker.ts` the sharp one (0.1 to 0.7 s), which replaces the picture inside the same texture objects. Soft room light hardly shows a normal map, so a pattern must also be darker where it is deep. `dull` in a pattern makes joints and holes less shiny through a roughness map: `material.roughness` is then `DULL` (4) times the real value, so don't read it back. Memory on the graphics card: up to 14 MB for each pattern in use. There are no separate quality settings for textures, because the worker keeps the page free.
 
+**Material pictures (2027-01-02):** the list is now a grid of pictures. `suitable.ts` reads the selection to decide which categories come first, and the rest is under "More materials". `picture.ts` draws a piece of the real pattern in a second worker, once per session, so opening the panel waits for nothing and the 3D textures are not delayed. A value of `undefined` means the part keeps its own look: the editor then says "Own colours" and no longer claims white. A caller that knows the colour passes a replacement with an empty `materialId` and that colour as `tint`; this is never saved.
+
 **How to use it from other modules:** Use `service('materials').FinishEditor` with a part finish and a continuous change callback. Key it by target and merge consecutive edits. For a surface, wrap its use in a replacement and translate a tint into the current use's tint. O owns target selection, zones and removing overrides to restore the original. Supply UVs in metres to `forSurface`. Pass the original material to `forPart` for multiplicative tint. Leave shared materials untouched.
 
 **Decisions and why:** Original procedural colour and normal maps are generated on demand. No external assets. Repeat width covers the entire pattern. Photos retain their proportions and are stored as JPEG up to 2048 pixels on the longest edge, with transparency flattened onto white. Recent colours last for the session. Saved palette colours belong to the project.
@@ -568,11 +570,11 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Status:** merged in #22 (2027-01-02)
 
-**What works now:** The layout in [DESIGN.md](DESIGN.md#layout): what can be added on the left, settings of the selected thing on the right, view settings in a bar in 3D. The question mark opens keyboard help.
+**What works now:** The layout in [DESIGN.md](DESIGN.md#layout): what can be added on the left, settings of the selected thing on the right, view settings in a bar in 3D. The question mark opens keyboard help, or on touch screens how to move with fingers.
 
-**How to use it from other modules:** Import Button, Dialog, Input, Select and Icon from `@/ui/controls`, see [DESIGN.md](DESIGN.md). Dialog takes a translated title, one trigger element that forwards props and a ref, optional description, and children. Supply open and onOpenChange together for controlled use. Add shortcuts through the tool and action registries so help stays current.
+**How to use it from other modules:** Import Button, Dialog, Input, Select and Icon from `@/ui/controls`, see [DESIGN.md](DESIGN.md). `useTouch` from there says whether somebody uses fingers: a hint must then not mention keys. Dialog takes a translated title, one trigger element that forwards props and a ref, optional description, and children. Supply open and onOpenChange together for controlled use. Add shortcuts through the tool and action registries so help stays current.
 
-**Decisions and why:** The plan fills the page below the panels, and editor2d always leaves 264 px on the left and 296 px on the right when it fits the flat, so nothing moves when the right panel opens. Left panels stay mounted when they are hidden, to preserve edits and imports. A dialog inside one must be portalled to the body, or it is hidden with it. What has to show without a selection, such as the gap during a drag, is an `overlay`. Keyboard handlers run after the plan tool's capture listener and skip editing fields and dialogs.
+**Decisions and why:** The plan fills the page below the panels, and editor2d always leaves 306 px on the left and 330 px on the right when it fits the flat (from 960 px wide), which is about 48 px beside each panel, so nothing moves when the right panel opens. Left panels stay mounted when they are hidden, to preserve edits and imports. A dialog inside one must be portalled to the body, or it is hidden with it. What has to show without a selection, such as the gap during a drag, is an `overlay`. Keyboard handlers run after the plan tool's capture listener and skip editing fields and dialogs.
 
 **Surprises and dead ends:** Running software-rendered browser tests alongside unit tests pushed the geometry timing check over its limit. Run them separately.
 
@@ -618,7 +620,9 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **How to use it from other modules:** Select a wall with side and optional zero-based zone, a room with floor or ceiling, a column, or an item or opening with a part. Direct zone picking and stable imported part identity depend on #26.
 
-**Decisions and why:** The panel reuses FinishEditor and replaces the temporary colour panel. Manual side and zone choices also work from the plan.
+**Real colours (2027-01-02):** ready-made furniture saves no finish, so the panel used to fall back to white paint. `ItemType.parts` now has an optional `color` (contract change, agreed with the coordinator): the colour of a part without a saved finish. The catalogue fills it from its own parts. For imported models `coloursOf` averages the pixels that the model uses. Nothing is saved by looking. A tint can only darken, so the panel shows the nearest colour that is possible. Doors and window frames don't tell their starting colour, so the panel says "Own colours".
+
+**Decisions and why:** In the panel of an item, colours come right after its name; size and position are in *Properties* below, with the exact position folded. The panel reuses FinishEditor and replaces the temporary colour panel. Manual side and zone choices also work from the plan.
 
 **Surprises and dead ends:** A catalogue canvas timed out in a parallel run. All three catalogue and both restyling Chromium tests passed serially.
 

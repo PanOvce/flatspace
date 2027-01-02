@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { editorStore, useEditor } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, useTouch } from '@/ui/controls'
 import { capturePng } from './camera'
 import { viewSettings } from './view-settings'
 
@@ -53,6 +53,7 @@ async function savePicture() {
 
 export function CameraPanel() {
   const { t } = useTranslation()
+  const touch = useTouch()
   const eyeHeight = useEditor((state) => state.eyeHeight)
   const speed = useStore(viewSettings, (state) => state.speed)
   return (
@@ -72,7 +73,7 @@ export function CameraPanel() {
         onChange={(value) => viewSettings.setState({ speed: value })}
       />
       <Button onClick={savePicture}>{t('viewer3d:savePicture')}</Button>
-      <p className="text-dim text-xs">{t('viewer3d:help')}</p>
+      <p className="text-dim text-xs">{t(touch ? 'viewer3d:touchHelp' : 'viewer3d:help')}</p>
     </div>
   )
 }

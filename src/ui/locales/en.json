@@ -27,8 +27,8 @@
     "onlyPicture": "The picture of your floor plan is only in the plan. Draw the walls over it, and they appear here.",
     "toPlan": "Go to the plan"
   },
-  "touch": "Touch",
   "help": "Keyboard shortcuts",
+  "touchHelp": "How to move around",
   "close": "Close",
   "modifier": "Ctrl / Cmd",
   "tools": "Drawing tools",

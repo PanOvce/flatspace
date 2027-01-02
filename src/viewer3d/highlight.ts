@@ -20,6 +20,8 @@ export type Lines = Line[]
 
 /** Space between the lines and the surface, so that they don't flicker. */
 const OFF = 8
+/** The same, in front of the skirting boards. */
+const CLEAR = 20
 
 /** An upright block over four corners of the plan. */
 function block(corners: Point[], bottom: number, top: number): Lines {
@@ -33,8 +35,12 @@ function block(corners: Point[], bottom: number, top: number): Lines {
   ])
 }
 
+/** The room is on the left of its outline. */
 const loop = (points: Point[], height: number): Lines =>
-  edges(points).flatMap(([a, b]) => [planToWorld(a, height), planToWorld(b, height)])
+  edges(points).flatMap(([a, b]) => {
+    const normal = leftNormal(a, b)
+    return [a, b].map((p) => planToWorld(add(p, normal, CLEAR), height))
+  })
 
 /** Four corners round `centre`, turned like `rotation.y`. */
 function corners(centre: Point, width: number, depth: number, turn: number): Point[] {
@@ -69,7 +75,7 @@ export function highlightLines(
     if (!shape) return []
     const normal = leftNormal(...shape.ends)
     const face = (side: Side) =>
-      shape[side].map((p) => add(p, normal, side === 'left' ? OFF : -OFF)) as [Point, Point]
+      shape[side].map((p) => add(p, normal, side === 'left' ? CLEAR : -CLEAR)) as [Point, Point]
     if (!selection.side) {
       return block([...face('left'), ...face('right').toReversed()], OFF, shape.height - OFF)
     }

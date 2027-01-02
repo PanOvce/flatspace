@@ -107,8 +107,11 @@ export type ItemType = Entry & {
   category: string
   mount: Mount
   size: Vec3
-  /** Parts that can be coloured, in the order shown to the user. */
-  parts: { id: string; label: string }[]
+  /**
+   * Parts that can be coloured, in the order shown to the user. `color` is the colour of a part
+   * that has no saved finish.
+   */
+  parts: { id: string; label: string; color?: string }[]
   /** Lamps: where the light is relative to the item's origin, its colour and brightness. */
   light?: { position: Vec3; color: string; lumens: number }
   /** False for items without a body, such as rugs, which people walk over. */

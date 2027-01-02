@@ -176,24 +176,23 @@ export function Surfaces({ target }: { target: Target }) {
           ))}
         </Select>
       )}
+      {wall && shape && current.zones.length > 0 && (
+        <Select
+          aria-label={t('restyling:area')}
+          value={zone ? index : -1}
+          onChange={(e) => choose(Number(e.target.value) < 0 ? undefined : Number(e.target.value))}
+        >
+          <option value={-1}>{t('restyling:base')}</option>
+          {current.zones.map((_, i) => (
+            <option key={String(i + 1)} value={i}>
+              {t('restyling:zone', { number: i + 1 })}
+            </option>
+          ))}
+        </Select>
+      )}
+      <FinishEditor key={key} value={{ kind: 'replace', use }} onChange={update} />
       {wall && shape && (
         <>
-          {current.zones.length > 0 && (
-            <Select
-              aria-label={t('restyling:area')}
-              value={zone ? index : -1}
-              onChange={(e) =>
-                choose(Number(e.target.value) < 0 ? undefined : Number(e.target.value))
-              }
-            >
-              <option value={-1}>{t('restyling:base')}</option>
-              {current.zones.map((_, i) => (
-                <option key={String(i + 1)} value={i}>
-                  {t('restyling:zone', { number: i + 1 })}
-                </option>
-              ))}
-            </Select>
-          )}
           {zone && (
             <>
               <Bounds
@@ -235,7 +234,6 @@ export function Surfaces({ target }: { target: Target }) {
           </Button>
         </>
       )}
-      <FinishEditor key={key} value={{ kind: 'replace', use }} onChange={update} />
       <Button onClick={() => update()}>{t('restyling:reset')}</Button>
       {room && !zone && (
         <Button
