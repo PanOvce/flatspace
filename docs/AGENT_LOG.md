@@ -634,17 +634,17 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### Y. Group and align
 
-**Status:** in progress
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** Shift-click items in the plan. Group with Ctrl/Cmd+G, ungroup with Ctrl/Cmd+Shift+G. Picking one member lets you pick the whole group or ungroup it, including a kitchen. Align edges or centres along either plan axis. Undo reverses each change in one step.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Give items the same groupId. A lone remaining member behaves like an ordinary item. Existing plan dragging and turning already follow groupId.
 
-**Decisions and why:** -
+**Decisions and why:** Measure rotated footprints together for each group. Locked groups supply the reference bounds. Wall pieces are excluded from the bounds and keep their groups fixed. A locked vase also holds its table still, because placement.follow would move it.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** place can snap away from an obstruction. A temporary project store runs the normalizers at the exact intended positions. Check those footprints against solid wall blocks and columns before editing the live store. Furniture overlaps only raise a warning.
 
-**Not done or not tested:** -
+**Not done or not tested:** Group and undo tests cover all four samples. The browser flow uses Chromium and a mouse on rectangle. Touch, other browsers and a full kitchen builder session were not tried.
 
 ### Z. Sun and orientation
 
