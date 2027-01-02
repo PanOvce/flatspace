@@ -246,17 +246,53 @@ Read from its source, not run. (2027-01-01)
 
 ### C2. lighting
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** sun through windows, open doors and openings only, with soft shadows; daylight that follows windows and doors; lamps; soft darkening in corners; a picture that refines at rest and then stops; standard and low quality; a *Light* panel for quality and sun.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- A lamp is an item type with `light`, unless `lightOn` is false. 800 lumens light a normal room at night.
+- Every mesh needs `receiveShadow`, otherwise the sun shines on it through walls, and `castShadow` if it has a body.
+- Use `MeshStandardMaterial` or `MeshPhysicalMaterial`. Custom shaders don't get the calculated light.
+- Don't draw to the canvas yourself or add another effect composer. `pipeline.ts` draws every frame.
+- Brightness is in "paint units": 1 shows a surface in exactly its paint colour.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- Daylight is calculated on the processor from rooms and openings, and given to three.js as a grid of light probes. Any standard material uses it unchanged, and light doesn't leak through walls, because every cell belongs to the room on its side of the wall.
+- Invisible casters (`casters.ts`) copy walls, ceilings and closed doors for shadows, so nothing depends on how package C draws.
+- The nearest lamps cast shadows, 3 in standard and 1 in low. The others are part of the grid, behind walls too.
+- Own render passes instead of `postprocessing`: averaging at rest needs control over every pass. That package is unused now.
+- A computer that needs more than 60 ms for a picture gets a simpler one while the camera moves, and the full one half a second after it stops. The frame times below were measured before this was added.
+- Brightness below 0.8 is not tone mapped, so that paint keeps its colour. Measured on a wall 2.5 m away in `two-rooms`, four paints came out at 0.99 to 1.04 times their own brightness, with each channel's share within 0.05. Small channels of strong colours rise most, for example blue in `#a8472f`. Measured before a last change to the balance of sun and sky; the browser test checks looser limits.
+
+**Frame times** at 1920 x 1080 while turning, median and 95th percentile, measured before that last change, which altered no work per frame:
+
+| Renderer | Items | Standard | Low |
+|---|---|---|---|
+| RTX 4070 | 8 | 2.4 / 3.5 ms | 1.5 / 4.2 ms |
+| RTX 4070 | 100, 5 of them lamps | 4.2 / 7.2 ms | 2.1 / 4.5 ms |
+| Software (SwiftShader) | 8 | 1050 ms | 260 ms |
+| Software (SwiftShader) | 100, 5 of them lamps | 3100 ms | 360 ms |
+
+The software values come from 2 to 15 frames, so they are rough.
+
+**Surprises and dead ends:**
+
+- Half-size passes must read depth at pixel centres. Otherwise rounding draws stripes on walls.
+- `capturePng` works with these passes. With a selection it redraws without the lines, so that picture isn't refined.
+- Opening the 3D view resets steep camera angles. Tests must wait for the first picture before setting a pose.
+- `e2e/lighting.spec.ts` starts its own Vite server, so that it can edit the project through `@/core`.
+
+**Not done or not tested:**
+
+- **60 fps on integrated graphics is unmeasured**: the development computer has none. Standard may be too slow there.
+- Quality isn't remembered after a reload, and nothing chooses it automatically.
+- The calculated light ignores furniture; only soft darkening and real shadows ground it.
+- Seen from above, wall tops between rooms of different heights have jagged shading.
+- Lamps can leave a very thin bright line where furniture meets the floor.
+- Imported models and metal were not looked at. Only Chromium was tried.
 
 ### D. storage
 
