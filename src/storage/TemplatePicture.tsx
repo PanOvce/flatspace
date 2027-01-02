@@ -4,9 +4,9 @@ import { draw, type Template } from './templates'
 
 const SPACE = 200
 
-/** The walls of a template from above, with gaps for its doors and windows. */
+/** A template from above: walls with gaps for doors and windows, and what stands on the floor. */
 function TemplatePicture({ template }: { template: Template }) {
-  const [{ nodes, walls, openings }] = useState(() => {
+  const [{ nodes, walls, openings, items }] = useState(() => {
     const level = emptyLevel()
     draw(level, emptyProject(), template)
     return level
@@ -20,6 +20,22 @@ function TemplatePicture({ template }: { template: Template }) {
       aria-hidden="true"
       className="h-14 w-full"
     >
+      {Object.entries(items).map(
+        ([id, { position, rotationY, size }]) =>
+          position.y < 50 &&
+          size.y > 50 && (
+            <rect
+              key={id}
+              transform={`translate(${position.x} ${position.z}) rotate(${-rotationY})`}
+              x={-size.x / 2}
+              y={-size.z / 2}
+              width={size.x}
+              height={size.z}
+              rx="60"
+              fill="var(--color-line)"
+            />
+          ),
+      )}
       {Object.entries(walls).map(([id, { from, to }]) => {
         const [a, b] = [nodes[from], nodes[to]]
         if (!a || !b) return null

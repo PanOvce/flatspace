@@ -16,7 +16,8 @@ test.beforeEach(async ({ page }) => {
 test('a template fills the open project and can be undone', async ({ page }) => {
   await card(page).getByRole('button', { name: 'Two-room flat' }).click()
   await expect(card(page)).toHaveCount(0)
-  await expect(plan(page).locator('[data-kind=room]')).toHaveCount(2)
+  await expect(plan(page).locator('[data-kind=room]')).toHaveCount(3)
+  await expect(plan(page).locator('[data-swing]')).toHaveCount(3)
   await expect(button(page, 'Add box')).toBeVisible()
   await expect(button(page, 'Projects, open: Two-room flat')).toBeVisible()
   await button(page, 'Undo').click()

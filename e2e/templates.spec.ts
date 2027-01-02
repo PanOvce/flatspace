@@ -8,7 +8,7 @@ test('start from a template, filter projects and save a 3D picture', async ({ pa
   const panel = page.getByRole('region', { name: 'Projects' })
   await panel.getByText('Start from a template').click()
   await panel.getByRole('button', { name: 'Two-room flat', exact: true }).click()
-  await expect(page.locator('[data-kind=room]')).toHaveCount(2)
+  await expect(page.locator('[data-kind=room]')).toHaveCount(3)
   await panel.getByRole('button', { name: 'Studio', exact: true }).click()
   const search = panel.getByRole('searchbox')
   await search.fill('nothing matches')

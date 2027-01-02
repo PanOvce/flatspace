@@ -127,7 +127,8 @@ test('another project is opened while a tool is half-finished', async ({ page })
   await showProjects(page)
   await panel(page).getByRole('button', { name: 'Studio' }).first().click()
   await expect(panel(page).locator('li[aria-current]')).toContainText('Studio')
-  await expect(kinds(page, 'item')).toHaveCount(0)
+  const furnished = Object.keys(first(before.Studio).items).length
+  await expect(kinds(page, 'item')).toHaveCount(furnished)
   const after = await stored(page)
   expect(after.Studio).toEqual(before.Studio)
   expect(Object.keys(first(after['Empty rectangle']).items)).toHaveLength(1)
@@ -201,6 +202,7 @@ test('a damaged file changes nothing and the next one still opens', async ({ pag
   await button(page, 'Add sofa').click()
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()
   const before = await stored(page)
+  const items = Object.keys(first(before['Two-room flat']).items).length
   const download = page.waitForEvent('download')
   await showProjects(page)
   await panel(page).getByRole('button', { name: 'Export', exact: true }).click()
@@ -223,14 +225,14 @@ test('a damaged file changes nothing and the next one still opens', async ({ pag
     )
   }
   expect(await stored(page)).toEqual(before)
-  await expect(kinds(page, 'item')).toHaveCount(1)
+  await expect(kinds(page, 'item')).toHaveCount(items)
   // Still in the middle of the same work.
   await expect(button(page, 'Wall')).toHaveAttribute('aria-pressed', 'true')
   await expect(button(page, 'Undo')).toBeEnabled()
 
   await input.setInputFiles({ name: 'flat.flatspace', mimeType: '', buffer: good })
   await expect(panel(page).getByRole('listitem')).toHaveCount(2)
-  await expect(kinds(page, 'item')).toHaveCount(1)
+  await expect(kinds(page, 'item')).toHaveCount(items)
   await expect(button(page, 'Undo')).toBeDisabled()
 })
 
@@ -239,7 +241,8 @@ test('deleting a wall can be undone with everything that depended on it', async 
   await template(page, 'Two-room flat')
   const name = 'Two-room flat'
   const level = async () => first((await stored(page))[name])
-  const { walls, nodes, rooms, openings } = await level()
+  const { walls, nodes, rooms, openings, items } = await level()
+  const count = Object.keys(items).length + 2
   // The wall between the rooms is in both of them.
   const shared = Object.keys(walls).find(
     (id) =>
@@ -263,17 +266,17 @@ test('deleting a wall can be undone with everything that depended on it', async 
   await button(page, 'Add print “Red horizon”').click()
   await showFurnish(page, 'Lamps')
   await button(page, 'Add ceiling lamp').click()
-  await expect(kinds(page, 'item')).toHaveCount(2)
+  await expect(kinds(page, 'item')).toHaveCount(count)
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()
   const before = await level()
 
   await page.keyboard.press('Escape')
   await clickPlan(page, at(0.1))
   await page.keyboard.press('Delete')
-  await expect(kinds(page, 'room')).toHaveCount(1)
+  await expect(kinds(page, 'room')).toHaveCount(Object.keys(rooms).length - 1)
   const without = await level()
   expect(Object.values(without.openings).filter(({ wallId }) => wallId === shared)).toEqual([])
-  expect(Object.keys(without.items)).toHaveLength(2)
+  expect(Object.keys(without.items)).toHaveLength(count)
   for (const item of Object.values(without.items))
     if (item.attachedTo?.kind === 'ceiling')
       expect(Object.keys(without.rooms)).toContain(item.attachedTo.roomId)
