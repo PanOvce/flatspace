@@ -110,7 +110,14 @@ const level = z.object({
   columns: z.record(id, column),
   items: z.record(id, item),
   underlay: z
-    .object({ assetId: id, mmPerPixel: length, rotation: z.number(), offset: point })
+    .object({
+      assetId: id,
+      mmPerPixel: length,
+      rotation: z.number(),
+      offset: point,
+      hidden: z.boolean().optional(),
+      opacity: z.number().positive().max(1).optional(),
+    })
     .optional(),
 })
 

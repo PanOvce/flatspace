@@ -171,7 +171,7 @@ export function AdjustLayer({ mmPerPixel }: PlanLayerProps) {
   const { on } = useStore(adjusting)
   const { underlay } = useLevel()
   const size = usePictureSize(on ? underlay?.assetId : undefined)
-  const missing = !underlay
+  const missing = !underlay || !!underlay.hidden
   useEffect(() => {
     if (missing) stop()
   }, [missing])
@@ -185,6 +185,6 @@ export function AdjustLayer({ mmPerPixel }: PlanLayerProps) {
       stop()
     }
   }, [])
-  if (!on || !underlay || !size) return null
+  if (!on || missing || !size) return null
   return <Adjust underlay={underlay} size={size} mmPerPixel={mmPerPixel} />
 }
