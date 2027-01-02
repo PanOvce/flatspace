@@ -5,7 +5,9 @@ export default defineModule({
   setup({ registries }) {
     registries.panels.add({
       id: 'kitchen-builder.panel',
-      order: 34,
+      order: 5,
+      place: 'furnish',
+      shelf: 'kitchen',
       label: 'kitchen-builder:title',
       Panel: Builder,
     })

@@ -38,7 +38,7 @@ export function DefaultsPanel() {
         max={2000}
         onSave={(value) => setDefault('wallThickness', value)}
       />
-      <p className="text-black/60 text-xs">{t('editor2d:defaultsHint')}</p>
+      <p className="text-dim text-xs">{t('editor2d:defaultsHint')}</p>
     </Fields>
   )
 }

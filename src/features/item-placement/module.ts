@@ -1,6 +1,6 @@
-﻿import { defineModule } from '@/contracts'
+import { defineModule } from '@/contracts'
 import { Plan } from './Plan'
-import { Rotation, rotate } from './rotate'
+import { Feedback, Rotation, rotate } from './rotate'
 import { Scene } from './Scene'
 
 export default defineModule({
@@ -11,9 +11,12 @@ export default defineModule({
     registries.panels.add({
       id: 'item-placement.turn',
       order: 14,
+      place: 'selection',
       label: 'item-placement:panel',
+      visible: ({ selection }) => selection.length === 1 && selection[0]?.kind === 'item',
       Panel: Rotation,
     })
+    registries.overlays.add({ id: 'item-placement.feedback', Overlay: Feedback })
     registries.actions.add({
       id: 'item-placement.rotate',
       label: 'item-placement:rotate',

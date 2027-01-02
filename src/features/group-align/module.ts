@@ -8,11 +8,16 @@ export default defineModule({
   setup({ registries }) {
     registries.panels.add({
       id: 'group-align.panel',
-      order: 13,
+      order: 5,
+      place: 'selection',
       label: 'group-align:title',
       Panel,
-      visible: ({ selection }, project) =>
-        selection.some((s) => s.kind === 'item' && activeLevel(project).items[s.id]),
+      // One item has nothing to align to. In a group it can still be taken out.
+      visible: ({ selection }, project) => {
+        const { items } = activeLevel(project)
+        const picked = selection.flatMap((s) => (s.kind === 'item' && items[s.id]) || [])
+        return picked.length > 1 || !!picked[0]?.groupId
+      },
     })
     for (const action of ['group', 'ungroup'] as const) {
       registries.actions.add({

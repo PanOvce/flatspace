@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Input } from '@/ui/controls'
 import { formatNumber, parseAngle } from './lengths'
 
 /** Saves on Enter and when it loses focus. */
@@ -23,10 +24,10 @@ export function AngleInput({
   return (
     <label className="flex items-center gap-2">
       <span className="flex-1">{label}</span>
-      <input
+      <Input
         inputMode="decimal"
         autoComplete="off"
-        className={`w-18 rounded-lg px-2 py-1 text-right tabular-nums ${valid ? 'bg-black/5' : 'bg-[#f8dccf]'}`}
+        className="w-18 text-right tabular-nums"
         value={draft ?? formatNumber(value, i18n.language, 2)}
         disabled={disabled}
         aria-invalid={!valid}
@@ -38,7 +39,7 @@ export function AngleInput({
         }}
         onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
       />
-      <span className="text-black/60">°</span>
+      <span className="text-dim">°</span>
     </label>
   )
 }

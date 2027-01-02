@@ -1,7 +1,7 @@
 import { useStore } from 'zustand'
 import type { Id, Item, PlanLayerProps } from '@/contracts'
 import { registries, selectable, useIsSelected, useLevel } from '@/core'
-import { HIGHLIGHT, INK } from '../drawing'
+import { HIGHLIGHT, INK, WARNING } from '../drawing'
 import { interaction } from '../interaction'
 
 function ItemSymbol({ id, item, mmPerPixel }: PlanLayerProps & { id: Id; item: Item }) {
@@ -18,7 +18,7 @@ function ItemSymbol({ id, item, mmPerPixel }: PlanLayerProps & { id: Id; item: I
       {...selectable('item', id)}
       // SVG turns clockwise, the document counter-clockwise.
       transform={`translate(${item.position.x} ${item.position.z}) rotate(${-item.rotationY})`}
-      stroke={selected || overlapped ? HIGHLIGHT : INK}
+      stroke={overlapped ? WARNING : selected ? HIGHLIGHT : INK}
       strokeWidth={(selected || overlapped ? 2.5 : 1) * mmPerPixel}
       strokeDasharray={overlapped ? `${6 * mmPerPixel} ${4 * mmPerPixel}` : undefined}
       pointerEvents={dragged ? 'none' : undefined}

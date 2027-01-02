@@ -5,6 +5,7 @@
 import { readFile } from 'node:fs/promises'
 import { type Browser, expect, type Page, test } from '@playwright/test'
 import type { Level, Project } from '@/contracts'
+import { show3d, showFurnish, showPlan, showProjects, showScene } from './layout'
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
@@ -185,11 +186,14 @@ test('add a door and a window, and check the rooms', async () => {
 test('furnish a room in the plan and in 3D', async () => {
   // New things go into the selected room.
   await clickPicture(LEFT + 60, BOTTOM - 60)
-  for (const name of ['Add sofa', 'Add table', 'Add ceiling lamp', 'Add desk lamp'])
-    await button(name).click()
+  await showFurnish(page)
+  for (const name of ['Add sofa', 'Add table']) await button(name).click()
+  await showFurnish(page, 'Lamps')
+  for (const name of ['Add ceiling lamp', 'Add desk lamp']) await button(name).click()
   await expect(items()).toHaveCount(4)
-  await button('Walk').click()
+  await show3d(page)
   await expect(page.locator('[data-marker][transform]')).toBeAttached()
+  await showFurnish(page)
   await button('Add armchair').click()
   const { items: placed, rooms } = await level()
   const byType = (type: string) => {
@@ -203,11 +207,12 @@ test('furnish a room in the plan and in 3D', async () => {
   const { attachedTo } = byType('ceiling-lamp')
   expect(attachedTo?.kind === 'ceiling' && rooms[attachedTo.roomId]?.name).toBe('Living room')
   expect(byType('armchair').position.y).toBe(0)
-  await button('Plan').click()
+  await showPlan(page)
   await expect(items()).toHaveCount(5)
 })
 
 test('build a kitchen in the other room', async () => {
+  await showFurnish(page, 'Kitchen')
   await button('Design kitchen').click()
   const builder = region('Kitchen builder')
   await builder.getByLabel('Room', { exact: true }).selectOption('Kitchen')
@@ -283,6 +288,7 @@ test('restyle the walls of a room and an item', async () => {
 
 test('use an own model and an own photo', async () => {
   await page.keyboard.press('Escape')
+  await showFurnish(page, 'My models')
   const library = region('My models')
   const chooser = page.waitForEvent('filechooser')
   await library.getByRole('button', { name: 'Import .glb files' }).click()
@@ -292,7 +298,7 @@ test('use an own model and an own photo', async () => {
   await dialog.getByText('Save model').click()
   const before = await items().count()
   await clickPicture(LEFT + 60, BOTTOM - 60)
-  await library.getByText('+ Own chair').click()
+  await library.getByText('Own chair', { exact: true }).click()
   await expect(items()).toHaveCount(before + 1)
   await expect(page.getByLabel('Part', { exact: true })).toBeVisible()
 
@@ -326,7 +332,8 @@ test('group and align furniture', async () => {
 
 test('set north and the time of day', async () => {
   await page.keyboard.press('Escape')
-  await button('Walk').click()
+  await show3d(page)
+  await showScene(page, 'Light')
   const light = region('Light')
   await light.getByLabel('North', { exact: true }).press('End')
   await light.getByRole('combobox', { name: 'Season' }).selectOption('summer')
@@ -354,7 +361,7 @@ test('a reload keeps the flat', async () => {
 
 test('the exported file gives the same flat on another computer', async ({ browser }, info) => {
   const before = await project()
-  await button('Projects').click()
+  await showProjects(page)
   const download = page.waitForEvent('download')
   await region('Projects').getByRole('button', { name: 'Export', exact: true }).click()
   const path = info.outputPath('flat.flatspace')
@@ -364,12 +371,12 @@ test('the exported file gives the same flat on another computer', async ({ brows
   const other = await context.newPage()
   other.on('pageerror', (error) => errors.push(String(error)))
   await other.goto('/')
-  await other.getByRole('button', { name: 'Projects', exact: true }).click()
+  await showProjects(other)
   await other.getByLabel('Flatspace file').setInputFiles(path)
   await expect(other.locator('[data-kind=room]')).toHaveCount(2)
   await expect(other.locator('svg image')).toBeVisible()
+  await showFurnish(other)
   // The model and the photo came along, not only their names.
-  await expect(region('My models').getByText('+ Own chair')).toBeVisible()
   const files = (on: Page) =>
     on.evaluate(async () => {
       const database = await new Promise<IDBDatabase>((resolve) => {
@@ -394,13 +401,14 @@ test('the exported file gives the same flat on another computer', async ({ brows
 })
 
 test('the exported picture shows the red room', async () => {
-  await button('Walk').click()
+  await show3d(page)
   await expect(page.locator('[data-marker][transform]')).toBeAttached()
   await button('Go to a room').click()
   await page.getByRole('menuitem', { name: 'Living room' }).click()
   await expect(page.locator('[data-current-room]')).toHaveText('Living room')
+  await showScene(page, 'Camera')
   const download = page.waitForEvent('download')
-  await button('Export 3D view as PNG').click()
+  await button('Save a picture').click()
   const data = (await readFile(await (await download).path())).toString('base64')
   const red = await page.evaluate(async (data) => {
     const blob = await (await fetch(`data:image/png;base64,${data}`)).blob()

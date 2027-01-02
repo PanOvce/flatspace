@@ -152,7 +152,7 @@ function Overlay({ mmPerPixel }: PlanLayerProps) {
   )
 }
 
-export type WallToolOptions = Pick<Tool, 'id' | 'order' | 'label' | 'shortcut'> & {
+export type WallToolOptions = Pick<Tool, 'id' | 'order' | 'label' | 'shortcut' | 'icon'> & {
   /** Only for walls that don't reach the ceiling. */
   height?: number
 }

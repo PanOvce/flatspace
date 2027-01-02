@@ -134,7 +134,7 @@ export function WallPanel() {
           onSave={(height) => edit((wall) => void Object.assign(wall, { height }))}
         />
       ) : (
-        <p className="text-black/60">{t('editor2d:fullHeight')}</p>
+        <p className="text-dim">{t('editor2d:fullHeight')}</p>
       )}
       <DeleteButton />
     </Fields>

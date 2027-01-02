@@ -38,13 +38,20 @@ export default defineModule({
     const label = (name: string) => `editor2d:tools.${name}`
     tools.add(selectTool)
     tools.add(
-      createWallTool({ id: 'editor2d.wall', order: 10, label: label('wall'), shortcut: 'w' }),
+      createWallTool({
+        id: 'editor2d.wall',
+        order: 10,
+        label: label('wall'),
+        icon: 'wall',
+        shortcut: 'w',
+      }),
     )
     tools.add(
       createWallTool({
         id: 'editor2d.low-wall',
         order: 12,
         label: label('lowWall'),
+        icon: 'low-wall',
         shortcut: 'h',
         height: LOW_WALL,
       }),
@@ -54,6 +61,7 @@ export default defineModule({
         id: 'editor2d.door',
         order: 20,
         label: label('door'),
+        icon: 'door',
         shortcut: 'd',
       }),
     )
@@ -62,6 +70,7 @@ export default defineModule({
         id: 'editor2d.window',
         order: 21,
         label: label('window'),
+        icon: 'window',
         shortcut: 'n',
       }),
     )
@@ -70,6 +79,7 @@ export default defineModule({
         id: 'editor2d.opening',
         order: 22,
         label: label('opening'),
+        icon: 'opening',
         shortcut: 'o',
       }),
     )
@@ -85,6 +95,7 @@ export default defineModule({
       panels.add({
         id: `editor2d.${kind}`,
         order: 10,
+        place: 'selection',
         label: `editor2d:panels.${kind}`,
         visible: ({ mode, selection }) =>
           mode === 'plan' &&
@@ -96,8 +107,9 @@ export default defineModule({
     panels.add({
       id: 'editor2d.defaults',
       order: 40,
+      place: 'build',
       label: 'editor2d:panels.defaults',
-      visible: ({ mode, selection }) => mode === 'plan' && !selection.length,
+      visible: ({ mode }) => mode === 'plan',
       Panel: DefaultsPanel,
     })
 

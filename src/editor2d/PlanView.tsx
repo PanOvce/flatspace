@@ -1,4 +1,5 @@
 import {
+  type ComponentProps,
   type PointerEvent as ReactPointerEvent,
   useEffect,
   useLayoutEffect,
@@ -19,7 +20,7 @@ import {
   useProject,
   useRegistry,
 } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Icon } from '@/ui/controls'
 import { currentLevel } from './current'
 import { deleteSelection } from './delete-selection'
 import { distance, middle } from './math'
@@ -169,24 +170,30 @@ function ViewControls() {
     const { size } = viewport.getState()
     if (size) zoomAt({ x: size.width / 2, y: size.height / 2 }, factor)
   }
-  const button = (name: string, text: string, onClick: () => void, active?: boolean) => (
+  const button = (
+    name: string,
+    icon: ComponentProps<typeof Icon>['name'],
+    onClick: () => void,
+    active?: boolean,
+  ) => (
     <Button
       aria-label={t(`editor2d:view.${name}`)}
       title={t(`editor2d:view.${name}`)}
       active={active}
+      className="px-2!"
       onClick={onClick}
     >
-      {text}
+      <Icon name={icon} />
     </Button>
   )
   return (
-    <div className="absolute bottom-4 left-4 flex gap-1 rounded-2xl bg-[#fffef9]/95 p-1.5 shadow-black/10 shadow-lg">
-      {button('out', '−', () => zoom(ZOOM_STEP))}
-      {button('in', '+', () => zoom(1 / ZOOM_STEP))}
-      {button('fit', '⤢', () => fitView(currentLevel()))}
+    <div className="absolute bottom-4 left-(--view-left) flex gap-1 rounded-2xl bg-panel p-1.5 shadow-black/10 shadow-lg">
+      {button('out', 'minus', () => zoom(ZOOM_STEP))}
+      {button('in', 'plus', () => zoom(1 / ZOOM_STEP))}
+      {button('fit', 'fit', () => fitView(currentLevel()))}
       {button(
         'dimensions',
-        '↔',
+        'dimensions',
         () => viewport.setState(({ dimensions: shown }) => ({ dimensions: !shown })),
         dimensions,
       )}
@@ -320,7 +327,7 @@ export function PlanView() {
         ref={svg}
         role="application"
         aria-label={t('editor2d:plan')}
-        className="h-full w-full touch-none select-none bg-[#f3f1eb]"
+        className="h-full w-full touch-none select-none bg-canvas"
         style={{ cursor: panning ? 'grabbing' : space.held ? 'grab' : tool?.cursor }}
         viewBox={`${x} ${y} ${size.width * mmPerPixel || 1} ${size.height * mmPerPixel || 1}`}
         onContextMenu={(event) => event.preventDefault()}
@@ -339,7 +346,7 @@ export function PlanView() {
       </svg>
       <ViewControls />
       {i18n.exists(hint) && (
-        <p className="-translate-x-1/2 pointer-events-none absolute bottom-14 left-1/2 whitespace-nowrap rounded-xl bg-[#fffef9]/95 px-4 py-2 text-xs shadow-black/10 shadow-lg">
+        <p className="-translate-x-1/2 fs-hint pointer-events-none absolute bottom-18 left-1/2 whitespace-nowrap rounded-xl bg-panel px-4 py-2 text-xs shadow-black/10 shadow-lg">
           {t(hint)}
         </p>
       )}

@@ -19,14 +19,6 @@ export class ProjectFileError extends Error {
   }
 }
 
-/** The 3D view isn't ready, or the browser made no picture of it. */
-export class PictureError extends Error {
-  constructor(cause: unknown) {
-    super('No picture of the 3D view', { cause })
-    this.name = 'PictureError'
-  }
-}
-
 export type Problem = 'full' | 'failed'
 
 /** Dexie wraps the browser's own error, sometimes more than once. */
@@ -41,6 +33,5 @@ export function problemOf(error: unknown): Problem {
 export function explain(error: unknown): string {
   if (error instanceof ProjectFileError) return `storage:file.${error.reason}`
   if (error instanceof ProjectFormatError) return `storage:project.${error.reason}`
-  if (error instanceof PictureError) return 'storage:pngFailed'
   return `storage:problem.${problemOf(error)}`
 }

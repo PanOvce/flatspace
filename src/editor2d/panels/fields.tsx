@@ -1,11 +1,9 @@
 /** Input fields for the properties panels. They save on Enter and when they lose focus. */
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/ui/controls'
+import { Button, Input } from '@/ui/controls'
 import { deleteSelection } from '../delete-selection'
 import { formatLength, formatNumber, parseAngle, parseLength } from '../lengths'
-
-const BOX = 'rounded-lg bg-black/5 px-2 py-1 outline-offset-1 focus-visible:outline-2'
 
 type ValueProps = {
   label: string
@@ -48,12 +46,12 @@ function ValueField({
       <label htmlFor={id} className="min-w-0 flex-1">
         {label}
       </label>
-      <input
+      <Input
         ref={input}
         id={id}
         inputMode="decimal"
         autoComplete="off"
-        className={`${BOX} w-18 text-right tabular-nums ${valid ? 'outline-[#25342f]' : 'bg-[#f8dccf] outline-[#dc5327]'}`}
+        className="w-18 text-right tabular-nums"
         value={draft ?? shown}
         placeholder={value === undefined ? t('editor2d:mixed') : undefined}
         aria-invalid={!valid}
@@ -69,7 +67,7 @@ function ValueField({
           if (event.key === 'Escape') setDraft(undefined)
         }}
       />
-      <span className="w-6 text-black/60">{unit}</span>
+      <span className="w-6 text-dim">{unit}</span>
     </div>
   )
 }

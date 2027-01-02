@@ -1,7 +1,9 @@
-﻿import { expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { showFurnish } from './layout'
 
 test('a project can reuse a colour and a photo on a box', async ({ page }) => {
   await page.goto('/')
+  await showFurnish(page)
   await page.getByRole('button', { name: 'Add box' }).click()
   const finish = page.getByLabel('Finish', { exact: true })
   await finish.selectOption('materials.oak')

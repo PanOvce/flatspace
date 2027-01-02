@@ -15,8 +15,6 @@ import { changedAround, newUnderlay } from './underlay'
 
 type Problem = string | undefined
 
-const MAIN = 'bg-[#25342f]! text-white'
-
 const describe = (error: unknown): string => {
   console.error(error)
   return `plan-import:problems.${error instanceof PlanFileError ? error.problem : 'other'}`
@@ -41,10 +39,10 @@ function Frame({
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-[#202520]/50" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 flex h-[min(92dvh,56rem)] w-[min(95vw,68rem)] flex-col gap-3 rounded-2xl bg-[#fffef9] p-5 text-[#242b28] text-sm shadow-2xl outline-none"
+          className="-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 flex h-[min(92dvh,56rem)] w-[min(95vw,68rem)] flex-col gap-3 rounded-2xl bg-panel p-5 text-ink text-sm shadow-2xl outline-none"
           // A click beside the dialog must not throw the work away.
           onInteractOutside={(event) => event.preventDefault()}
           // The shortcuts of the page, such as undo, must not reach the project behind the dialog.
@@ -56,7 +54,7 @@ function Frame({
           </div>
           {children}
           {problem && (
-            <p role="alert" className="rounded-lg bg-[#f8dccf] px-3 py-2">
+            <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2">
               {t(problem)}
             </p>
           )}
@@ -181,12 +179,12 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
     <Frame
       title={t('plan-import:dialog')}
       steps={
-        <ol className="flex gap-4 text-black/60">
+        <ol className="flex gap-4 text-dim">
           {steps.map((name) => (
             <li
               key={name}
               aria-current={name === step ? 'step' : undefined}
-              className={name === step ? 'font-semibold text-[#b83f18]' : ''}
+              className={name === step ? 'font-semibold text-accent-strong' : ''}
             >
               {t(`plan-import:steps.${name}`)}
             </li>
@@ -204,7 +202,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
           )}
           {step === 'scale' ? (
             <Button
-              className={MAIN}
+              look="main"
               disabled={busy || !work || !mmPerPixel(work.preparation)}
               onClick={finish}
             >
@@ -212,7 +210,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
             </Button>
           ) : (
             <Button
-              className={MAIN}
+              look="main"
               // On the first step only after going back: the file is still there.
               disabled={busy || (!work && !(step === 'file' && pdf))}
               onClick={() => go(1)}
@@ -261,7 +259,7 @@ export function RescaleDialog({ assetId, onClose }: { assetId: string; onClose: 
       onClose={onClose}
       buttons={
         <Button
-          className={MAIN}
+          look="main"
           disabled={!scale}
           onClick={() => {
             const [a, b] = work?.preparation.points ?? []
@@ -278,7 +276,7 @@ export function RescaleDialog({ assetId, onClose }: { assetId: string; onClose: 
         </Button>
       }
     >
-      <p className="text-black/70">{t('plan-import:rescaleHint')}</p>
+      <p className="text-dim">{t('plan-import:rescaleHint')}</p>
       {work ? (
         <ScaleStep
           {...work}

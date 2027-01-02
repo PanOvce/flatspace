@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useStore } from 'zustand'
 import type { Id, PlanLayerProps, Point } from '@/contracts'
-import { service, useLevel } from '@/core'
+import { SELECT_TOOL, service, useEditor, useLevel } from '@/core'
 import { viewport } from '../plan-view'
 
+/** Only while something is drawn. Otherwise the background is plain. */
 export function GridLayer({ mmPerPixel }: PlanLayerProps) {
   const origin = useStore(viewport, (state) => state.origin)
+  const drawing = useEditor((state) => state.toolId !== SELECT_TOOL)
+  if (!drawing) return null
   // Metres, and tenths of a metre once they are far enough apart.
   const fine = mmPerPixel < 12
   return (
@@ -17,11 +20,16 @@ export function GridLayer({ mmPerPixel }: PlanLayerProps) {
               { length: 9 },
               (_, i) => `M${(i + 1) * 100} 0V1000M0 ${(i + 1) * 100}H1000`,
             ).join('')}
-            stroke="#e9e6dd"
+            stroke="var(--color-grid)"
             strokeWidth={mmPerPixel}
           />
         )}
-        <path d="M1000 0H0V1000" fill="none" stroke="#d5d0c4" strokeWidth={1.5 * mmPerPixel} />
+        <path
+          d="M1000 0H0V1000"
+          fill="none"
+          stroke="var(--color-grid-strong)"
+          strokeWidth={1.5 * mmPerPixel}
+        />
       </pattern>
       <rect
         x={origin?.x}

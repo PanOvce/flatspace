@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
+import { projectMenu, show3d, showFurnish, showProjects, showScene } from './layout'
 
 const plan = (page: Page) => page.getByRole('application', { name: 'Floor plan' })
 const boxes = (page: Page) => plan(page).locator('[data-kind=item]')
@@ -7,9 +8,10 @@ const panel = (page: Page) => page.getByRole('region', { name: 'Projects' })
 const rows = (page: Page) => panel(page).getByRole('listitem')
 const openRow = (page: Page) => panel(page).locator('li[aria-current]')
 const saved = (page: Page) => expect(page.getByText('Saved', { exact: true })).toBeVisible()
-const showProjects = (page: Page) =>
-  page.getByRole('button', { name: 'Projects', exact: true }).click()
-const addBox = (page: Page) => page.getByRole('button', { name: 'Add box' }).click()
+async function addBox(page: Page) {
+  await showFurnish(page)
+  await page.getByRole('button', { name: 'Add box' }).click()
+}
 
 async function choose(page: Page, project: string, action: string) {
   await panel(page)
@@ -87,6 +89,7 @@ test('switch between projects, rename, duplicate and delete', async ({ page }, i
   await expect(boxes(page)).toHaveCount(2)
 
   // At once, so the last change is still waiting to be saved.
+  await showProjects(page)
   await panel(page).getByRole('button', { name: 'First' }).first().click()
   await expect(openRow(page)).toContainText('First')
   await expect(boxes(page)).toHaveCount(1)
@@ -230,16 +233,13 @@ test('a project of the first published version still opens', async ({ page }) =>
   await expect(boxes(page)).toHaveCount(2)
 })
 
-test('on a narrow screen the list is a panel and covers no other button', async ({ page }) => {
+test('on a narrow screen the project menu covers no other button', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
   await page.goto('/')
-  await expect(panel(page).getByRole('button', { name: 'New' })).toBeAttached()
-  await expect(page.getByRole('button', { name: 'Projects', exact: true })).toHaveCount(0)
-  // Checks that nothing lies on top of it, without opening the 3D view.
-  await page.getByRole('button', { name: 'Walk' }).click({ trial: true })
-  await page.setViewportSize({ width: 720, height: 640 })
-  await expect(page.getByRole('button', { name: 'Projects', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Fly' }).click({ trial: true })
+  await expect(projectMenu(page)).toBeInViewport({ ratio: 1 })
+  await page.getByRole('button', { name: '3D', exact: true }).click({ trial: true })
+  await showProjects(page)
+  await expect(panel(page).getByRole('button', { name: 'New' })).toBeInViewport({ ratio: 1 })
 })
 
 test('a picture of the 3D view that is still loading says so', async ({ page }) => {
@@ -252,9 +252,9 @@ test('a picture of the 3D view that is still loading says so', async ({ page }) 
     await route.continue()
   })
   await page.goto('/?sample=rectangle')
-  await showProjects(page)
-  await page.getByRole('button', { name: 'Walk', exact: true }).click()
-  await panel(page).getByRole('button', { name: 'Export 3D view as PNG' }).click()
+  await show3d(page)
+  await showScene(page, 'Camera')
+  await page.getByRole('button', { name: 'Save a picture' }).click()
   await expect(page.getByText("The 3D view isn't ready for a picture yet")).toBeVisible()
   await expect(page.getByText(/could not be stored/)).toHaveCount(0)
   release()
@@ -262,6 +262,6 @@ test('a picture of the 3D view that is still loading says so', async ({ page }) 
   // The camera is placed once the view can draw.
   await expect(page.locator('[data-marker][transform]')).toHaveCount(1)
   const download = page.waitForEvent('download')
-  await panel(page).getByRole('button', { name: 'Export 3D view as PNG' }).click()
+  await page.getByRole('button', { name: 'Save a picture' }).click()
   expect((await download).suggestedFilename()).toBe('flatspace.png')
 })

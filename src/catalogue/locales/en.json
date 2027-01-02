@@ -1,6 +1,7 @@
 {
   "title": "Items",
   "properties": "Properties",
+  "hint": "Click to add, or drag into the flat.",
   "addItem": "Add {{item}}",
   "duplicate": "Duplicate",
   "delete": "Delete",
@@ -83,7 +84,7 @@
     "elevation": "Above floor",
     "rotation": "Rotation (°)",
     "light": "Light on",
-    "locked": "Locked"
+    "locked": "Lock size and position"
   },
   "edits": {
     "add": "Add item",

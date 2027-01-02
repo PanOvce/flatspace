@@ -4,6 +4,8 @@ test('group, drag one member, align with another box, undo and ungroup', async (
   await page.goto('/?sample=rectangle')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   const plan = page.getByRole('application', { name: 'Floor plan' })
+  // One item alone has nothing to align to.
+  await expect(page.getByRole('region', { name: 'Group and align' })).toHaveCount(0)
   for (const [x, y] of [
     [350, 280],
     [520, 280],
@@ -34,6 +36,6 @@ test('group, drag one member, align with another box, undo and ungroup', async (
   await expect(c).toHaveAttribute('transform', old ?? '')
   await b.click()
   await page.keyboard.press('ControlOrMeta+Shift+g')
-  await expect(button('Ungroup')).toBeDisabled()
+  await expect(button('Ungroup')).toHaveCount(0)
   await expect(button('Pick whole group')).toHaveCount(0)
 })

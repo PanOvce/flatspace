@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { expect, type Page, test } from '@playwright/test'
 import { strToU8, zipSync } from 'fflate'
+import { show3d, showBuild, showProjects } from './layout'
 
 const plan = (page: Page) => page.getByRole('application', { name: 'Floor plan' })
 const walls = (page: Page) => plan(page).locator('[data-kind=wall]')
@@ -92,14 +93,14 @@ async function open(page: Page) {
     'manifest.json': strToU8(JSON.stringify(manifest)),
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Projects', exact: true }).click()
+  await showProjects(page)
   await page.getByLabel('Flatspace file').setInputFiles({
     name: 'awkward.flatspace',
     mimeType: 'application/zip',
     buffer: Buffer.from(file),
   })
   await expect(walls(page)).toHaveCount(9)
-  await page.getByRole('button', { name: 'Projects', exact: true }).click()
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Zoom to fit' }).click()
 }
 
@@ -129,6 +130,7 @@ test('a flat with stubs and a nearly split room opens, and its window stays visi
   await page.screenshot({ path: info.outputPath('plan.png') })
 
   // A wall that ends beside the window, but whose thickness covers 20 mm of it.
+  await showBuild(page)
   await page.getByRole('button', { name: 'Wall', exact: true }).click()
   for (const [x, y] of [
     [6000, 2000],
@@ -146,7 +148,7 @@ test('a flat with stubs and a nearly split room opens, and its window stays visi
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(windowBox(page)).toHaveAttribute('x', '960')
 
-  await page.getByRole('button', { name: 'Walk' }).click()
+  await show3d(page)
   await expect(page.locator('[data-marker][transform]')).toHaveCount(1)
   await page.waitForTimeout(1000)
   await page.screenshot({ path: info.outputPath('walk.png') })

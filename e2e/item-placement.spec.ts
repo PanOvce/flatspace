@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { show3d, showFurnish, showPlan } from './layout'
 
 test.beforeEach(({ page }) => {
   page.on('pageerror', (error) => {
@@ -33,6 +34,7 @@ test('drag from Items, turn on the plan and undo each gesture', async ({ page })
 
 test('drag a reviewed GLB into the plan and the 3D view', async ({ page }) => {
   await page.goto('/?sample=rectangle')
+  await showFurnish(page, 'My models')
   const library = page.getByRole('region', { name: 'My models' })
   const chooser = page.waitForEvent('filechooser')
   await library.getByRole('button', { name: 'Import .glb files' }).click()
@@ -40,35 +42,35 @@ test('drag a reviewed GLB into the plan and the 3D view', async ({ page }) => {
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Name').fill('Seat')
   await dialog.getByText('Save model').click()
-  const tile = library.getByText('+ Seat')
-  await tile.dragTo(plan(page), { targetPosition: { x: 480, y: 380 } })
+  const tile = library.getByText('Seat', { exact: true })
+  await tile.dragTo(plan(page), { targetPosition: { x: 536, y: 380 } })
   await expect(items(page)).toHaveCount(1)
   await expect(properties(page).getByLabel('Name')).toHaveValue('Seat')
   await page.keyboard.press('r')
   await expect(properties(page).getByLabel('Rotation')).toHaveValue('-15')
-  await page.getByRole('button', { name: 'Walk', exact: true }).click()
+  await show3d(page)
   await expect(page.locator('[data-marker][transform]')).toBeAttached()
   await tile.dragTo(page.locator('canvas'), { targetPosition: { x: 650, y: 660 } })
   // A click after a drag must still pick the original material, even after recolouring.
   const part = page.getByLabel('Part', { exact: true })
-  await part.selectOption('seat')
+  await part.selectOption('frame')
   await expect(async () => {
     await page.mouse.click(650, 650)
-    await expect(part).toHaveValue('frame', { timeout: 500 })
+    await expect(part).toHaveValue('seat', { timeout: 500 })
   }).toPass({ timeout: 10000 })
   const colour = page.getByLabel('Colour code')
   await colour.fill('#123456')
-  await part.selectOption('seat')
+  await part.selectOption('frame')
   await page.mouse.click(650, 650)
-  await expect(part).toHaveValue('frame')
+  await expect(part).toHaveValue('seat')
   await expect(colour).toHaveValue(/123456/)
-  await page.getByRole('button', { name: 'Plan', exact: true }).click()
+  await showPlan(page)
   await expect(items(page)).toHaveCount(2)
 })
 
 test('move and turn in 3D without turning the camera', async ({ page }) => {
   await page.goto('/?sample=rectangle')
-  await page.getByRole('button', { name: 'Walk', exact: true }).click()
+  await show3d(page)
   const marker = page.locator('[data-marker][transform]')
   await expect(marker).toBeAttached()
   const pose = await marker.getAttribute('transform')

@@ -10,7 +10,7 @@ import {
   useLevel,
   useProject,
 } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Select } from '@/ui/controls'
 import { saveQuality } from './quality'
 import { QUALITY } from './settings'
 import { clockTime, daylightRange, type Season, seasons, solarPosition, solarTime } from './solar'
@@ -58,7 +58,7 @@ function SunSlider({
     <label className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="flex justify-between">
         {t(`lighting:${name}`)}
-        <span className="text-black/60 tabular-nums">{display}</span>
+        <span className="text-dim tabular-nums">{display}</span>
       </span>
       <input
         type="range"
@@ -69,7 +69,6 @@ function SunSlider({
         disabled={disabled}
         aria-label={t(`lighting:${name}`)}
         aria-valuetext={name === 'north' ? t('lighting:northValue', { value }) : display}
-        className="accent-[#25342f]"
         // A drag is one undo step, however long it takes. Keys are merged when pressed quickly.
         onPointerDown={() => {
           gesture.current = projectStore.beginGesture('lighting:edit')
@@ -125,8 +124,7 @@ function SunControls() {
       </div>
       <label className="flex items-center justify-between gap-2">
         {t('lighting:season')}
-        <select
-          className="rounded border border-black/20 p-1"
+        <Select
           value={solar?.season ?? ''}
           onChange={(event) => {
             const season = event.target.value as Season
@@ -145,7 +143,7 @@ function SunControls() {
               {t(`lighting:${id}`)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       {/* Stays when the sun is set by hand, so that the sliders below don't move during a drag. */}
       <SunSlider
@@ -158,7 +156,7 @@ function SunControls() {
           if (solar) Object.assign(p.sun, solarPosition(solar.season, v))
         }}
       />
-      <p className="text-xs text-black/60">{t('lighting:hint')}</p>
+      <p className="text-xs text-dim">{t('lighting:hint')}</p>
       {(['elevation', 'direction', 'strength'] as const).map((name) => (
         <SunSlider
           key={name}
@@ -175,6 +173,28 @@ function SunControls() {
   )
 }
 
+export function QualityPanel() {
+  const { t } = useTranslation()
+  const quality = useEditor((state) => state.quality)
+  return (
+    <div className="flex gap-1">
+      {(Object.keys(QUALITY) as Quality[]).map((id) => (
+        <Button
+          key={id}
+          active={id === quality}
+          className="flex-1"
+          onClick={() => {
+            saveQuality(id)
+            editorStore.setState({ quality: id })
+          }}
+        >
+          {t(`lighting:${id}`)}
+        </Button>
+      ))}
+    </div>
+  )
+}
+
 export function LightPanel() {
   const { t } = useTranslation()
   const { items } = useLevel()
@@ -182,25 +202,8 @@ export function LightPanel() {
     ([, item]) =>
       item.source.kind === 'catalogue' && registries.itemTypes.get(item.source.typeId)?.light,
   )
-  const quality = useEditor((state) => state.quality)
   return (
     <div className="flex flex-col gap-3">
-      <fieldset className="flex items-center gap-1">
-        <legend className="mb-1">{t('lighting:quality')}</legend>
-        {(Object.keys(QUALITY) as Quality[]).map((id) => (
-          <Button
-            key={id}
-            active={id === quality}
-            className="flex-1"
-            onClick={() => {
-              saveQuality(id)
-              editorStore.setState({ quality: id })
-            }}
-          >
-            {t(`lighting:${id}`)}
-          </Button>
-        ))}
-      </fieldset>
       <SunControls />
       {lamps.length > 0 && (
         <div className="flex flex-wrap gap-2">

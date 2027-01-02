@@ -4,6 +4,7 @@
  */
 import { expect, type Page, test } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
+import { show3d } from './layout'
 
 test.describe.configure({ mode: 'default', timeout: 120_000 })
 test.use({ viewport: { width: 360, height: 240 } })
@@ -32,7 +33,7 @@ test.beforeAll(async ({ browser }) => {
   // The first visit makes the server prepare packages, which can reload the page.
   const page = await browser.newPage()
   await page.goto(`${address}?sample=rectangle`)
-  await page.getByRole('button', { name: 'Walk' }).click()
+  await show3d(page)
   await page.locator('canvas').waitFor({ timeout: 60_000 })
   await page.waitForTimeout(3000)
   await page.close()

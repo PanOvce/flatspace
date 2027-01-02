@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { projectStore, useLevel } from '@/core'
+import { Input } from '@/ui/controls'
 import { Fields, LengthField, shared } from './fields'
 import { useSelectedIds } from './selected'
 
@@ -14,8 +15,8 @@ export function RoomPanel() {
       {id && room && (
         <label className="flex items-center gap-2">
           {t('editor2d:fields.name')}
-          <input
-            className="min-w-0 flex-1 rounded-lg bg-black/5 px-2 py-1"
+          <Input
+            className="min-w-0 flex-1"
             value={room.name}
             placeholder={t('editor2d:roomName', { number: Object.keys(rooms).indexOf(id) + 1 })}
             onChange={(event) => {

@@ -1,6 +1,6 @@
 import { defineModule } from '@/contracts'
 import { LightingLayer } from './LightingLayer'
-import { LightPanel } from './LightPanel'
+import { LightPanel, QualityPanel } from './LightPanel'
 
 export default defineModule({
   name: 'lighting',
@@ -10,9 +10,18 @@ export default defineModule({
     registries.panels.add({
       id: 'lighting.panel',
       order: 70,
+      place: 'scene',
+      icon: 'sun',
       label: 'lighting:title',
-      visible: ({ mode }) => mode !== 'plan',
       Panel: LightPanel,
+    })
+    registries.panels.add({
+      id: 'lighting.quality',
+      order: 90,
+      place: 'scene',
+      icon: 'quality',
+      label: 'lighting:quality',
+      Panel: QualityPanel,
     })
   },
 })

@@ -37,6 +37,7 @@ export const registries: Registries = {
   sceneLayers: createRegistry('sceneLayers'),
   views: createRegistry('views'),
   panels: createRegistry('panels'),
+  overlays: createRegistry('overlays'),
   actions: createRegistry('actions'),
   itemTypes: createRegistry('itemTypes'),
   materials: createRegistry('materials'),

@@ -41,6 +41,7 @@ export const tapeTool: Tool = {
   id: 'editor2d.tape',
   order: 40,
   label: 'editor2d:tools.tape',
+  icon: 'measure',
   shortcut: 'm',
   cursor: 'crosshair',
   Overlay,

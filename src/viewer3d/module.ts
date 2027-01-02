@@ -21,8 +21,9 @@ export default defineModule({
     registries.panels.add({
       id: 'viewer3d.camera',
       order: 80,
+      place: 'scene',
+      icon: 'camera',
       label: 'viewer3d:camera',
-      visible: ({ mode }) => mode !== 'plan',
       Panel: CameraPanel,
     })
   },

@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Point } from '@/contracts'
-import { Button } from '@/ui/controls'
+import { Button, Icon, Input } from '@/ui/controls'
 import { formatNumber, parseLength } from './lengths'
 import { AngleInput } from './NumberInput'
 import type { Pdf } from './pdf'
@@ -34,9 +34,7 @@ export type StepProps = {
 /** How near the pointer must be to take hold of something, in screen pixels. */
 const REACH = 14
 
-const Hint = ({ children }: { children: string }) => (
-  <p className="text-black/70 text-sm">{children}</p>
-)
+const Hint = ({ children }: { children: string }) => <p className="text-dim text-sm">{children}</p>
 
 // --- choosing a file ---
 
@@ -61,13 +59,13 @@ export function FileStep({ busy, onFile }: { busy: boolean; onFile: (file: File)
   }, [])
   return (
     <label
-      className={`grid min-h-0 flex-1 cursor-pointer place-content-center gap-3 rounded-xl border-2 border-dashed p-8 text-center focus-within:outline-2 focus-within:outline-[#dc5327] ${over ? 'border-[#dc5327] bg-[#f8dccf]' : 'border-black/20 bg-black/3 hover:bg-black/5'}`}
+      className={`grid min-h-0 flex-1 cursor-pointer place-content-center gap-3 rounded-xl border-2 border-dashed p-8 text-center focus-within:outline-2 focus-within:outline-accent ${over ? 'border-accent bg-soft' : 'border-line bg-fill hover:bg-fill'}`}
     >
       <span className="font-medium text-lg">
         {t(busy ? 'plan-import:file.reading' : 'plan-import:file.choose')}
       </span>
-      <span className="text-black/70">{t('plan-import:file.types')}</span>
-      <span className="text-black/70">{t('plan-import:file.private')}</span>
+      <span className="text-dim">{t('plan-import:file.types')}</span>
+      <span className="text-dim">{t('plan-import:file.private')}</span>
       <input
         type="file"
         className="sr-only"
@@ -131,10 +129,10 @@ function Page({
       type="button"
       data-state={state}
       aria-pressed={chosen}
-      className={`flex flex-col items-center gap-2 rounded-xl p-3 outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#dc5327] ${chosen ? 'bg-[#f8dccf]' : 'bg-black/5 hover:bg-black/10'}`}
+      className={`flex flex-col items-center gap-2 rounded-xl p-3 outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent ${chosen ? 'bg-soft' : 'bg-fill hover:bg-fill-strong'}`}
       onClick={onChoose}
     >
-      <span data-page className="grid h-44 w-full place-items-center text-black/60" />
+      <span data-page className="grid h-44 w-full place-items-center text-dim" />
       {t(state === 'failed' ? 'plan-import:page.failed' : 'plan-import:page.number', { number })}
     </button>
   )
@@ -255,7 +253,7 @@ export function CropStep({ picture: { canvas }, preparation: { crop }, onChange 
               >
                 <path
                   d={`M0 0H${size.width}V${size.height}H0ZM${a.x} ${a.y}H${b.x}V${b.y}H${a.x}Z`}
-                  fill="#202520"
+                  fill="var(--color-ink)"
                   fillOpacity="0.45"
                   fillRule="evenodd"
                 />
@@ -265,7 +263,7 @@ export function CropStep({ picture: { canvas }, preparation: { crop }, onChange 
                   width={b.x - a.x}
                   height={b.y - a.y}
                   fill="none"
-                  stroke="#dc5327"
+                  stroke="var(--color-accent)"
                   strokeWidth="2"
                 />
               </svg>
@@ -304,15 +302,19 @@ export function StraightenStep({ picture, preparation, onChange }: StepProps) {
     <>
       <Hint>{t('plan-import:straighten.hint')}</Hint>
       <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={() => quarter(1)}>↺ {t('plan-import:straighten.left')}</Button>
-        <Button onClick={() => quarter(-1)}>↻ {t('plan-import:straighten.right')}</Button>
+        <Button onClick={() => quarter(1)}>
+          <Icon name="turn-left" /> {t('plan-import:straighten.left')}
+        </Button>
+        <Button onClick={() => quarter(-1)}>
+          <Icon name="turn-right" /> {t('plan-import:straighten.right')}
+        </Button>
         <label htmlFor={id} className="sr-only">
           {t('plan-import:straighten.slider')}
         </label>
         <input
           id={id}
           type="range"
-          className="mx-2 min-w-40 flex-1 accent-[#dc5327]"
+          className="mx-2 min-w-40 flex-1"
           min={-45}
           max={45}
           step={0.1}
@@ -347,11 +349,23 @@ export function StraightenStep({ picture, preparation, onChange }: StepProps) {
           return (
             <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
               <pattern id={`${id}grid`} width="48" height="48" patternUnits="userSpaceOnUse">
-                <path d="M48 0H0V48" fill="none" stroke="#2c6fbb" strokeOpacity="0.3" />
+                <path
+                  d="M48 0H0V48"
+                  fill="none"
+                  stroke="var(--color-suggestion)"
+                  strokeOpacity="0.3"
+                />
               </pattern>
               <rect width="100%" height="100%" fill={`url(#${id}grid)`} />
               {a && b && (
-                <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#dc5327" strokeWidth="2" />
+                <line
+                  x1={a.x}
+                  y1={a.y}
+                  x2={b.x}
+                  y2={b.y}
+                  stroke="var(--color-accent)"
+                  strokeWidth="2"
+                />
               )}
             </svg>
           )
@@ -406,12 +420,12 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
           </Hint>
         </div>
         <label htmlFor={id}>{t('plan-import:scale.distance')}</label>
-        <input
+        <Input
           ref={input}
           id={id}
           inputMode="decimal"
           autoComplete="off"
-          className={`w-24 rounded-lg px-2 py-2 text-right tabular-nums outline-offset-1 focus-visible:outline-2 focus-visible:outline-[#25342f] ${text && !length ? 'bg-[#f8dccf]' : 'bg-black/5'}`}
+          className="w-24 text-right tabular-nums"
           value={text}
           aria-invalid={!!text && !length}
           onChange={(event) => {
@@ -419,7 +433,7 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
             onChange({ length: parseLength(event.target.value) })
           }}
         />
-        <span className="-ml-2 text-black/60">cm</span>
+        <span className="-ml-2 text-dim">cm</span>
       </div>
       <Stage
         label={t('plan-import:scale.label')}
@@ -473,7 +487,7 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
                     y1={from.y}
                     x2={to.x}
                     y2={to.y}
-                    stroke="#dc5327"
+                    stroke="var(--color-accent)"
                     strokeWidth="2"
                   />
                 )}
@@ -497,7 +511,7 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
           )
         }}
       </Stage>
-      <p role="status" className="min-h-5 text-black/70 text-sm">
+      <p role="status" className="min-h-5 text-dim text-sm">
         {perPixel
           ? t('plan-import:scale.size', {
               width: metres(shown.width),

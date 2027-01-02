@@ -1,6 +1,7 @@
 /** Work that stops in the middle: nothing half-finished is kept, and nothing finished is lost. */
 import { expect, type Page, test } from '@playwright/test'
 import type { Level, Point, Project } from '@/contracts'
+import { showBuild, showFurnish, showProjects } from './layout'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const panel = (page: Page) => page.getByRole('region', { name: 'Projects', exact: true })
@@ -43,7 +44,7 @@ async function clickPlan(page: Page, point: Point) {
 }
 async function template(page: Page, name: string) {
   const open = panel(page).getByRole('button', { name, exact: true })
-  if (!(await panel(page).isVisible())) await button(page, 'Projects').click()
+  if (!(await panel(page).isVisible())) await showProjects(page)
   if (!(await open.isVisible())) await panel(page).getByText('Start from a template').click()
   await open.click()
   await expect(panel(page).locator('li[aria-current]')).toContainText(name)
@@ -57,6 +58,7 @@ test.beforeEach(({ page }) => {
 
 test('a reload during a wall and during a drag keeps only finished steps', async ({ page }) => {
   await page.goto('/')
+  await showBuild(page)
   await button(page, 'Wall').click()
   for (const [x, y] of [
     [1000, 1000],
@@ -67,6 +69,7 @@ test('a reload during a wall and during a drag keeps only finished steps', async
   await page.mouse.move(...(await screen(page, { x: 6000, y: 1000 })))
   await page.reload()
   await expect(kinds(page, 'wall')).toHaveCount(2)
+  await showBuild(page)
   await expect(button(page, 'Wall')).toHaveAttribute('aria-pressed', 'false')
 
   // The outline can be finished from where it stopped.
@@ -78,8 +81,8 @@ test('a reload during a wall and during a drag keeps only finished steps', async
   ] as const)
     await clickPlan(page, { x, y })
   await expect(kinds(page, 'room')).toHaveCount(1)
+  await showFurnish(page)
   await button(page, 'Add box').click()
-  await button(page, 'Select').click()
   const box = kinds(page, 'item')
   const before = await box.getAttribute('transform')
   const bounds = await box.boundingBox()
@@ -99,14 +102,18 @@ test('another project is opened while a tool is half-finished', async ({ page })
   await template(page, 'Studio')
   const before = await stored(page)
   const corner = Object.values(first(before.Studio).nodes)[0] ?? { x: 0, y: 0 }
+  await page.keyboard.press('Escape')
+  await showBuild(page)
   await button(page, 'Wall').click()
   await clickPlan(page, { x: corner.x + 1500, y: corner.y + 1500 })
 
+  await showProjects(page)
   const rectangle = panel(page).getByRole('button', { name: 'Empty rectangle' }).first()
   await rectangle.click()
   await expect(panel(page).locator('li[aria-current]')).toContainText('Empty rectangle')
   await expect(button(page, 'Select')).toHaveAttribute('aria-pressed', 'true')
   await expect(button(page, 'Undo')).toBeDisabled()
+  await page.keyboard.press('Escape')
   // The first click starts a new wall instead of continuing the one from the other project.
   await button(page, 'Wall').click()
   await clickPlan(page, { x: corner.x + 2000, y: corner.y + 2000 })
@@ -115,7 +122,9 @@ test('another project is opened while a tool is half-finished', async ({ page })
   expect(await stored(page)).toEqual(before)
 
   // An edit in one of them leaves the other alone, also right before switching.
+  await showFurnish(page)
   await button(page, 'Add box').click()
+  await showProjects(page)
   await panel(page).getByRole('button', { name: 'Studio' }).first().click()
   await expect(panel(page).locator('li[aria-current]')).toContainText('Studio')
   await expect(kinds(page, 'item')).toHaveCount(0)
@@ -155,25 +164,28 @@ test('pending suggestions and moving the picture end with the project', async ({
   await expect(plan(page).locator('image')).toBeVisible()
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()
 
-  await button(page, 'Projects').click()
+  await showProjects(page)
   const options = (name: string) => panel(page).getByRole('button', { name: `Options for ${name}` })
   await options('Unnamed').click()
   await page.getByRole('menuitem', { name: 'Duplicate' }).click()
   const rows = panel(page).getByRole('listitem')
   await expect(rows).toHaveCount(2)
   const openOther = async () => {
+    await showProjects(page)
     const other = panel(page).locator('li:not([aria-current])')
     const name = (await other.locator('span.font-medium').textContent()) ?? ''
     await other.getByRole('button').first().click()
     await expect(panel(page).locator('li[aria-current] span.font-medium')).toHaveText(name)
   }
 
+  await page.keyboard.press('Escape')
   await button(page, 'Detect walls').click()
   await expect(page.locator('[data-suggestion]')).toHaveCount(4)
   await openOther()
   await expect(page.locator('[data-suggestion]')).toHaveCount(0)
   await expect(button(page, 'Detect walls')).toBeVisible()
 
+  await page.keyboard.press('Escape')
   await button(page, 'Move or turn').click()
   const move = page.getByRole('application', { name: 'Move the picture' })
   await expect(move).toBeVisible()
@@ -184,10 +196,13 @@ test('pending suggestions and moving the picture end with the project', async ({
 test('a damaged file changes nothing and the next one still opens', async ({ page }, info) => {
   await page.goto('/')
   await template(page, 'Two-room flat')
+  await page.keyboard.press('Escape')
+  await showFurnish(page)
   await button(page, 'Add sofa').click()
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()
   const before = await stored(page)
   const download = page.waitForEvent('download')
+  await showProjects(page)
   await panel(page).getByRole('button', { name: 'Export', exact: true }).click()
   const path = info.outputPath('flat.flatspace')
   await (await download).saveAs(path)
@@ -196,7 +211,10 @@ test('a damaged file changes nothing and the next one still opens', async ({ pag
   const flipped = Buffer.from(good)
   for (let i = 60; i < 90; i++) flipped[i] = (flipped[i] ?? 0) ^ 0xff
 
+  await page.keyboard.press('Escape')
+  await showBuild(page)
   await button(page, 'Wall').click()
+  await showProjects(page)
   const input = page.getByLabel('Flatspace file')
   for (const buffer of [good.subarray(0, good.length / 2), flipped]) {
     await input.setInputFiles({ name: 'flat.flatspace', mimeType: '', buffer })
@@ -233,13 +251,17 @@ test('deleting a wall can be undone with everything that depended on it', async 
   if (!shared || !a || !b) throw new Error('No wall between the rooms')
   const at = (t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
   const taken = Object.values(openings).some(({ wallId }) => wallId === shared)
+  await page.keyboard.press('Escape')
+  await showBuild(page)
   if (!taken) {
     await button(page, 'Door').click()
     await clickPlan(page, at(0.5))
   }
   await button(page, 'Select').click()
   await page.keyboard.press('Escape')
+  await showFurnish(page, 'Decor')
   await button(page, 'Add print “Red horizon”').click()
+  await showFurnish(page, 'Lamps')
   await button(page, 'Add ceiling lamp').click()
   await expect(kinds(page, 'item')).toHaveCount(2)
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()

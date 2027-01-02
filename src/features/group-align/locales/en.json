@@ -5,7 +5,6 @@
   "count": "Group of {{count}} items",
   "grouped": "{{count}} items belong to groups.",
   "pick": "Pick whole group",
-  "hint": "Shift-click another item in the plan to group or align.",
   "wall": "Alignment skips wall-mounted items. Their groups stay in place.",
   "align": "Align to the combined outline",
   "fixed": "Align to the fixed items",

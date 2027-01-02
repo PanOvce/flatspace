@@ -25,6 +25,8 @@ export type Tool = Entry & {
   label: string
   /** A single `KeyboardEvent.key`, lower case. Works in plan mode. */
   shortcut?: string
+  /** A name from `src/ui/controls/Icon.tsx`. */
+  icon?: string
   cursor?: string
   onDown?(event: PlanPointerEvent): void
   onMove?(event: PlanPointerEvent): void
@@ -48,11 +50,32 @@ export type SceneLayer = Entry & { Layer: ComponentType }
 /** Fills the page below the toolbars. Shown in the modes it lists. */
 export type View = Entry & { modes: Mode[]; View: ComponentType }
 
+/**
+ * Where a panel is shown.
+ * - `build`, `furnish`: the tabs on the left. What people add to the flat.
+ * - `selection`: on the right, only while something is selected. Settings of that thing and nothing else.
+ * - `scene`: a button in the bar of the 3D view that opens the panel.
+ * - `project`: under the project's name in the top bar.
+ */
+export type PanelPlace = 'build' | 'furnish' | 'selection' | 'scene' | 'project'
+
+/** The groups of the Furnish tab, in the order shown. */
+export const SHELVES = ['furniture', 'kitchen', 'lamps', 'decor', 'models'] as const
+export type Shelf = (typeof SHELVES)[number]
+
 export type Panel = Entry & {
   label: string
+  place: PanelPlace
+  /** Where it belongs in the Furnish tab. `furniture` if it is missing. */
+  shelf?: Shelf
+  /** For `scene`: a name from `src/ui/controls/Icon.tsx`. */
+  icon?: string
   visible?(editor: EditorState, project: Project): boolean
   Panel: ComponentType
 }
+
+/** Lies over the page in every mode, such as a message during a drag. Places itself. */
+export type Overlay = Entry & { Overlay: ComponentType }
 
 export type Action = Entry & {
   label: string
@@ -109,6 +132,7 @@ export type RegistryTypes = {
   sceneLayers: SceneLayer
   views: View
   panels: Panel
+  overlays: Overlay
   actions: Action
   itemTypes: ItemType
   materials: MaterialDefinition

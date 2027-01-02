@@ -21,7 +21,6 @@ export function Panel() {
           </Button>
         </>
       )}
-      {!canGroup && !grouped.length && <p>{t('hint')}</p>}
       <div className="grid grid-cols-2 gap-1">
         <Button disabled={busy || !canGroup} onClick={() => regroup('group')}>
           {t('group')}

@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Id, Item, Vec3 } from '@/contracts'
 import { projectStore, registries, useEditor, useLevel } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Icon, Input } from '@/ui/controls'
 import { duplicateItem } from './add-item'
 import { NumberField } from './NumberField'
 import { optionValues } from './options'
@@ -26,11 +26,12 @@ function change(id: Id, label: string, recipe: (item: Item) => void, mergeKey?: 
 
 const Row = ({ title, children }: { title: string; children: ReactNode }) => (
   <fieldset className="grid grid-cols-3 gap-2">
-    <legend className="mb-1 text-black/60 text-xs">{title}</legend>
+    <legend className="mb-1 text-dim text-xs">{title}</legend>
     {children}
   </fieldset>
 )
 
+type QuickProps = Pick<ComponentProps<typeof Button>, 'active' | 'onClick'>
 type CheckProps = { label: string; checked: boolean; onChange(checked: boolean): void }
 
 const Check = ({ label, checked, onChange }: CheckProps) => (
@@ -39,7 +40,7 @@ const Check = ({ label, checked, onChange }: CheckProps) => (
       type="checkbox"
       checked={checked}
       onChange={(event) => onChange(event.target.checked)}
-      className="size-4 accent-[#25342f]"
+      className="size-4"
     />
     {label}
   </label>
@@ -106,13 +107,35 @@ function Properties({ id, item }: { id: Id; item: Item }) {
       }
     />
   )
+  const quick = (label: string, icon: ComponentProps<typeof Icon>['name'], props: QuickProps) => (
+    <Button aria-label={label} title={label} {...props}>
+      <Icon name={icon} />
+    </Button>
+  )
   return (
     <div className="flex flex-col gap-3">
-      <input
+      <div className="grid grid-cols-3 gap-1.5">
+        {quick(t('catalogue:duplicate'), 'copy', { onClick: () => duplicateItem(id) })}
+        {quick(t('catalogue:fields.locked'), 'lock', {
+          active: locked,
+          onClick: () =>
+            change(id, 'lock', (target) => {
+              if (locked) delete target.locked
+              else target.locked = true
+            }),
+        })}
+        {quick(t('catalogue:delete'), 'trash', {
+          onClick: () =>
+            projectStore.edit('catalogue:edits.delete', (level) => {
+              delete level.items[id]
+            }),
+        })}
+      </div>
+      <Input
         value={item.name ?? ''}
         placeholder={type && t(type.label)}
         aria-label={t('catalogue:fields.name')}
-        className="w-full rounded-lg bg-black/5 px-2 py-1"
+        className="w-full"
         onChange={(event) => {
           const name = event.target.value
           change(
@@ -158,28 +181,6 @@ function Properties({ id, item }: { id: Id; item: Item }) {
           }
         />
       )}
-      <Check
-        label={t('catalogue:fields.locked')}
-        checked={locked}
-        onChange={(lock) =>
-          change(id, 'lock', (target) => {
-            if (lock) target.locked = true
-            else delete target.locked
-          })
-        }
-      />
-      <div className="grid grid-cols-2 gap-2">
-        <Button onClick={() => duplicateItem(id)}>{t('catalogue:duplicate')}</Button>
-        <Button
-          onClick={() =>
-            projectStore.edit('catalogue:edits.delete', (level) => {
-              delete level.items[id]
-            })
-          }
-        >
-          {t('catalogue:delete')}
-        </Button>
-      </div>
     </div>
   )
 }

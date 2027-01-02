@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
+import { showBuild } from './layout'
 
 const plan = (page: Page) => page.getByRole('application', { name: 'Floor plan' })
 const picture = (page: Page) => plan(page).locator('image')
@@ -352,6 +353,7 @@ test('files that are no plan get a clear message', async ({ page }) => {
 for (const sample of ['rectangle', 'two-rooms', 'furnished', 'awkward']) {
   test(`the sample ${sample} stays where it is`, async ({ page }, info) => {
     await page.goto(`/?sample=${sample}`)
+    await showBuild(page)
     const shapes = plan(page).locator('[data-kind=wall]')
     await expect(shapes.first()).toBeVisible()
     const read = () => shapes.evaluateAll((all) => all.map((shape) => shape.outerHTML))

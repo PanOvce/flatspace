@@ -12,8 +12,8 @@ function Crosshair() {
   if (!useStore(viewSettings, (state) => state.mouseLook)) return null
   return (
     <div className="pointer-events-none absolute inset-0 grid place-items-center">
-      <span className="size-2 rounded-full border border-black/50 bg-white" />
-      <p className="absolute top-20 rounded-xl bg-[#202520]/85 px-4 py-2 text-white text-xs">
+      <span className="size-2 rounded-full border border-ink/50 bg-white" />
+      <p className="absolute top-20 rounded-xl bg-ink/85 px-4 py-2 text-white text-xs">
         {t('viewer3d:mouseLook')}
       </p>
     </div>

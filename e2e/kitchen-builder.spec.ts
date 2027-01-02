@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { showFurnish } from './layout'
 
 test('preview, validate and undo a kitchen as one edit', async ({ page }) => {
   await page.goto('/?sample=rectangle')
+  await showFurnish(page, 'Kitchen')
   await page.getByText('Design kitchen').click()
   const place = page.getByText('Place kitchen')
   const end = page.getByLabel('End (mm)', { exact: true })

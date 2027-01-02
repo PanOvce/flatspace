@@ -1,8 +1,9 @@
-﻿import { expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { show3d } from './layout'
 
 test('a clicked wall has independent sides and editable zones', async ({ page }) => {
   await page.goto('/?sample=rectangle')
-  await page.getByRole('button', { name: 'Walk', exact: true }).click()
+  await show3d(page)
   await expect(page.locator('[data-marker][transform]')).toBeVisible()
   await expect(async () => {
     await page.mouse.click(640, 320)

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { ItemType } from '@/contracts'
+import type { ItemType, Shelf } from '@/contracts'
 import { useRegistry } from '@/core'
 import { addItem } from './add-item'
 import { thumbnailOf } from './starter-set'
@@ -15,7 +15,7 @@ function Tile({ type }: { type: ItemType }) {
       data-placement-type={type.id}
       aria-label={t('catalogue:addItem', { item: name })}
       onClick={() => addItem(type.id)}
-      className="flex min-w-0 flex-col items-center gap-1 rounded-lg bg-black/5 p-1 text-center text-xs outline-offset-1 hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-[#dc5327]"
+      className="flex min-w-0 flex-col items-center gap-1 rounded-lg bg-fill p-1 text-center text-xs outline-offset-1 hover:bg-fill-strong focus-visible:outline-2 focus-visible:outline-accent"
     >
       {picture && (
         <img
@@ -31,18 +31,35 @@ function Tile({ type }: { type: ItemType }) {
   )
 }
 
-/** Every registered item type by category. A click puts one into the flat. */
-export function ItemsPanel() {
+/** Categories that are not listed are furniture. */
+const SHELF_OF: Record<string, Shelf> = {
+  kitchen: 'kitchen',
+  lamps: 'lamps',
+  plants: 'decor',
+  prints: 'decor',
+  storage: 'decor',
+  pantry: 'decor',
+}
+
+/** The registered item types of one shelf, by category. A click puts one into the flat. */
+export const itemsPanelOf = (shelf: Shelf) => () => <ItemsPanel shelf={shelf} />
+
+function ItemsPanel({ shelf }: { shelf: Shelf }) {
   const { t } = useTranslation()
-  const types = useRegistry('itemTypes')
+  const types = useRegistry('itemTypes').filter(
+    ({ category }) => (SHELF_OF[category] ?? 'furniture') === shelf,
+  )
   const categories = [...new Set(types.map(({ category }) => category))]
   return (
-    <div className="-mr-2 flex max-h-[38dvh] flex-col gap-3 overflow-y-auto pr-2">
+    <div className="flex flex-col gap-3">
+      <p className="text-dim text-xs">{t('catalogue:hint')}</p>
       {categories.map((category) => (
         <section key={category}>
-          <h3 className="mb-1 text-black/60 text-xs">
-            {t(`catalogue:categories.${category}`, { defaultValue: category })}
-          </h3>
+          {categories.length > 1 && (
+            <h4 className="mb-1 text-dim text-xs">
+              {t(`catalogue:categories.${category}`, { defaultValue: category })}
+            </h4>
+          )}
           <div className="grid grid-cols-3 gap-1.5">
             {types
               .filter((type) => type.category === category)

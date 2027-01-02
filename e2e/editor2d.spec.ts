@@ -1,8 +1,13 @@
 import { expect, type Page, test } from '@playwright/test'
+import { showBuild } from './layout'
 
 const plan = (page: Page) => page.getByRole('application', { name: 'Floor plan' })
 const all = (page: Page, kind: string) => plan(page).locator(`[data-kind=${kind}]`)
-const tool = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
+const details = (page: Page) => page.getByRole('complementary', { name: 'Selected' })
+async function tool(page: Page, name: string) {
+  await showBuild(page)
+  await page.getByRole('button', { name, exact: true }).click()
+}
 const undo = (page: Page) => page.keyboard.press('ControlOrMeta+z')
 
 /** Screen position of a plan point in millimetres. */
@@ -170,7 +175,7 @@ test('the panel changes a wall, and the chosen end moves', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(length).toHaveValue('412.5')
   // A value that is still being typed is saved by clicking elsewhere.
-  await page.getByLabel('Thickness').fill('20')
+  await details(page).getByLabel('Thickness').fill('20')
   await clickAt(page, 2000, 1000)
   await expect(plan(page).getByText('284', { exact: true })).toHaveCount(2)
   await page.getByLabel('Name', { exact: true }).fill('Studio')
@@ -180,6 +185,7 @@ test('the panel changes a wall, and the chosen end moves', async ({ page }) => {
 
 test('default sizes apply to what has not been changed', async ({ page }) => {
   await page.goto('/?sample=rectangle')
+  await showBuild(page)
   await page.getByLabel('Thickness').fill('20')
   await page.keyboard.press('Enter')
   await expect(plan(page).getByText('380', { exact: true })).toHaveCount(2)
@@ -243,7 +249,7 @@ test('columns, half-height walls and the tape', async ({ page }) => {
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
   await clickAt(page, 2500, 2000)
-  await expect(page.getByLabel('Height', { exact: true })).toHaveValue('110')
+  await expect(details(page).getByLabel('Height', { exact: true })).toHaveValue('110')
 
   await tool(page, 'Measure')
   await clickAt(page, 1000, 100)

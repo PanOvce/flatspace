@@ -9,6 +9,7 @@ export default defineModule({
     void registries.panels.add({
       id: 'room-list.panel',
       order: 30,
+      place: 'build',
       label: 'room-list:title',
       visible: ({ mode }, project) =>
         mode === 'plan' && Object.keys(activeLevel(project).rooms).length > 0,
