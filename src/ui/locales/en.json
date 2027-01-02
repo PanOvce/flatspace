@@ -15,8 +15,10 @@
   "hints": {
     "plan": "Scroll to zoom · Drag with the right button to move the plan · Esc ends a wall",
     "walk": "W A S D to move · Drag to look around",
-    "fly": "W A S D to move · Q E for height · Drag to look around"
+    "fly": "W A S D to move · Q E for height · Drag to look around",
+    "touch": "Drag with one finger to move the plan or to look around · Spread two fingers to zoom · Tap something in the plan before you drag it"
   },
+  "touch": "Touch",
   "help": "Keyboard shortcuts",
   "close": "Close",
   "modifier": "Ctrl / Cmd",

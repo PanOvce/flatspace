@@ -678,17 +678,34 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### T. Browser compatibility
 
-**Status:** not started
+**Status:** in review (2027-01-02). Tested in Chromium, Edge 159, and Playwright's Firefox and WebKit 27.2 on Windows. **Real Safari, iPhones, iPads and Android phones are not tested.**
 
-**What works now:** -
+**What works now:** drawing, files, PDF import, detection, storage and 3D in all four. On touch screens one finger moves the plan or looks around, two fingers zoom, and a round pad moves through the 3D view. The page itself doesn't scroll or zoom at phone and tablet sizes, both ways up.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Run `pnpm exec playwright test -c browser-tests/browsers.config.ts --project=webkit` (or `firefox`, `edge`). It reuses the specs in `e2e/` unchanged: `fixture.ts` takes the place of `@playwright/test` and gives WebKit a profile on disk.
+- The controls are a scene layer that puts ordinary page elements into `main`. Something that lies inside the canvas's own parent would count as a click in the scene.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- A finger moves only what was tapped before, in the plan and in 3D. Otherwise every look around rearranged the flat.
+- The pad sends the keys W, A, S, D, Q and E, so speed, walls and furniture count without repeating the viewer. A `move` in the viewer service would be cleaner.
+- Two fingers zoom like a lens in 3D. The camera stays, so nobody gets through a wall.
+- The plan fits itself again after the window changes size, unless somebody moved the view.
+
+**Surprises and dead ends:**
+
+- WebKit keeps thinking the button is held after a native drag, so the first press afterwards arrives as a `pointermove`. And a second quick press starts dragging selected text. `src/ui/native-drag.ts` repairs both.
+- iPhones send `gesturechange` as well as pointer events for two fingers, which would zoom the plan twice. Written from documentation and tested only with imitated events.
+- **WebKit can't store a Blob in IndexedDB in a private window** ("Error preparing Blob/File data"). Pictures, photos and models can't be imported there. For package D: store the bytes and the type instead.
+- Firefox opens PNG files that are cut off, so a damaged picture gives no message (E).
+
+**Not done or not tested:**
+
+- Left out in Firefox: one test that fails because of the cut-off PNG, and one that measures shapes without their outline. Left out in WebKit: three that need OffscreenCanvas or a second, private window, one that gives the picture 1.5 s to refine (it takes 3), mouse look (needs a focused window), and gestures with several fingers (need Chromium). `e2e/lighting.spec.ts` needs OffscreenCanvas too. The list is in `browsers.config.ts`.
+- WebKit reports the page as loaded before the app has drawn anything, so specs that count items at once count none. The fixture waits for the plan. Browsers also ignore a tap right after a flick.
+- Speed on a phone, screen readers on a phone, a touch screen with Windows, and the picture import dialog with fingers.
 
 ### U. Accessibility and keyboard use
 

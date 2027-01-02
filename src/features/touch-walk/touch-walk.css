@@ -1,0 +1,83 @@
+/* Right of the map and above the button that opens the panels. */
+.fs-touch {
+  --pad: clamp(84px, 100vw - 234px, 124px);
+  position: absolute;
+  right: 10px;
+  bottom: 70px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Here the panels hang on the right side, over the whole height. */
+@media (width >= 880px) {
+  .fs-touch {
+    right: auto;
+    left: 234px;
+    bottom: 16px;
+  }
+}
+.fs-touch-pad,
+.fs-touch-button {
+  pointer-events: auto;
+  touch-action: none;
+  color: #20372f;
+  background: #fffef9d9;
+  box-shadow: 0 2px 10px #24372f33;
+}
+.fs-touch-pad {
+  position: relative;
+  width: var(--pad);
+  height: var(--pad);
+  border-radius: 50%;
+}
+.fs-touch-pad button {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  /* The pad itself follows the finger. */
+  pointer-events: none;
+}
+.fs-touch-pad button svg {
+  width: 100%;
+}
+.fs-touch-pad button:nth-child(1) {
+  top: 2%;
+  bottom: auto;
+}
+.fs-touch-pad button:nth-child(2) {
+  right: 2%;
+  left: auto;
+}
+.fs-touch-pad button:nth-child(3) {
+  bottom: 2%;
+  top: auto;
+}
+.fs-touch-pad button:nth-child(4) {
+  left: 2%;
+  right: auto;
+}
+.fs-touch-pad button[data-held="true"] {
+  background: #164f42;
+  color: white;
+}
+.fs-touch-height {
+  display: flex;
+  gap: 8px;
+}
+.fs-touch-button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 20px;
+}
+.fs-touch-button:active {
+  background: #164f42;
+  color: white;
+}
