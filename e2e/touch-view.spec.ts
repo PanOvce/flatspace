@@ -125,6 +125,31 @@ test('a tapped item can be dragged, and a tap elsewhere lets go of it', async ({
   await expect(page.locator('[data-rotate]')).toHaveCount(0)
 })
 
+test('a finger drags the corners of a tapped wall, also where it meets another wall', async ({
+  page,
+}) => {
+  await page.goto('/?sample=rectangle')
+  const walls = plan(page).locator('[data-kind=wall]')
+  await expect(walls.first()).toBeVisible()
+  for (let index = 0; index < (await walls.count()); index++) {
+    await walls.nth(index).tap()
+    const corners = page.locator('[data-corner]')
+    await expect(corners).toHaveCount(2)
+    for (const end of [0, 1]) {
+      const box = await corners.nth(end).boundingBox()
+      if (!box) throw new Error('The corner is not on the screen')
+      const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+      const view = await shown(page)
+      await gesture(page, slide(at, { x: at.x + 25, y: at.y + 25 }))
+      await expect(undo(page)).toBeEnabled()
+      expect(await shown(page)).toEqual(view)
+      await undo(page).tap()
+      await expect(undo(page)).toBeDisabled()
+      await walls.nth(index).tap()
+    }
+  }
+})
+
 test('the whole flat is shown after turning the phone, unless the view was moved', async ({
   page,
 }) => {
@@ -234,6 +259,20 @@ test('a finger on furniture turns the view, and moves the item only after a tap'
   await gesture(page, slide(at, { x: 170, y: 400 }))
   await expect(undo(page)).toBeEnabled()
   expect((await camera(page)).yaw).toBe(turned)
+})
+
+test('a finger on furniture leaves it alone while something else is selected', async ({ page }) => {
+  await page.goto('/?sample=furnished')
+  // Something in the other room.
+  const bed = plan(page).locator('[data-kind=item]').first()
+  await bed.tap()
+  await page.getByRole('button', { name: 'Walk', exact: true }).tap()
+  await expect(page.locator('[data-marker][transform]')).toHaveCount(1)
+  await page.waitForTimeout(1000)
+  const before = await camera(page)
+  await gesture(page, slide({ x: 210, y: 380 }, { x: 130, y: 380 }))
+  await expect.poll(async () => Math.abs((await camera(page)).yaw - before.yaw)).toBeGreaterThan(5)
+  await expect(undo(page)).toBeDisabled()
 })
 
 test('flying has buttons for the height, and a mouse hides the controls', async ({ page }) => {

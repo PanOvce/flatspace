@@ -52,6 +52,7 @@ const notInWebkit = [
   'a tapped item can be dragged',
   'after turning the phone',
   'a finger on furniture',
+  'a finger drags',
 ]
 const named = (titles: string[]) => (titles.length ? new RegExp(titles.join('|')) : undefined)
 

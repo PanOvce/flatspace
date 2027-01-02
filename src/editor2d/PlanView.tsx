@@ -7,7 +7,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
-import type { PlanPointerEvent, Point, Selection } from '@/contracts'
+import type { PlanPointerEvent, Point } from '@/contracts'
 import {
   editorStore,
   registries,
@@ -24,6 +24,7 @@ import { currentLevel } from './current'
 import { deleteSelection } from './delete-selection'
 import { distance, middle } from './math'
 import { fitView, pan, SNAP_PIXELS, viewport, wheelFactor, zoomAt } from './plan-view'
+import { cornerAt } from './tools/select-tool'
 
 const ZOOM_STEP = 1.3
 /** A finger that moves less than this is a tap. */
@@ -146,10 +147,20 @@ function useToolKeys(toolId: string) {
   }, [toolId])
 }
 
-/** Rooms can't be moved, so they don't count. */
-const isSelected = (target: Selection | undefined) =>
-  target?.kind !== 'room' &&
-  editorStore.getState().selection.some(({ kind, id }) => kind === target?.kind && id === target.id)
+/** Whether a finger may move what it touches: something selected, or a corner of a selected wall. */
+function isSelected(at: PlanPointerEvent) {
+  const { selection } = editorStore.getState()
+  const { target } = at
+  // The neighbour may lie on top where two walls meet.
+  const corner = cornerAt(at)
+  const { walls } = currentLevel()
+  return selection.some(({ kind, id }) => {
+    const wall = kind === 'wall' ? walls[id] : undefined
+    if (corner && (wall?.from === corner || wall?.to === corner)) return true
+    // Rooms can't be moved, so they don't count.
+    return kind !== 'room' && kind === target?.kind && id === target.id
+  })
+}
 
 function ViewControls() {
   const { t } = useTranslation()
@@ -239,7 +250,7 @@ export function PlanView() {
       const at = planEvent(event)
       panFrom.current = pixel
       // A finger looks around more often than it edits. It moves only what was tapped before.
-      if (event.pointerType === 'touch' && toolId === SELECT_TOOL && !isSelected(at.target)) {
+      if (event.pointerType === 'touch' && toolId === SELECT_TOOL && !isSelected(at)) {
         doing.current = 'tap'
         tapped.current = at
         return

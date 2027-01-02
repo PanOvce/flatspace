@@ -4,13 +4,9 @@ import { useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { I18nextProvider, useTranslation } from 'react-i18next'
 import { PerspectiveCamera } from 'three'
-import type { Point, Selection } from '@/contracts'
-import { editorStore } from '@/core'
+import type { Point } from '@/contracts'
 import { zoomed } from './directions'
 import { TouchControls } from './TouchControls'
-
-const NO_FINGER = -1
-const isItem = ({ kind }: Selection) => kind === 'item'
 
 /** Two fingers zoom like a lens. The camera stays where it is, so walls are no matter. */
 function usePinch() {
@@ -41,12 +37,6 @@ function usePinch() {
         return
       }
       fingers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-      if (fingers.size === 1 && !editorStore.getState().selection.some(isItem)) {
-        // Like in the plan, a finger moves furniture only after a tap on it. Most of the picture is
-        // furniture, and looking around must not rearrange it. This ends the drag that the
-        // placement feature has just begun. The camera knows its finger by its number and goes on.
-        window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: NO_FINGER }))
-      }
       if (fingers.size !== 2) return
       start = { spread: spread() || 1, angle: camera.fov }
       // One finger may already be turning the view or moving a piece of furniture.

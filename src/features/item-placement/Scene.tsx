@@ -2,7 +2,7 @@
 import { useEffect } from 'react'
 import { Mesh, type Object3D, Plane, Raycaster, Vector2, Vector3 } from 'three'
 import { type Mount, toMetres, toMillimetres, worldToPlan } from '@/contracts'
-import { activeLevel, projectStore, select, service } from '@/core'
+import { activeLevel, editorStore, projectStore, select, service } from '@/core'
 import { drops, mountOf, start, type Target } from './placement'
 import { track, turnDrag } from './rotate'
 
@@ -14,6 +14,9 @@ function owner(object: Object3D | null): string | undefined {
   }
   return id
 }
+
+const isSelected = (id: string) =>
+  editorStore.getState().selection.some((entry) => entry.kind === 'item' && entry.id === id)
 
 export function Scene() {
   const get = useThree((state) => state.get)
@@ -77,6 +80,9 @@ export function Scene() {
       const id = hit.id
       const item = activeLevel(projectStore.getState().project).items[id]
       if (!item || item.locked) return
+      // A finger looks around more often than it edits, and most of the picture is furniture.
+      // Like in the plan, it moves only what was tapped before.
+      if (e.pointerType === 'touch' && !isSelected(id)) return
       if (e.shiftKey && mountOf(item) !== 'wall') {
         select({ kind: 'item', id })
         cancel = turnDrag(e, id, (event) => item.rotationY + (e.clientX - event.clientX) / 2)

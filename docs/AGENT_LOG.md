@@ -689,7 +689,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Decisions and why:**
 
-- A finger moves only what was tapped before, in the plan and in 3D. Otherwise every look around rearranged the flat.
+- A finger moves only what was tapped before, in the plan and in 3D. Otherwise every look around rearranged the flat. The corners of a tapped wall count too, also where the neighbour lies on top of them.
 - The pad sends the keys W, A, S, D, Q and E, so speed, walls and furniture count without repeating the viewer. A `move` in the viewer service would be cleaner.
 - Two fingers zoom like a lens in 3D. The camera stays, so nobody gets through a wall.
 - The plan fits itself again after the window changes size, unless somebody moved the view.

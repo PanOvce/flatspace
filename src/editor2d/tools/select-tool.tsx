@@ -43,7 +43,7 @@ let press: Press | undefined
 const same = (a: Selection, b: Selection) => a.kind === b.kind && a.id === b.id
 
 /** Corners win over walls and rooms, but not over what stands on them. */
-const cornerAt = ({ point, target, mmPerPixel }: PlanPointerEvent) =>
+export const cornerAt = ({ point, target, mmPerPixel }: PlanPointerEvent) =>
   !target || target.kind === 'wall' || target.kind === 'room'
     ? cornerNear(currentLevel(), point, CORNER_PIXELS * mmPerPixel)
     : undefined
@@ -173,6 +173,7 @@ function Overlay({ mmPerPixel }: PlanLayerProps) {
           node && (
             <circle
               key={id}
+              data-corner={id}
               cx={node.x}
               cy={node.y}
               r={6 * mmPerPixel}
