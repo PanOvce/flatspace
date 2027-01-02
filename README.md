@@ -11,11 +11,13 @@ Recreate your flat and try out how it would look with new furniture, colours and
 - Draw walls and openings, check room areas and explore in Walk or Fly mode.
 - Open **Picture to trace** to import an image or PDF. Crop it and set the scale using a known distance. Trace walls by hand, or detect them and review the suggestions.
 - Drag furniture, lamps and accessories into the plan or 3D view, then move and turn them. Import your own self-contained `.glb` files in **My models**.
+- Group and align items.
+- Set north, the season and the time of day to see where the sun falls.
 - Change colours and materials on floors, ceilings, wall sides, wall zones and item parts.
 - Build a straight or L-shaped kitchen along the walls of a room.
 - Start from a template, export the 3D view as PNG, manage projects and export a `.flatspace` backup. Autosaves live in this browser. Save a backup before clearing site data or switching devices.
 
-Waves 1 and 2 are merged. [Wave 3](docs/PLAN.md#54-waves-2b-3-and-4) covers testing and polish. So far only Chromium has been tested.
+All v1 features are merged. [Wave 3](docs/PLAN.md#54-waves-2b-3-and-4) covers testing and polish. So far only Chromium has been tested.
 
 ## Run locally
 

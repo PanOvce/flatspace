@@ -13,7 +13,8 @@
     "plants": "Plants",
     "prints": "Prints",
     "storage": "Storage",
-    "pantry": "Pantry"
+    "pantry": "Pantry",
+    "kitchen": "Kitchen"
   },
   "types": {
     "placeholder": "box",
