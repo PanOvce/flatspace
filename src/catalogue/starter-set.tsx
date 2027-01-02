@@ -1,5 +1,6 @@
-import type { ItemType } from '@/contracts'
+import type { Item, ItemType, PartFinish } from '@/contracts'
 import { accessories } from './accessories'
+import { startUse } from './finishes'
 import { furniture } from './furniture'
 import { GeneratedModel } from './Generated'
 import { Placeholder } from './Placeholder'
@@ -49,11 +50,12 @@ export const itemTypes: ItemType[] = [
 
 const byId = new Map(starterTypes.map((type) => [type.id, type]))
 
-/** What a new item is painted with. Parts that aren't in it start with their own material. */
-export const startColors = (typeId: string): Record<string, string> =>
+/** What a new item looks like. Parts that aren't in it start with their own material. */
+export const startParts = (typeId: string): Item['parts'] =>
   Object.fromEntries(
     (typeId === placeholder.id ? placeholder.parts : (byId.get(typeId)?.parts ?? [])).flatMap(
-      ({ id, color }: Part) => (color ? [[id, color]] : []),
+      (part: Part): [string, PartFinish][] =>
+        part.color ? [[part.id, { kind: 'replace', use: startUse(part) }]] : [],
     ),
   )
 

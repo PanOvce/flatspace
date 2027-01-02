@@ -22,14 +22,9 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**Waves 1 and 2 are complete.** All 19 packages are on main as of #25 (a16ce53). [Open the app](https://panovce.github.io/flatspace/). Wave 2b (Y and Z) is merged too. Wave 3 is next. See the [milestones](PLAN.md#58-milestones).
+**All v1 features and the checks of Wave 3a are merged**, and steps 1 to 4 of the [user experience plan](PLAN.md#54a-user-experience-first) too (#42, #43). Step 5, light and materials, is #44. Step 6 waits for the owner. What else is left: [PLAN.md 5.4b](PLAN.md#54b-left-before-the-release). [Open the app](https://panovce.github.io/flatspace/).
 
-The combined main passed lint, type checking, 493 unit tests, the production build, 74 browser tests and 2 model import tests. The first load is about 578 kB of compressed JavaScript and CSS. Only Chromium was tested. Labels can still crowd small plans. Physical phones and screen readers remain unverified.
-
-**v1 features in PLAN.md section 2 that no earlier package built:**
-
-- Y: grouping and aligning. Merged.
-- Z: the flat's orientation and the time of day. Merged.
+Steps 3, 4 and 5 together passed lint, types, 586 unit tests and 14 browser tests (placing, starting, 3D view). GitHub runs the rest in Chromium. The first load is about 600 kB of compressed JavaScript and CSS. **The new layout, start screen and light were not tried in Firefox, WebKit, Edge, on phones or with a screen reader.** Labels can still crowd small plans.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
@@ -41,6 +36,8 @@ The combined main passed lint, type checking, 493 unit tests, the production bui
 - [ ] Owner's answer: is English the right first language? See PLAN.md 8.
 - [x] Owner said to start Wave 1 with 6 agents.
 - [x] Owner said to start Y and Z with 2 agents (2027-01-02).
+- [x] Owner's answer: the user experience comes before fixes, accessibility and release (2027-01-02).
+- [ ] Owner's answer: should furniture look realistic, or simple and clean? See PLAN.md 8.
 
 ## Shared knowledge
 
@@ -91,6 +88,7 @@ Read from its source, not run. (2027-01-01)
 
 - **Browser tests use a port made from the checkout's path and up to two local workers. CI uses one worker.** Don't change that: with a shared port, agents tested each other's builds. (2027-01-02)
 - **On GitHub, browser tests run in the groups listed in `playwright.config.ts`.** New files run in `rest` by themselves. When one group takes much longer than the others, ask the coordinator to move a file. (2027-01-02)
+- **A click at a fixed place in 3D depends on where the view opens**, and that depends on the room and its furniture. After a change to `first-view.ts`, or to a sample, check such tests first. (2027-01-02)
 - **Keep `e2e/tiny-app.spec.ts` passing unchanged.** Put your own browser tests in `e2e/<package>.spec.ts`. (2027-01-02)
 
 - **Model import has a separate Chromium suite.** Run `pnpm exec playwright test -c src/models/browser.config.ts` as well as the normal browser suite for model changes. CI runs both. (2027-01-02)
@@ -107,6 +105,8 @@ Read from its source, not run. (2027-01-01)
 - **Keep built-in furniture minimal, decided by the owner.** Build only the starter set in PLAN.md 2.4. Don't add items or spend time on fine detail. (2027-01-01)
 - **Believable, not photorealistic, decided by the owner.** Follow *Visual target* in PLAN.md 2.3. No path tracing or similar. (2027-01-01)
 - **Wall detection uses classic image processing, decided by the owner.** No trained models. (2027-01-02)
+- **The interface is grey, with sage only for what is active, decided by the owner.** One palette that can't be switched, and a plain plan background. See [DESIGN.md](DESIGN.md). (2027-01-02)
+- **No performance work without a measured problem, and no change to the models before the trial in step 6, decided by the owner.** (2027-01-02)
 - Assumed, not yet confirmed by the owner: possibly commercial, so everything bundled must allow it; English interface. (2027-01-01)
 
 ## Foundation
@@ -225,6 +225,8 @@ Read from its source, not run. (2027-01-01)
 
 **What works now:** the flat in 3D with doors, windows, columns, skirting boards and surface zones; walking, flying and mouse look (F); doors that open on a click; mini-map, room menu, eye height and speed; selecting walls by side, floors, ceilings, openings, columns and items; `capturePng`.
 
+**UX step 5 (2027-01-02):** `first-view.ts` picks where the view opens: a furnished room before an empty one, furniture and windows in the picture, nothing large close by. The room menu still uses `viewOfRoom`. `surface-looks.ts` changes only the picture, never the project: new floors are boards (`defaultFloorFinish`), and an untouched painted floor of an older project is shown as boards in the same colour, and paint on walls and ceilings gets the unevenness of a roller.
+
 **How to use it from other modules:**
 
 - Wall side coordinates: u is measured from the wall's **node**, not from the joined corner, as in the sample `furnished`. On the right side, u equals an opening's `offset`. A zone that reaches a wall's end also covers the extra bit of an outer corner.
@@ -256,8 +258,8 @@ Read from its source, not run. (2027-01-01)
 - Imported models were only tried with the stand-in that fails, which shows the plain box. Loading, scaling and recolouring a real `.glb` is untested until package G.
 - `capturePng`, mouse look and repeated edits without leaking geometry were checked once with a script, not by a permanent test. `capturePng` is untested with an effect composer.
 - Thin bright lines remain in some corners and along skirting boards. They come from the stand-in sun's shadow bias (C2).
-- White doors and frames hardly stand out from white walls until there is better light.
-- Open door leaves and furniture don't block walking (P). Windows don't open. Touch can look around and use the room menu, but not walk.
+- Open door leaves don't block walking. Windows don't open.
+- The first view can have a wardrobe at its edge.
 - Frame rate was not measured. The flat was not looked at from above or outside, nor in another browser than Chromium.
 
 ### C2. lighting
@@ -265,6 +267,8 @@ Read from its source, not run. (2027-01-01)
 **Status:** merged in #10 (2027-01-02)
 
 **What works now:** sun through windows, open doors and openings only, with soft shadows; daylight that follows windows and doors; lamps; soft darkening in corners; a picture that refines at rest and then stops; standard and low quality; a *Light* panel for quality and sun.
+
+**UX step 5 (2027-01-02):** less even light and more from windows, so that shapes and white doors show. Reflected light is slightly warm. Lamps count only 16% by day, and their colour is partly compensated, as eyes do. Corners darken in the colour of the surface, not in grey. The sky has a gradient and is dark blue at night. The brightness test limits are unchanged. Frame times were not measured again; no pass or sample was added.
 
 **How to use it from other modules:**
 
@@ -281,7 +285,7 @@ Read from its source, not run. (2027-01-01)
 - The nearest lamps cast shadows, 3 in standard and 1 in low. The others are part of the grid, behind walls too.
 - Own render passes instead of `postprocessing`: averaging at rest needs control over every pass. That package has since been removed.
 - A computer that needs more than 60 ms for a picture gets a simpler one while the camera moves, and the full one half a second after it stops. The frame times below were measured before this was added.
-- Brightness below 0.8 is not tone mapped, so that paint keeps its colour. Measured on a wall 2.5 m away in `two-rooms`, four paints came out at 0.99 to 1.04 times their own brightness, with each channel's share within 0.05. Small channels of strong colours rise most, for example blue in `#a8472f`. Measured before a last change to the balance of sun and sky; the browser test checks looser limits.
+- Brightness up to 0.7 is not tone mapped (0.8 before UX step 5, and the numbers that follow are from then), so that paint keeps its colour. Measured on a wall 2.5 m away in `two-rooms`, four paints came out at 0.99 to 1.04 times their own brightness, with each channel's share within 0.05. Small channels of strong colours rise most, for example blue in `#a8472f`. Measured before a last change to the balance of sun and sky; the browser test checks looser limits.
 
 **Frame times** at 1920 x 1080 while turning, median and 95th percentile, measured before that last change, which altered no work per frame:
 
@@ -304,7 +308,8 @@ The software values come from 2 to 15 frames, so they are rough.
 **Not done or not tested:**
 
 - **60 fps on integrated graphics is unmeasured**: the development computer has none. Standard may be too slow there.
-- Quality isn't remembered after a reload, and nothing chooses it automatically.
+- Rooms with little sun look grey and dull since UX step 5, sunny floor patches slightly peach, and lamp shadows have hard edges.
+- The kitchen and imported models were not looked at in the new light.
 - The calculated light ignores furniture; only soft darkening and real shadows ground it.
 - Seen from above, wall tops between rooms of different heights have jagged shading.
 - Lamps can leave a very thin bright line where furniture meets the floor.
@@ -430,6 +435,8 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **What works now:** 33 finishes across 12 categories, visual and hex colour input, recent colours, project palette, browser eyedropper where available, tint and replacement modes, glossiness, repeat width, rotation, offsets and project photo uploads.
 
+**UX step 5 (2027-01-02):** new oak, boards and cloth patterns with more pixels (`pixels` in `library.ts`) and sharp textures at low angles. Boards now repeat every 3600 mm, linen 320, canvas 400 and loop carpet 600; a repeat width saved in a project is kept, so its pieces look smaller. `materials.wallPaint` can be used in `forSurface` but is not in the list. The most common textures are calculated while the page is idle. Each takes roughly 0.1 to 0.2 s, otherwise at first use.
+
 **How to use it from other modules:** Use `service('materials').FinishEditor` with a part finish and a continuous change callback. Key it by target and merge consecutive edits. For a surface, wrap its use in a replacement and translate a tint into the current use's tint. O owns target selection, zones and removing overrides to restore the original. Supply UVs in metres to `forSurface`. Pass the original material to `forPart` for multiplicative tint. Leave shared materials untouched.
 
 **Decisions and why:** Original procedural colour and normal maps are generated on demand. No external assets. Repeat width covers the entire pattern. Photos retain their proportions and are stored as JPEG up to 2048 pixels on the longest edge, with transparency flattened onto white. Recent colours last for the session. Saved palette colours belong to the project.
@@ -443,6 +450,8 @@ The software values come from 2 to 15 frames, so they are rough.
 **Status:** merged in #9 (2027-01-02)
 
 **What works now:** the starter set (7 adjustable items, 4 models, 11 accessories, size placeholder), the item list, and a properties panel for the selected item. Every type can be added in all four samples.
+
+**UX step 5 (2027-01-02):** a part of our own furniture can have a `finish` (`finishes.ts`): oak, pine, linen, canvas, carpet, metal or lacquer. `createItem` saves it with the starting colour. Older projects that still have plain paint in exactly the starting colour are shown with the new finish; anything chosen differently stays. Their restyling panel still says paint. Shapes and thumbnails are unchanged.
 
 **How to use it from other modules:**
 
@@ -621,11 +630,11 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Status:** merged in #31 (2027-01-02). Lint, types, 491 unit tests, 15 Chromium tests for storage, templates and plan import, and both standalone model tests passed.
 
-**What works now:** Create an empty rectangle, studio or two-room flat from Projects. Search and sort saved projects. Export the current Walk or Fly view as PNG. Dropped GLBs go to model review.
+**What works now:** Create an empty rectangle, studio or two-room flat from Projects, or draw one into the open, empty project from the start card. Search and sort saved projects. Export the current Walk or Fly view as PNG. Dropped GLBs go to model review.
 
-**How to use it from other modules:** Template creation uses the same save and switch path as New. PNG export uses the viewer capture service.
+**How to use it from other modules:** `draw` in `templates.ts` puts a template on an empty level. Creating one from Projects uses the same save and switch path as New. PNG export uses the viewer capture service.
 
-**Decisions and why:** Build templates in a separate project store so normalizers resolve rooms before saving and the open project keeps its own history.
+**Decisions and why:** For Projects, build templates in a separate project store so normalizers resolve rooms before saving and the open project keeps its own history.
 
 **Surprises and dead ends:** Search appears with multiple projects. Keep it visible while filtering even when only one project remains. The plan picker also listens for window drops and must ignore GLBs.
 
@@ -665,7 +674,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### S. Performance
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #41 (2027-01-02)
 
 **What works now:** moving the camera, editing and dragging in 3D take much less work, most of all in large flats and with imported models. Closed 3D views are freed. `scripts/performance` measures all of this. Numbers, conditions and how to measure on a laptop: [notes/performance.md](notes/performance.md).
 
@@ -700,7 +709,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### T. Browser compatibility
 
-**Status:** in review (2027-01-02). Tested in Chromium, Edge 159, and Playwright's Firefox and WebKit 27.2 on Windows. **Real Safari, iPhones, iPads and Android phones are not tested.**
+**Status:** merged in #40 (2027-01-02), before the new layout. Tested in Chromium, Edge 159, and Playwright's Firefox and WebKit 27.2 on Windows. **Real Safari, iPhones, iPads and Android phones are not tested.**
 
 **What works now:** drawing, files, PDF import, detection, storage and 3D in all four. On touch screens one finger moves the plan or looks around, two fingers zoom, and a round pad moves through the 3D view. The page itself doesn't scroll or zoom at phone and tablet sizes, both ways up.
 
@@ -745,7 +754,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### V. Full user journeys
 
-**Status:** in review (2027-01-02)
+**Status:** merged in #38 (2027-01-02)
 
 **What works now:** Chromium tests of whole journeys. `journey-flat` makes one flat from a picture to an exported file and PNG. `journey-samples` furnishes every sample, undoes everything back to the sample, redoes it, and moves it to an empty browser. `journey-interrupted` covers reloads, switching projects, half-finished tools and damaged files. They compare the stored project data.
 
@@ -779,7 +788,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### W. Awkward geometry
 
-**Status:** in review (2027-01-02)
+**Status:** merged in #37 (2027-01-02)
 
 **What works now:** Thick walls at short ones, rooms whose floor is in several parts, and openings beside changed joints. The four samples give exactly the same walls, rooms and saved data as before, also after moving any of their corners by 7 mm.
 
@@ -813,14 +822,14 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### X. Help texts
 
-**Status:** mostly done with steps 3 and 4 of the user experience plan (2027-01-02)
+**Status:** mostly done, merged in #43 with steps 3 and 4 of the user experience plan (2027-01-02)
 
 **What works now:** A choice of ways to start in an empty plan or 3D view, and a bar that says how to go on with a picture that has no walls yet. See [DESIGN.md](DESIGN.md#starting-and-moving).
 
 **How to use it from other modules:** Add a way to start with `registries.starts.add(...)`.
 
-**Decisions and why:** -
+**Decisions and why:** Every way to start changes the open project instead of making a new one, so undo brings the choice back. The card hides during a drag and while a tool is active, so that it never covers the place somebody aims at.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** Playwright's `dragTo` waits for the card that covers the target. Move the mouse in steps, and wait for the preview before letting go.
 
-**Not done or not tested:** -
+**Not done or not tested:** Guidance after the first walls, such as what to do next. Chromium with a mouse only.

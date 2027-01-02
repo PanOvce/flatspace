@@ -2,6 +2,8 @@
 
 Measured on 2027-01-02 with `scripts/performance`. "Before" is `dcea4bd`, the main branch after Wave 2b. "After" is package S without the later merge of packages V and W. *Second run* repeats the two main projects with V and W merged.
 
+**These numbers are older than the new light and materials (#44).** That change adds no render pass, but it has only been timed when 3D opens: 539 ms instead of 632 ms for the first picture, and the page blocked for 695 ms instead of 651 ms.
+
 ## Conditions
 
 - NVIDIA RTX 4070 (Direct3D 11), AMD Ryzen 7 7800X3D, Windows 11, Chromium 161.

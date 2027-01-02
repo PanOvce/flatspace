@@ -11,17 +11,18 @@ import type { Lamp } from './lamps'
 import { type Gap, inRoom, Sight, type Space, type SpaceRoom, type Spot } from './space'
 import type { Rgb, SunState } from './sun'
 
-const SKY: Rgb = [0.95, 0.99, 1.04]
+/** Almost white: eyes get used to the blue of the sky, and furniture and floors warm it up. */
+const SKY: Rgb = [1.02, 1, 0.97]
 /** Brightness of the sky in a window, for the even part and for the direct part. */
-const SKY_EVEN = 7
-const SKY_DIRECT = 1.8
+const SKY_EVEN = 6
+const SKY_DIRECT = 2.6
 /** Part of the light that surfaces swallow. */
 const ABSORB = 0.4
 /** Part of the sunlight and lamplight that goes on into the room after the first surface. */
-const SUN_BOUNCE: Rgb = [0.4, 0.38, 0.35]
+const SUN_BOUNCE: Rgb = [0.42, 0.36, 0.29]
 const LAMP_BOUNCE = 0.3
 /** The even part never gets brighter than this. */
-const EVEN_LIMIT = 0.54
+const EVEN_LIMIT = 0.47
 /** An opening is split into pieces of at most this width and height. */
 const PIECE = 0.7
 const FAINT = 0.004

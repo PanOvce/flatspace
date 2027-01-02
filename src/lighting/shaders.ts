@@ -28,7 +28,7 @@ varying vec2 vUv;
 uniform float aspect;
 uniform float phase;
 ${VIEW_POSITION}
-const float RADIUS = 0.55;
+const float RADIUS = 0.7;
 void main() {
   vec2 at = (floor(gl_FragCoord.xy) * 2.0 + 0.5) * texel;
   float depth = textureLod(tDepth, at, 0.0).r;
@@ -84,8 +84,8 @@ void main() {
 export const TONE_MAP = /* glsl */ `
 vec3 toneMap(vec3 color) {
   float peak = max(color.r, max(color.g, color.b));
-  if (peak < 0.8) return color;
-  float mapped = 1.0 - 0.04 / (peak - 0.6);
+  if (peak <= 0.7) return color;
+  float mapped = 1.0 - 0.09 / (peak - 0.4);
   vec3 scaled = color * mapped / peak;
   return mix(vec3(mapped), scaled, 1.0 / (0.12 * (peak - mapped) + 1.0));
 }`
@@ -98,13 +98,25 @@ uniform sampler2D tOcclusion;
 uniform vec2 occlusionTexel;
 uniform vec2 nearFar;
 uniform float sky;
+uniform mat4 inverseProjection;
+uniform mat4 cameraWorld;
 uniform float weight;
 ${TONE_MAP}
+/** What is behind the windows: hazy near the horizon, blue above, deep blue at night. */
+vec3 skyColor() {
+  vec4 p = inverseProjection * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
+  float up = normalize(mat3(cameraWorld) * p.xyz).y;
+  vec3 day = mix(vec3(1.5, 1.52, 1.5), vec3(0.62, 0.86, 1.2), smoothstep(-0.02, 0.6, up));
+  day = mix(day, vec3(0.98, 1.0, 0.94), smoothstep(0.0, -0.25, up));
+  vec3 night = mix(vec3(0.034, 0.045, 0.075), vec3(0.012, 0.018, 0.04), smoothstep(-0.1, 0.6, up));
+  return mix(night, day, sky * sky);
+}
 void main() {
   vec3 color = max(textureLod(tColor, vUv, 0.0).rgb, 0.0);
   float depth = textureLod(tDepth, vUv, 0.0).r;
   if (depth >= 1.0) {
-    color *= sky;
+    // The glass in front has already tinted the plain background a little.
+    color = skyColor();
   } else {
     float z = nearFar.x * nearFar.y / (nearFar.y - depth * (nearFar.y - nearFar.x));
     // The darkening has half the size. Blend its four nearest pixels, except across edges.
@@ -122,7 +134,15 @@ void main() {
     }
     // Direct sun reaches into corners too.
     float bright = max(color.r, max(color.g, color.b));
-    color *= mix(sum / weights, 1.0, 0.5 * smoothstep(0.9, 2.2, bright));
+    float open = mix(sum / weights, 1.0, 0.5 * smoothstep(0.9, 2.2, bright));
+    // Light surfaces pass light on to each other, so their corners darken less, and in their own
+    // colour instead of grey. Fitted curve of Jimenez et al., "Practical Realtime Strategies for
+    // Accurate Indirect Occlusion", with the seen colour as a stand-in for the paint.
+    vec3 paint = clamp(color, 0.0, 1.0);
+    vec3 a = 2.0404 * paint - 0.3324;
+    vec3 b = -4.7951 * paint + 0.6417;
+    vec3 c = 2.7552 * paint + 0.6903;
+    color *= max(vec3(open), ((open * a + b) * open + c) * open);
   }
   gl_FragColor = vec4(toneMap(color), weight);
 }`

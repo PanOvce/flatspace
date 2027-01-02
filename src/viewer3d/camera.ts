@@ -1,6 +1,7 @@
 import type { Camera, Object3D, Scene, WebGLRenderer } from 'three'
 import { type CameraPose, type Id, type Mode, toRadians, vecToWorld } from '@/contracts'
-import { activeLevel, editorStore, projectStore, service } from '@/core'
+import { activeLevel, editorStore, projectStore } from '@/core'
+import { firstView } from './first-view'
 import { nearestRoom } from './flat'
 import { standingPlace, viewOfRoom } from './spots'
 
@@ -49,15 +50,12 @@ export function goToRoom(roomId: Id) {
   if (pose) setCameraPose(pose)
 }
 
-/** In the largest room, looking across it. */
+/** In the room with the most to see, looking across it at the furniture. */
 function startPose(): CameraPose {
   const { project } = projectStore.getState()
   const level = activeLevel(project)
   const y = editorStore.getState().eyeHeight
-  const [room] = Object.values(service('geometry').roomShapes(level)).sort(
-    (a, b) => b.area - a.area,
-  )
-  const pose = room && viewOfRoom(level, room.roomId, y)
+  const pose = firstView(level, y)
   placed = { projectId: project.id, inRoom: !!pose }
   if (pose) return pose
   // No rooms yet: look at whatever is there from the near side.

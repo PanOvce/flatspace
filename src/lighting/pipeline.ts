@@ -71,6 +71,8 @@ export class Pipeline {
       occlusionTexel: new Vector2(),
       nearFar: new Vector2(),
       sky: 1,
+      inverseProjection: new Matrix4(),
+      cameraWorld: new Matrix4(),
       weight: 1,
     },
     true,
@@ -183,6 +185,8 @@ export class Pipeline {
       this.set(this.composePass, 'tColor', this.picture.texture)
       this.set(this.composePass, 'tDepth', depth)
       this.set(this.composePass, 'tOcclusion', this.blurred.texture)
+      this.set(this.composePass, 'inverseProjection', projectionMatrixInverse)
+      this.set(this.composePass, 'cameraWorld', camera.matrixWorld)
       const { near = 0.05, far = 200 } = camera as PerspectiveCamera
       this.vector(this.composePass, 'nearFar', near, far)
       this.set(this.composePass, 'weight', 1 / (index + 1))

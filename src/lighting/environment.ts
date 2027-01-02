@@ -13,11 +13,15 @@ import {
   type WebGLRenderer,
   type WebGLRenderTarget,
 } from 'three'
+import { mix } from './sun'
 
 const WIDTH = 64
 const HEIGHT = 32
+/** Light in a home has touched wood and fabric, more so from below. */
+const FROM_ABOVE = [1, 0.98, 0.94]
+const FROM_BELOW = [1, 0.96, 0.88]
 
-/** Radiance by direction. Averages 1 over the sphere, so that intensity is brightness. */
+/** Radiance by direction. Its red, the brightest part, averages 1 over the sphere, so that intensity is brightness. */
 export function surroundings(): Float32Array<ArrayBuffer> {
   const data = new Float32Array(WIDTH * HEIGHT * 4)
   let sum = 0
@@ -33,7 +37,10 @@ export function surroundings(): Float32Array<ArrayBuffer> {
       const value =
         0.85 + 0.12 * Math.sin(elevation) + 1.3 * patch(0.7, 0.22) + 0.7 * patch(3.9, 0.18)
       const i = (y * WIDTH + x) * 4
-      data[i] = data[i + 1] = data[i + 2] = value
+      const above = 0.5 + 0.5 * Math.sin(elevation)
+      for (let c = 0; c < 3; c++) {
+        data[i + c] = value * mix(FROM_BELOW[c] as number, FROM_ABOVE[c] as number, above)
+      }
       data[i + 3] = 1
       sum += value * Math.cos(elevation)
       weights += Math.cos(elevation)

@@ -10,7 +10,7 @@ Read these before you start:
 
 ## Current work
 
-All packages of Waves 1, 2 and 2b are merged. [Wave 3](docs/PLAN.md#54-waves-2b-3-and-4) covers checks and polish. Reuse the existing panels and services described in the agent log.
+All v1 features and the checks of Wave 3a are merged. The [user experience](docs/PLAN.md#54a-user-experience-first) comes first now, then [what is left before the release](docs/PLAN.md#54b-left-before-the-release). Reuse the existing panels and services described in the agent log.
 
 ## Rules
 
@@ -35,7 +35,8 @@ Node 24 and pnpm 12.
 | `pnpm exec vitest run src/<module>` | Only your tests |
 | `pnpm build` | Build the static site |
 | `pnpm exec playwright test -c src/models/browser.config.ts` | Separate Chromium tests for model import |
-| `pnpm e2e` | Browser tests. First time: `pnpm exec playwright install chromium` |
+| `pnpm e2e` | Browser tests. First time: `pnpm exec playwright install chromium`. Add a file name to run only that one |
+| `pnpm exec playwright test -c browser-tests/browsers.config.ts --project=firefox` | The same tests in `firefox`, `webkit` or `edge` |
 
 ## How modules plug in
 
@@ -44,7 +45,7 @@ A folder in `src/` or `src/features/` with a `module.ts` is part of the app; not
 - `module.ts` exports `defineModule({ name, setup })`. In `setup`, only add to registries and provide services.
 - Texts are in `locales/en.json` and used as `t('<last folder name>:<key>')`.
 - A panel needs a `place`: Build, Furnish, the selection, the 3D bar or the project menu. See [DESIGN.md](docs/DESIGN.md#layout).
-- **Registries** hold tools, plan layers, 3D layers, views, panels, actions, item types, materials and normalizers. See `src/contracts/registries.ts`.
+- **Registries** hold tools, plan layers, 3D layers, views, panels, overlays, ways to start, actions, item types, materials and normalizers. See `src/contracts/registries.ts`.
 - **Services** are what modules offer each other: `service('geometry')`. See `src/contracts/services.ts`.
 - Coordinate changes to existing modules with the coordinator.
 

@@ -1,0 +1,38 @@
+/** What the parts of our own furniture are made of when nobody has chosen anything else. */
+import type { MaterialUse, PartFinish } from '@/contracts'
+import { PAINT, paint } from '@/core'
+import type { Finish, Part } from './starter-type'
+
+const of = (name: string): Finish => ({ materialId: `materials.${name}` })
+export const WOOD = of('oak')
+export const PINE = of('pine')
+export const DARK_WOOD = of('ash')
+export const LINEN = of('linen')
+export const CANVAS = of('canvas')
+export const CARPET = of('loopCarpet')
+export const METAL = of('blackMetal')
+/** Doors and drawers have a slight shine, unlike walls. */
+export const LACQUER: Finish = { materialId: PAINT, glossiness: 0.4 }
+export const CERAMIC: Finish = { materialId: PAINT, glossiness: 0.35 }
+
+export const startUse = ({ color = '#cccccc', finish }: Part): MaterialUse => ({
+  ...paint(color),
+  ...finish,
+})
+
+/**
+ * Projects from before the furniture had materials say "paint" in our starting colour. That was
+ * nobody's choice, so it gets the material too. The colour is the same either way.
+ */
+export function currentFinish(
+  finish: PartFinish | undefined,
+  part: Part | undefined,
+): PartFinish | undefined {
+  if (!part?.color || !part.finish || finish?.kind !== 'replace') return finish
+  const { materialId, tint, ...own } = finish.use
+  const untouched =
+    materialId === PAINT &&
+    tint?.toLowerCase() === part.color.toLowerCase() &&
+    Object.values(own).every((value) => value === undefined)
+  return untouched ? { kind: 'replace', use: startUse(part) } : finish
+}

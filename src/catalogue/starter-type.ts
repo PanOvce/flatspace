@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import type { BufferGeometry, Material } from 'three'
-import type { ItemType, ItemViewProps, Vec3 } from '@/contracts'
+import type { ItemType, ItemViewProps, MaterialUse, Vec3 } from '@/contracts'
 
 /** An own setting of a type, saved in `source.params`. */
 export type Option = { id: string; label: string } & (
@@ -9,8 +9,12 @@ export type Option = { id: string; label: string } & (
 )
 export type OptionValues = Record<string, number | boolean>
 
-/** `color`: what a new item is painted with. Without it the part starts with its own material. */
-export type Part = { id: string; label: string; color?: string }
+/**
+ * `color`: what a new item is coloured with. Without it the part starts with its own material.
+ * `finish`: the library material that has this colour. Without it the part is painted.
+ */
+export type Part = { id: string; label: string; color?: string; finish?: Finish }
+export type Finish = Pick<MaterialUse, 'materialId' | 'glossiness'>
 
 /** One merged geometry per part, in metres, standing at the origin with the front facing +z. */
 export type Shapes = Record<string, BufferGeometry>
