@@ -44,4 +44,5 @@ All panels float over the plan or the 3D view, which fill the whole page and nev
 
 - **An empty flat** shows the ways to start in the middle of the page, in the plan and in 3D. Modules add theirs to the `starts` registry. A way with a `Picture` is shown as a ready-made flat. They all change the open project, so undo brings the choice back.
 - **A picture without walls** has a bar that offers to find or draw the walls.
+- **3D opens in a furnished room**, looking at the furniture and a window, not at a wall.
 - **In 3D a drag turns the camera**, unless it starts on an item that was selected before. That is the same for mouse, pen and finger. The pointer shows the difference.

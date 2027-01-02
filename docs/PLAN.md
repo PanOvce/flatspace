@@ -1,6 +1,6 @@
 # Flatspace: product and technical plan
 
-**2027-01-02** · Foundation, all 13 Wave 1 packages and all 6 Wave 2 packages and Wave 2b merged. Wave 3a is next, see the [milestones](#58-milestones). Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
+**2027-01-02** · All v1 features and the checks of Wave 3a are merged. The [user experience](#54a-user-experience-first) comes first now, then [what is left before the release](#54b-left-before-the-release). Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
 
 ## 1. What we are building
 
@@ -320,12 +320,12 @@ public/assets/  bundled CC0 models, textures, lighting
 
 ## 5. Build plan: parallel by default
 
-The foundation, Wave 1, Wave 2 and Wave 2b are complete. Wave 3 tests and polishes, Wave 4 releases.
+Waves 0, 1, 2, 2b and 3a are merged. The user experience comes before the rest, decided by the owner.
 
 ```
-Done            Wave 2b        Wave 3a            Wave 3b       Wave 4
-Waves 0, 1, 2 ─► Y, Z ────────► V, T ──► fixes ──► U, X ───────► Release
-           └───► W, S (need nothing else) ──┘
+Done                          Now                 Next
+Waves 0, 1, 2, 2b, 3a ─► User experience ─► Fixes, combined test ─► U, rest of X ─► Release
+                         (5.4a)               (5.4b)
 ```
 
 ### 5.1 Wave 0: foundation (one agent)
@@ -382,7 +382,7 @@ All six are merged. See the [Wave 2 notes](AGENT_LOG.md#wave-2-joined-features) 
 
 ### 5.4 Waves 2b, 3 and 4
 
-Y and Z cover v1 features from section 2 that no earlier package built. Fixes go to whoever owns the folder.
+Y, Z and all of Wave 3a are merged. Most of X came with the [start screen](#54a-user-experience-first); U has not started. Fixes go to whoever owns the folder.
 
 | | Package | Delivers | Needs | Size |
 |---|---|---|---|---|
@@ -404,18 +404,46 @@ Wave 4 is the release: fix what was found, run everything again, and the owner a
 
 The owner decided on 2027-01-02 that the interface comes before the remaining fixes, the combined test and wave 3b. The look and the new layout are in [DESIGN.md](DESIGN.md). One step at a time, because steps 1 and 2 touch almost every feature.
 
-1. **Design foundation:** one palette, shared fields and icons, new app icon. Built.
-2. **New layout:** Build and Furnish on the left, the selection on the right, view controls in 3D. Built together with step 1.
-3. **Safe dragging in 3D:** looking around never moves an item that wasn't selected before. Built.
-4. **Start and hints:** a start screen, and a way out of an empty 3D view. Covers most of X. Built together with step 3.
-5. **Light and materials:** warmer light, a better first viewpoint, real wood and fabric on our furniture.
-6. **Model trial:** one sofa and one cabinet in the target quality, before any other model changes.
+| | Step | Delivers | State |
+|---|---|---|---|
+| 1 | Design foundation | One palette, shared fields and icons, new app icon | Merged in #42 |
+| 2 | New layout | Build and Furnish on the left, the selection on the right, view controls in 3D | Merged in #42 |
+| 3 | Safe dragging in 3D | Looking around never moves an item that wasn't selected before | Merged in #43 |
+| 4 | Start and hints | Ways to start in an empty plan and 3D view. Covers most of X | Merged in #43 |
+| 5 | Light and materials | Warmer light, a better first viewpoint, real wood, cloth and metal on our furniture | #44 |
+| 6 | Model trial | One sofa and one cabinet in the target quality, before any other model changes | Waits for the owner, see [8](#8-decisions-needed) |
 
 Keyboard use and contrast are part of steps 1 and 2, with a final check in U. Performance work waits until there is a measured problem.
 
+### 5.4b Left before the release
+
+**Faults**
+
+| Where | Fault |
+|---|---|
+| `src/storage/assets.ts` | WebKit can't store Blobs in a private window, so pictures and models can't be imported there. Store the bytes and the type instead; older entries must still open |
+| `src/plan-import/file-type.ts` | Firefox opens PNG files that are cut off, without a message. Treat a PNG without `IEND` as damaged |
+| `src/viewer3d/Controls.tsx` | F throws an error where the browser has no pointer lock |
+| File pickers | Not confirmed: iPhones may grey out `.flatspace` and `.glb` files because of `accept` |
+| `src/editor2d` | Dragging takes 23 to 32 ms per step in the large test flat. Deferred with all performance work |
+
+**Tests that pass although something is broken**
+
+- Two sample tests in `tiny-app.spec.ts`, and the tests of split walls and the room menu, pass without walls and floors in 3D.
+- "options, lights and colours" in `catalogue.spec.ts` misses a broken lamp, and the restyling test of parts misses a broken tint.
+- No test opens the site under `/flatspace/`, where it is published.
+- GitHub runs the browser tests in Chromium only. Add Firefox and WebKit, at first not required.
+- The root type check leaves out `browser-tests/` and `scripts/`.
+
+**Checks**
+
+- Everything together on all sample flats, also in Firefox, WebKit and Edge. None of the steps in 5.4a was tried there.
+- U: drawing and moving by keyboard, screen reader labels, contrast.
+- By the owner: a laptop with integrated graphics, real phones and Safari, and a real scanned plan, which stays out of this repository.
+
 ### 5.5 Longest chain
 
-**Y → V → fixes → U → X → release.** Y and U both change how items are handled in the plan, so they don't run together.
+**User experience → fixes and combined test → U → rest of X → release.**
 
 ### 5.6 Rules that keep agents out of each other's way
 
@@ -448,8 +476,8 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 | 2. Modules (done) | Wave 1: A to L | Merged | Trace an image or PDF, explore in 3D, import a model, back up a project |
 | 3. Joined features (done) | Wave 2: M to R | Merged | Review suggested walls, furnish, restyle, build a kitchen |
 | 4. v1 features complete (done) | Wave 2b: Y, Z | Merged | Group and align items, set north and the time of day |
-| **5. Tested and fixed** | Wave 3a: S, T, V, W | No serious problems left | Complete a whole flat in any supported browser |
-| **6. Polished** | Wave 3b: U, X | Main tasks work by keyboard, help is complete | Use the app without instructions |
+| **5. Tested and fixed** (packages merged, [fixes left](#54b-left-before-the-release)) | Wave 3a: S, T, V, W | No serious problems left | Complete a whole flat in any supported browser |
+| **6. Polished** (now) | [User experience](#54a-user-experience-first), wave 3b: U, X | Main tasks work by keyboard, help is complete | Use the app without instructions |
 | **7. v1 released** | Wave 4 | All checks pass and the owner approves the live site | Share it with others |
 
 ## 6. Quality targets
@@ -477,6 +505,8 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 ## 8. Decisions needed
 
 1. **Interface language?** I assumed English, with text kept in translation files so others can be added.
+2. **Look of the furniture: realistic, or simple and clean?** Today the two are mixed: four realistic models beside simple shapes. Needed before step 6.
+3. **Move the whole kitchen with its wall, and suggest only the missing part of a partly traced wall?** Both were found in package V.
 
 Decided (2027-01-01):
 
@@ -485,3 +515,5 @@ Decided (2027-01-01):
 - Agents may commit, push and open pull requests. Only the owner merges to `main`.
 - Wave 0 delivers a tiny working app, see 5.1.
 - Grouping, aligning, flat orientation and time of day stay in v1, as packages Y and Z (2027-01-02).
+- The user experience comes before the remaining fixes and checks, and performance work waits for a measured problem (2027-01-02).
+- Grey interface with sage only for what is active, one palette, see [DESIGN.md](DESIGN.md) (2027-01-02).
