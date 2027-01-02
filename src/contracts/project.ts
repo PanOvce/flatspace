@@ -77,7 +77,12 @@ const itemSource = z.discriminatedUnion('kind', [
     params: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])).optional(),
   }),
   /** An imported .glb, by the id of its stored asset. */
-  z.object({ kind: z.literal('model'), assetId: id }),
+  z.object({
+    kind: z.literal('model'),
+    assetId: id,
+    /** A surface model can rest on the floor without an attachment. Older saves omit this. */
+    mount: z.enum(['floor', 'wall', 'ceiling', 'surface']).optional(),
+  }),
 ])
 
 const attachment = z.discriminatedUnion('kind', [

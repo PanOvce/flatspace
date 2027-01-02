@@ -88,6 +88,8 @@ Read from its source, not run. (2027-01-01)
 
 ### Decisions
 
+- Imported items can store their placement type in `source.mount`. A surface item on the floor has no attachment, and the original library may be unavailable after a project transfer. For older models without this field, infer the mount from the attachment or default to floor. (Wave 2 M, 2027-01-02)
+
 - **Agents may commit, push and open pull requests; only the owner merges to `main`, decided by the owner.** (2027-01-01)
 - **Wave 0 is a tiny working app, decided by the owner.** Draw one room, see it in 3D, add a box, colour it, save. (2027-01-01)
 - **v1 has straight walls, flat ceilings and one floor, decided by the owner.** Sloped ceilings, curved walls and more floors come later; don't make choices that block them. (2027-01-01)
