@@ -68,6 +68,39 @@ test('drag a reviewed GLB into the plan and the 3D view', async ({ page }) => {
   await expect(items(page)).toHaveCount(2)
 })
 
+test('looking around in 3D never moves an item that was not clicked before', async ({ page }) => {
+  await page.goto('/?sample=rectangle')
+  await show3d(page)
+  const marker = page.locator('[data-marker][transform]')
+  await expect(marker).toBeAttached()
+  await box(page).dragTo(page.locator('canvas'), { targetPosition: { x: 640, y: 665 } })
+  const across = properties(page).getByLabel('Across')
+  await expect(across).toBeAttached()
+  const place = await across.inputValue()
+  await page.getByRole('button', { name: 'Deselect' }).click()
+  const pose = await marker.getAttribute('transform')
+  for (const key of [undefined, 'Shift']) {
+    if (key) await page.keyboard.down(key)
+    await page.mouse.move(640, 610)
+    await page.mouse.down()
+    await page.mouse.move(700, 610, { steps: 5 })
+    await page.mouse.up()
+    if (key) await page.keyboard.up(key)
+    // Turned, and nothing was selected on the way.
+    await expect(marker).not.toHaveAttribute('transform', pose ?? '')
+    await expect(across).toHaveCount(0)
+    await page.mouse.move(700, 400)
+    await page.mouse.down()
+    await page.mouse.move(640, 400, { steps: 5 })
+    await page.mouse.up()
+    await expect(marker).toHaveAttribute('transform', pose ?? '')
+  }
+  await page.mouse.click(640, 610)
+  await expect(across).toHaveValue(place)
+  await page.mouse.move(641, 611)
+  await expect(page.locator('canvas')).toHaveCSS('cursor', 'move')
+})
+
 test('move and turn in 3D without turning the camera', async ({ page }) => {
   await page.goto('/?sample=rectangle')
   await show3d(page)

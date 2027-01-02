@@ -10,6 +10,7 @@ import { Library, Tools } from './Library'
 import { tameNativeDrag } from './native-drag'
 import { ProjectMenu } from './ProjectMenu'
 import { useNarrow } from './panels'
+import { Start } from './Start'
 import { handleShortcut, isEnabled } from './shortcuts'
 import './shell.css'
 
@@ -151,6 +152,7 @@ export function Shell() {
         <Actions />
       </header>
       {narrow && mode === 'plan' && <Tools strip />}
+      <Start />
       <Panels />
       {mode !== 'plan' && <Dock />}
       {overlays.map(({ id, Overlay }) => (

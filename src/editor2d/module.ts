@@ -1,4 +1,5 @@
 import { defineModule } from '@/contracts'
+import { editorStore } from '@/core'
 import { currentLevel } from './current'
 import { GridLayer, UnderlayLayer } from './layers/background'
 import { ColumnsLayer, LabelsLayer, OpeningsLayer, RoomsLayer, WallsLayer } from './layers/building'
@@ -22,8 +23,17 @@ const LOW_WALL = 1100
 
 export default defineModule({
   name: 'editor2d',
-  setup({ registries: { views, planLayers, tools, panels, actions, normalizers } }) {
+  setup({ registries: { views, planLayers, tools, panels, actions, normalizers, starts } }) {
     views.add({ id: 'editor2d.plan', modes: ['plan'], View: PlanView })
+
+    starts.add({
+      id: 'editor2d.draw',
+      order: 10,
+      label: 'editor2d:start.label',
+      text: 'editor2d:start.text',
+      icon: 'wall',
+      run: () => editorStore.setState({ toolId: 'editor2d.wall' }),
+    })
 
     planLayers.add({ id: 'editor2d.grid', order: 0, Layer: GridLayer })
     planLayers.add({ id: 'editor2d.rooms', order: 10, Layer: RoomsLayer })

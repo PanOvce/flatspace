@@ -1,5 +1,9 @@
 {
   "title": "Picture to trace",
+  "start": {
+    "label": "Trace a floor plan",
+    "text": "Use a picture or PDF. It stays on your computer."
+  },
   "panel": {
     "visible": "Show picture",
     "opacity": "Opacity",
