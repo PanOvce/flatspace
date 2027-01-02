@@ -1,161 +1,110 @@
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { KitchenRequest } from '@/contracts'
-import { activeLevel, newId, projectStore, select, service, useProject } from '@/core'
+import type { PlanLayerProps } from '@/contracts'
+import { activeLevel, newId, projectStore, registries, select, useLevel, useProject } from '@/core'
 import { Button, Input, Select } from '@/ui/controls'
+import { change, close, type Design, keyOf, pickWall, useBuilder, useDesign } from './draft'
+import { exchange, kindOf, piecesOf } from './existing'
 
-type Run = KitchenRequest['runs'][number]
-/** A wall that stands free in the room has both its sides in the list. */
-const keyOf = ({ wallId, side }: Pick<Run, 'wallId' | 'side'>) => `${wallId}:${side}`
+const MM_PER_CM = 10
 const appliances = ['sink', 'hob', 'oven', 'fridge'] as const
+
+/** In the Furnish tab, for a new kitchen. */
 export function Builder() {
   const { t } = useTranslation('kitchen-builder')
-  const [open, setOpen] = useState(false)
+  const open = useBuilder((state) => state.open && !state.groupId)
+  const rooms = Object.keys(useLevel().rooms).length
+  if (!rooms) return <p>{t('empty')}</p>
+  if (!open)
+    return (
+      <Button
+        onClick={() => {
+          close()
+          useBuilder.setState({ open: true })
+        }}
+      >
+        {t('start')}
+      </Button>
+    )
+  return <Form />
+}
+
+/** Puts a new kitchen in the flat, or exchanges the one that is changed. */
+function build({ items }: Design, existing: string | undefined) {
+  const groupId = existing ?? items[0]?.groupId
+  if (!groupId) return
+  projectStore.edit(`kitchen-builder:${existing ? 'update' : 'place'}`, (level) => {
+    if (existing) exchange(level, existing, items)
+    else for (const item of items) level.items[newId()] = item
+  })
+  close()
+  const level = activeLevel(projectStore.getState().project)
+  select(...piecesOf(level, groupId).map(([id]) => ({ kind: 'item' as const, id })))
+}
+
+export function Form() {
+  const { t } = useTranslation('kitchen-builder')
+  const root = useRef<HTMLDivElement>(null)
   const project = useProject((p) => p)
-  const rooms = Object.entries(activeLevel(project).rooms)
-  const [id, choose] = useState('')
-  const room = rooms.find(([key]) => key === id) ?? rooms[0]
-  if (!room) return <p>{t('empty')}</p>
-  if (!open) return <Button onClick={() => setOpen(true)}>{t('start')}</Button>
+  const groupId = useBuilder((state) => state.groupId)
+  const now = useDesign()
+  // The tab or shelf with this panel can be hidden. Then the plan doesn't show the design either.
+  useEffect(() => {
+    if (!root.current) return
+    const observer = new IntersectionObserver((entries) => {
+      const shown = entries.at(-1)?.isIntersecting ?? false
+      if (useBuilder.getState().shown !== shown) useBuilder.setState({ shown })
+    })
+    observer.observe(root.current)
+    return () => observer.disconnect()
+  }, [])
+  if (!now) return null
+  const { spans, draft, runs, items, problems, conflict } = now
   return (
-    <div className="grid gap-3">
-      <Select aria-label={t('room')} value={room[0]} onChange={(e) => choose(e.target.value)}>
-        {rooms.map(([key, r], i) => (
+    <div ref={root} className="grid gap-3">
+      <Select
+        aria-label={t('room')}
+        value={now.roomId}
+        onChange={(e) => useBuilder.setState({ roomId: e.target.value, draft: undefined })}
+      >
+        {Object.entries(activeLevel(project).rooms).map(([key, room], i) => (
           <option key={key} value={key}>
-            {r.name || t('room-list:unnamed', { number: i + 1 })}
+            {room.name || t('room-list:unnamed', { number: i + 1 })}
           </option>
         ))}
       </Select>
-      <Runs
-        key={JSON.stringify([project.id, room[0], room[1].wallSides])}
-        sides={room[1].wallSides}
-        close={() => setOpen(false)}
-      />
-      <Button onClick={() => setOpen(false)}>{t('close')}</Button>
-    </div>
-  )
-}
-function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: () => void }) {
-  const { t } = useTranslation('kitchen-builder')
-  const project = useProject((p) => p)
-  const level = activeLevel(project)
-  const shapes = service('geometry').wallShapes(level, project.defaults)
-  const spans = sides.map((s) => ({ ...s, start: 0, end: shapes[s.wallId]?.length ?? 0 }))
-  const [first, setFirst] = useState(spans[0])
-  const [second, setSecond] = useState(spans[1])
-  const [corner, setCorner] = useState(false)
-  const [upper, setUpper] = useState(true)
-  const [chosen, setChosen] = useState<KitchenRequest['appliances']>(['sink', 'hob', 'oven'])
-  if (!first) return null
-  const runs = corner && second ? [first, second] : [first]
-  const result = service('kitchen').layout({
-    level,
-    defaults: project.defaults,
-    runs,
-    wallUnits: upper,
-    appliances: chosen,
-  })
-  // Compare each proposed piece only with the existing scene.
-  const probe = newId()
-  const conflict = result.items.some(
-    (item) =>
-      service('placement').overlaps(
-        { ...level, items: { ...level.items, [probe]: item } },
-        project.defaults,
-        probe,
-      ).length > 0,
-  )
-  const points = sides.flatMap((s) => shapes[s.wallId]?.ends ?? [])
-  const xs = points.map((p) => p.x),
-    ys = points.map((p) => p.y)
-  const x = Math.min(...xs),
-    y = Math.min(...ys)
-  const w = Math.max(...xs) - x,
-    h = Math.max(...ys) - y
-  const unit = Math.max(w, h) / 18
-  function place() {
-    const id = newId()
-    projectStore.edit('kitchen-builder:place', (draft) => {
-      result.items.forEach((item, i) => {
-        draft.items[i ? newId() : id] = item
-      })
-    })
-    select({ kind: 'item', id })
-    close()
-  }
-  return (
-    <>
-      <svg
-        role="img"
-        aria-label={t('preview')}
-        className="w-full h-36"
-        viewBox={[x - unit, y - unit, w + 2 * unit, h + 2 * unit].join(' ')}
-      >
-        {result.items.map((item) => (
-          <rect
-            key={JSON.stringify([item.position, item.source, item.size])}
-            transform={`translate(${item.position.x} ${item.position.z}) rotate(${-item.rotationY})`}
-            x={-item.size.x / 2}
-            y={-item.size.z / 2}
-            width={item.size.x}
-            height={item.size.z}
-            fill="var(--color-soft)"
-            stroke="var(--color-accent)"
-            strokeWidth={unit / 16}
-          />
-        ))}
-        {spans.map((s, i) => {
-          const ends = shapes[s.wallId]?.ends
-          if (!ends) return null
-          const [a, b] = ends
-          return (
-            <g key={keyOf(s)}>
-              <line
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
-                stroke={
-                  runs.some((r) => keyOf(r) === keyOf(s))
-                    ? 'var(--color-accent)'
-                    : 'var(--color-low-wall)'
-                }
-                strokeWidth={unit / 4}
-              />
-              <text
-                x={(a.x + b.x) / 2}
-                y={(a.y + b.y) / 2}
-                fontSize={unit * 1.6}
-                textAnchor="middle"
-                dominantBaseline="central"
-                stroke="white"
-                strokeWidth={unit / 4}
-                paintOrder="stroke"
-              >
-                {i + 1}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
+      <Picture now={now} />
+      <p className="text-xs text-dim">{t('pick')}</p>
       <label>
-        <input type="checkbox" checked={corner} onChange={(e) => setCorner(e.target.checked)} />{' '}
+        <input
+          type="checkbox"
+          checked={draft.corner}
+          onChange={(e) =>
+            e.target.checked
+              ? pickWall(project, now, keyOf(draft.first), true)
+              : change(now, { corner: false })
+          }
+        />{' '}
         {t('corner')}
       </label>
       {runs.map((run, i) => {
-        const change = i ? setSecond : setFirst
+        const which = i ? 'second' : 'first'
         return (
-          <fieldset key={i ? 'b' : 'a'} className="grid grid-cols-2 gap-2">
-            <legend>{t(i ? 'b' : 'a')}</legend>
+          <fieldset key={which} className="grid grid-cols-2 gap-2">
+            <legend>{t(which)}</legend>
             <Select
-              aria-label={t(i ? 'b' : 'a')}
+              aria-label={t(which)}
               className="col-span-2"
               value={keyOf(run)}
-              onChange={(e) => change(spans.find((s) => keyOf(s) === e.target.value))}
+              onChange={(e) => {
+                const wall = spans.find((s) => keyOf(s) === e.target.value)
+                if (i) change(now, { second: wall })
+                else if (wall) change(now, { first: wall })
+              }}
             >
               {spans.map((s, n) => (
                 <option key={keyOf(s)} value={keyOf(s)}>
-                  {t('wall', { n: n + 1, length: Math.round(s.end) })}
+                  {t('wall', { n: n + 1, length: Math.round(s.end / MM_PER_CM) })}
                 </option>
               ))}
             </Select>
@@ -166,8 +115,11 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
                   className="w-full"
                   type="number"
                   min="0"
-                  value={Number.isFinite(run[k]) ? run[k] : ''}
-                  onChange={(e) => change({ ...run, [k]: e.target.valueAsNumber })}
+                  step="any"
+                  value={Number.isFinite(run[k]) ? Math.round(run[k]) / MM_PER_CM : ''}
+                  onChange={(e) =>
+                    change(now, { [which]: { ...run, [k]: e.target.valueAsNumber * MM_PER_CM } })
+                  }
                 />
               </label>
             ))}
@@ -179,9 +131,13 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
           <label key={a}>
             <input
               type="checkbox"
-              checked={chosen.includes(a)}
+              checked={draft.appliances.includes(a)}
               onChange={(e) =>
-                setChosen(e.target.checked ? [...chosen, a] : chosen.filter((v) => v !== a))
+                change(now, {
+                  appliances: e.target.checked
+                    ? [...draft.appliances, a]
+                    : draft.appliances.filter((v) => v !== a),
+                })
               }
             />{' '}
             {t(`kitchen:${a}`)}
@@ -189,7 +145,11 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
         ))}
       </div>
       <label>
-        <input type="checkbox" checked={upper} onChange={(e) => setUpper(e.target.checked)} />{' '}
+        <input
+          type="checkbox"
+          checked={draft.upper}
+          onChange={(e) => change(now, { upper: e.target.checked })}
+        />{' '}
         {t('units')}
       </label>
       <p className="text-xs text-dim">{t('note')}</p>
@@ -199,13 +159,150 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
         </p>
       )}
       <p role="status">
-        {result.problems.length
-          ? result.problems.map((p) => t(p)).join(' ')
-          : t('count', { count: result.items.length })}
+        {problems.length
+          ? problems.map((p) => t(p)).join(' ')
+          : t('count', { count: items.length })}
       </p>
-      <Button look="main" disabled={!result.items.length} onClick={place}>
-        {t('place')}
+      <Button look="main" disabled={!items.length} onClick={() => build(now, groupId)}>
+        {t(groupId ? 'update' : 'place')}
       </Button>
-    </>
+      <Button onClick={close}>{t(groupId ? 'cancel' : 'close')}</Button>
+    </div>
+  )
+}
+
+function Pieces({ now, line }: { now: Design; line: number }) {
+  return now.items.map((item) => {
+    const type = item.source.kind === 'catalogue' ? item.source.typeId : ''
+    const View = registries.itemTypes.get(type)?.Symbol
+    return (
+      <g
+        key={JSON.stringify([item.position, item.source, item.size])}
+        data-piece
+        transform={`translate(${item.position.x} ${item.position.z}) rotate(${-item.rotationY})`}
+        stroke="var(--color-accent)"
+        strokeWidth={line}
+      >
+        <rect
+          x={-item.size.x / 2}
+          y={-item.size.z / 2}
+          width={item.size.x}
+          height={item.size.z}
+          // Upper cabinets hang above the sink and the hob.
+          fill={kindOf(item) === 'wall' ? 'none' : 'var(--color-soft)'}
+          stroke={View ? 'none' : undefined}
+        />
+        {View && <View item={item} selected={false} />}
+      </g>
+    )
+  })
+}
+
+/** The walls of the room with their numbers. A click chooses one. */
+function Walls({ now, unit }: { now: Design; unit: number }) {
+  const project = useProject((p) => p)
+  const { walls, openings } = activeLevel(project)
+  const chosen = new Set(now.runs.map(keyOf))
+  return now.spans.map(({ ends: [a, b], ...span }, i) => {
+    const key = keyOf(span)
+    const color = chosen.has(key) ? 'var(--color-accent)' : 'var(--color-low-wall)'
+    // Both sides of a wall that stands free: each number on its own side.
+    const both = now.spans.some((other) => other.wallId === span.wallId && other.side !== span.side)
+    const length = span.end || 1
+    const aside = both ? (span.side === 'right' ? 1 : -1) * 1.1 * unit : 0
+    const x = (a.x + b.x) / 2 - ((b.y - a.y) / length) * aside
+    const y = (a.y + b.y) / 2 + ((b.x - a.x) / length) * aside
+    const at = (distance: number) => ({
+      x: a.x + ((b.x - a.x) * distance) / length,
+      y: a.y + ((b.y - a.y) * distance) / length,
+    })
+    return (
+      <g
+        key={key}
+        data-kitchen-wall={i + 1}
+        style={{ cursor: 'pointer' }}
+        onPointerDown={(event) => {
+          if (event.button !== 0) return
+          event.stopPropagation()
+          pickWall(project, now, key)
+        }}
+      >
+        <line
+          {...{ x1: a.x, y1: a.y, x2: b.x, y2: b.y }}
+          stroke={color}
+          strokeWidth={Math.max(unit / 3, walls[span.wallId]?.thickness ?? 0)}
+        />
+        {Object.entries(openings).map(([id, { wallId, offset, width }]) => {
+          if (wallId !== span.wallId) return null
+          const [from, to] = [at(offset), at(offset + width)]
+          return (
+            <line
+              key={id}
+              {...{ x1: from.x, y1: from.y, x2: to.x, y2: to.y }}
+              stroke="var(--color-panel)"
+              strokeWidth={unit / 4}
+            />
+          )
+        })}
+        {/* Easier to hit than the wall. */}
+        <line
+          {...{ x1: a.x, y1: a.y, x2: b.x, y2: b.y }}
+          stroke="transparent"
+          strokeWidth={unit * 2}
+        />
+        <circle cx={x} cy={y} r={unit} fill={color} stroke="white" strokeWidth={unit / 8} />
+        <text
+          x={x}
+          y={y}
+          fill="white"
+          fontSize={unit * 1.3}
+          textAnchor="middle"
+          dominantBaseline="central"
+        >
+          {i + 1}
+        </text>
+      </g>
+    )
+  })
+}
+
+function Picture({ now }: { now: Design }) {
+  const { t } = useTranslation('kitchen-builder')
+  const points = now.spans.flatMap(({ ends }) => ends)
+  const xs = points.map((p) => p.x),
+    ys = points.map((p) => p.y)
+  const x = Math.min(...xs),
+    y = Math.min(...ys)
+  const w = Math.max(...xs) - x,
+    h = Math.max(...ys) - y
+  const unit = Math.max(w, h) / 20
+  return (
+    <svg
+      role="img"
+      aria-label={t('preview')}
+      className="h-52 w-full"
+      viewBox={[x - 1.5 * unit, y - 1.5 * unit, w + 3 * unit, h + 3 * unit].join(' ')}
+    >
+      <Pieces now={now} line={unit / 16} />
+      <Walls now={now} unit={unit} />
+    </svg>
+  )
+}
+
+/** The same in the plan, at its real place. */
+export function PlanPreview({ mmPerPixel }: PlanLayerProps) {
+  const visible = useBuilder((state) => state.open && state.shown)
+  return visible ? <Preview mmPerPixel={mmPerPixel} /> : null
+}
+function Preview({ mmPerPixel }: PlanLayerProps) {
+  const now = useDesign()
+  if (!now) return null
+  return (
+    <g data-kitchen-preview>
+      <g pointerEvents="none" opacity={0.85}>
+        <Pieces now={now} line={mmPerPixel} />
+      </g>
+      <Walls now={now} unit={11 * mmPerPixel} />
+    </g>
   )
 }

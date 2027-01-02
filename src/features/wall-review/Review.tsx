@@ -28,9 +28,13 @@ export function ReviewPanel() {
     return () => window.removeEventListener('keydown', onEscape)
   }, [])
   if (!underlay) return null
+  const count = (kind: string) =>
+    walls.flatMap((wall) => wall.openings).filter((opening) => opening.kind === kind).length
   function accept(all: boolean) {
     if (!current || projectStore.getState().busy) return
-    projectStore.edit('wall-review:edit', (level) => addWalls(level, all ? walls : [current]))
+    projectStore.edit('wall-review:edit', (level, project) =>
+      addWalls(level, all ? walls : [current], project.defaults.wallHeight),
+    )
     if (all) cancel()
     else removeCurrent()
   }
@@ -57,6 +61,13 @@ export function ReviewPanel() {
               <Icon name="next" />
             </Button>
           </div>
+          <p className="text-xs">
+            {t('wall-review:openings', {
+              doors: count('door'),
+              windows: count('window'),
+              others: count('opening'),
+            })}
+          </p>
           <p className="text-dim text-xs">{t('wall-review:hint')}</p>
           <label className="flex items-center justify-between">
             {t('wall-review:thickness')}
@@ -143,7 +154,7 @@ export function ReviewLayer({ mmPerPixel: mm }: PlanLayerProps) {
   }
   return (
     <g>
-      {walls.map(({ id, from, to, thickness }, i) => {
+      {walls.map(({ id, from, to, thickness, openings }, i) => {
         const coords = { x1: from.x, y1: from.y, x2: to.x, y2: to.y }
         const color = i === index ? 'var(--color-accent)' : 'var(--color-suggestion)'
         return (
@@ -160,6 +171,18 @@ export function ReviewLayer({ mmPerPixel: mm }: PlanLayerProps) {
             }}
           >
             <line {...coords} strokeWidth={thickness} strokeOpacity={0.45} />
+            {openings.map(({ kind, from, to }) => (
+              <line
+                key={`${from.x} ${from.y}`}
+                data-gap={kind}
+                x1={from.x}
+                y1={from.y}
+                x2={to.x}
+                y2={to.y}
+                stroke={kind === 'window' ? 'var(--color-glass)' : 'var(--color-panel)'}
+                strokeWidth={thickness}
+              />
+            ))}
             <line
               {...coords}
               strokeWidth={mm * 3}

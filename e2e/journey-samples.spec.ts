@@ -185,10 +185,13 @@ test('a kitchen can go on either side of a wall that stands in the room', async 
     await page.getByRole('checkbox', { name }).uncheck()
   const wall = page.getByLabel('First wall')
   const sides = await wall
-    .locator('option', { hasText: '1300 mm' })
+    .locator('option', { hasText: '130 cm' })
     .evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).index))
   expect(sides).toHaveLength(2)
-  const preview = page.getByRole('img', { name: 'Kitchen footprint' }).locator('rect').first()
+  const preview = page
+    .getByRole('img', { name: 'Kitchen footprint' })
+    .locator('[data-piece]')
+    .first()
   const places: (string | null)[] = []
   for (const index of sides) {
     await wall.selectOption({ index })
