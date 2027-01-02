@@ -1,4 +1,10 @@
-import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react'
+import {
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import type { PlanPointerEvent, Point } from '@/contracts'
@@ -18,34 +24,46 @@ import { currentLevel } from './current'
 import { deleteSelection } from './delete-selection'
 import { distance, middle } from './math'
 import { fitView, pan, SNAP_PIXELS, viewport, wheelFactor, zoomAt } from './plan-view'
+import { cornerAt } from './tools/select-tool'
 
 const ZOOM_STEP = 1.3
+/** A finger that moves less than this is a tap. */
+const TAP_PIXELS = 10
 const TYPING = 'input, textarea, select, [contenteditable], [role=dialog]'
 
 /** Keeps the view fitted to the project that is open, and remembers how large it is. */
 function usePlanSize(svg: React.RefObject<SVGSVGElement | null>) {
   const projectId = useProject((project) => project.id)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = svg.current
     if (!element) return
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const { width, height } = element.getBoundingClientRect()
       if (!width || !height) return
       setSize({ width, height })
+      const { size: before, origin, fitted, projectId: shown } = viewport.getState()
       viewport.setState({ size: { width, height } })
-      if (viewport.getState().projectId !== projectId) {
+      // Also after a phone was turned, unless somebody chose what to look at.
+      const resized = before?.width !== width || before.height !== height
+      if (shown !== projectId || (resized && origin === fitted)) {
         fitView(currentLevel())
         viewport.setState({ projectId })
       }
-    })
+    }
+    // Before the plan is shown: WebKit tells its size only a fifth of a second later.
+    measure()
+    const observer = new ResizeObserver(measure)
     observer.observe(element)
     return () => observer.disconnect()
   }, [svg, projectId])
   return size
 }
 
-function useWheel(svg: React.RefObject<SVGSVGElement | null>) {
+function useWheel(
+  svg: React.RefObject<SVGSVGElement | null>,
+  touches: React.RefObject<Map<number, Point>>,
+) {
   useEffect(() => {
     const element = svg.current
     if (!element) return
@@ -58,13 +76,14 @@ function useWheel(svg: React.RefObject<SVGSVGElement | null>) {
       event.preventDefault()
       zoomAt(pixel(event), wheelFactor(event))
     }
-    // Safari reports a trackpad pinch with its own events.
+    // Safari reports a trackpad pinch with its own events. On iPhones and iPads it also sends them
+    // for two fingers on the screen, which the pointer events already handle.
     let scale = 1
     const pinch = (event: Event) => {
       event.preventDefault()
       const gesture = event as MouseEvent & { scale: number }
       if (event.type === 'gesturestart') scale = 1
-      zoomAt(pixel(gesture), scale / gesture.scale)
+      if (!touches.current.size) zoomAt(pixel(gesture), scale / gesture.scale)
       scale = gesture.scale
     }
     element.addEventListener('wheel', wheel, { passive: false })
@@ -75,7 +94,7 @@ function useWheel(svg: React.RefObject<SVGSVGElement | null>) {
       element.removeEventListener('gesturestart', pinch)
       element.removeEventListener('gesturechange', pinch)
     }
-  }, [svg])
+  }, [svg, touches])
 }
 
 /** Space held pans, but still presses a button for someone who uses the keyboard. */
@@ -128,6 +147,21 @@ function useToolKeys(toolId: string) {
   }, [toolId])
 }
 
+/** Whether a finger may move what it touches: something selected, or a corner of a selected wall. */
+function isSelected(at: PlanPointerEvent) {
+  const { selection } = editorStore.getState()
+  const { target } = at
+  // The neighbour may lie on top where two walls meet.
+  const corner = cornerAt(at)
+  const { walls } = currentLevel()
+  return selection.some(({ kind, id }) => {
+    const wall = kind === 'wall' ? walls[id] : undefined
+    if (corner && (wall?.from === corner || wall?.to === corner)) return true
+    // Rooms can't be moved, so they don't count.
+    return kind !== 'room' && kind === target?.kind && id === target.id
+  })
+}
+
 function ViewControls() {
   const { t } = useTranslation()
   const dimensions = useStore(viewport, (state) => state.dimensions)
@@ -172,11 +206,13 @@ export function PlanView() {
   const tool = tools.find(({ id }) => id === toolId)
   const space = useSpace()
   /** What the pressed pointer is doing. */
-  const doing = useRef<'tool' | 'pan' | 'pinch' | undefined>(undefined)
+  const doing = useRef<'tool' | 'pan' | 'pinch' | 'tap' | undefined>(undefined)
+  /** Where a finger came down that may become a tap. */
+  const tapped = useRef<PlanPointerEvent | undefined>(undefined)
   const panFrom = useRef<Point>({ x: 0, y: 0 })
   const [panning, setPanning] = useState(false)
   const touches = useRef(new Map<number, Point>())
-  useWheel(svg)
+  useWheel(svg, touches)
   useToolKeys(toolId)
 
   function planEvent(event: ReactPointerEvent): PlanPointerEvent {
@@ -211,8 +247,16 @@ export function PlanView() {
     }
     if (doing.current) return
     if (event.button === 0 && !space.held) {
+      const at = planEvent(event)
+      panFrom.current = pixel
+      // A finger looks around more often than it edits. It moves only what was tapped before.
+      if (event.pointerType === 'touch' && toolId === SELECT_TOOL && !isSelected(at)) {
+        doing.current = 'tap'
+        tapped.current = at
+        return
+      }
       doing.current = 'tool'
-      tool?.onDown?.(planEvent(event))
+      tool?.onDown?.(at)
     } else {
       doing.current = 'pan'
       setPanning(true)
@@ -223,6 +267,11 @@ export function PlanView() {
   function onPointerMove(event: ReactPointerEvent<SVGSVGElement>) {
     space.overPlan.current = true
     const pixel = { x: event.clientX, y: event.clientY }
+    if (doing.current === 'tap') {
+      if (distance(pixel, panFrom.current) < TAP_PIXELS) return
+      doing.current = 'pan'
+      setPanning(true)
+    }
     if (doing.current === 'pinch') {
       const [a, b] = [...touches.current.values()]
       if (!touches.current.has(event.pointerId) || !a || !b) return
@@ -241,7 +290,20 @@ export function PlanView() {
 
   function onPointerUp(event: ReactPointerEvent<SVGSVGElement>, cancelled = false) {
     touches.current.delete(event.pointerId)
-    if (doing.current === 'pinch' && touches.current.size) return
+    if (doing.current === 'pinch') {
+      const [left] = touches.current.values()
+      if (touches.current.size > 1) return
+      if (left) {
+        // The finger that stays goes on moving the plan.
+        doing.current = 'pan'
+        panFrom.current = left
+        return
+      }
+    }
+    if (doing.current === 'tap' && tapped.current && !cancelled) {
+      tool?.onDown?.(tapped.current)
+      tool?.onUp?.(tapped.current)
+    }
     if (doing.current === 'tool') {
       if (cancelled) tool?.onCancel?.()
       else tool?.onUp?.(planEvent(event))

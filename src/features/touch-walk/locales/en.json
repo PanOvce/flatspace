@@ -1,0 +1,9 @@
+{
+  "move": "Move",
+  "forward": "Forward",
+  "back": "Back",
+  "left": "Step left",
+  "right": "Step right",
+  "higher": "Higher",
+  "lower": "Lower"
+}

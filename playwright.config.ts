@@ -18,6 +18,7 @@ const groups: Record<string, { files: string[]; grep?: RegExp; grepInvert?: RegE
   light: { files: ['lighting', 'doors', 'templates', 'sun', 'lamps'] },
   samples: { files: ['journey-samples', 'catalogue'] },
   items: { files: ['journey-flat', 'item-placement', 'placement'] },
+  limits: { files: ['touch-view', 'performance-limits'] },
 }
 const paths = (files: string[]) => files.map((file) => `**/${file}.spec.ts`)
 

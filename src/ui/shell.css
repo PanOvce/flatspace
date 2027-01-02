@@ -224,3 +224,39 @@
     padding-inline: 2px;
   }
 }
+
+/* The page itself never moves: only the plan, the 3D view and the panels do. */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* No zooming by tapping twice. Two fingers on a panel still enlarge its text. */
+.fs-editor {
+  touch-action: manipulation;
+}
+.fs-header {
+  touch-action: none;
+}
+.fs-tools {
+  touch-action: pan-x pan-y;
+}
+@media (pointer: coarse) {
+  /* iPhones zoom into the page when smaller text is typed in, and don't zoom back. */
+  input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  :where(.fs-header, .fs-tools, .fs-panel-head) button {
+    min-height: 40px;
+  }
+}
+/* A phone held sideways: the height is what is missing. */
+@media (height < 480px) {
+  .fs-panels {
+    bottom: 10px;
+    max-height: calc(100dvh - 62px);
+  }
+}

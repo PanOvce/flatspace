@@ -5,6 +5,7 @@ import { editorStore, useEditor, useHistory, useRegistry } from '@/core'
 import icon from '../../assets/icon.svg'
 import { Button } from './controls'
 import { Help } from './Help'
+import { tameNativeDrag } from './native-drag'
 import { handleShortcut, isEnabled } from './shortcuts'
 import './shell.css'
 
@@ -175,6 +176,7 @@ export function Shell() {
     window.addEventListener('keydown', handleShortcut)
     return () => window.removeEventListener('keydown', handleShortcut)
   }, [])
+  useEffect(tameNativeDrag, [])
   return (
     <div className="fs-editor relative h-dvh overflow-hidden text-[#242b28] text-sm">
       <main className="absolute inset-0">

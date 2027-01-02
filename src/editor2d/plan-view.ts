@@ -11,6 +11,8 @@ export type PlanViewport = {
   size?: { width: number; height: number }
   /** The project this view was fitted to. */
   projectId?: Id
+  /** The `origin` that showed the whole flat. Another one means that somebody moved the view. */
+  fitted?: Point
   /** Corners of the underlay, once its image is loaded. */
   underlay?: Point[]
   /** Dimension lines can be hidden. */
@@ -81,7 +83,9 @@ export function showLevel(level: Level, width: number, height: number) {
 /** Shows the whole flat. */
 export function fitView(level: Level) {
   const { size } = viewport.getState()
-  if (size) showLevel(level, size.width, size.height)
+  if (!size) return
+  showLevel(level, size.width, size.height)
+  viewport.setState(({ origin }) => ({ fitted: origin }))
 }
 
 /** Zooms so that the plan point under the pointer stays there. */

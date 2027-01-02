@@ -34,6 +34,10 @@ export function Help() {
           {t(`ui:hints.${mode}`)}
         </p>
       ))}
+      <p className="mt-3">
+        <strong>{t('ui:touch')} </strong>
+        {t('ui:hints.touch')}
+      </p>
     </Dialog>
   )
 }
