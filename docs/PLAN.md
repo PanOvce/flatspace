@@ -1,6 +1,6 @@
 # Flatspace: product and technical plan
 
-**2027-01-02** · Foundation, all 13 Wave 1 packages and all 6 Wave 2 packages merged. Wave 3 is next. Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
+**2027-01-02** · Foundation, all 13 Wave 1 packages and all 6 Wave 2 packages merged. Wave 2b is next, see the [milestones](#58-milestones). Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
 
 ## 1. What we are building
 
@@ -320,13 +320,12 @@ public/assets/  bundled CC0 models, textures, lighting
 
 ## 5. Build plan: parallel by default
 
-The foundation, Wave 1 and Wave 2 are complete. Wave 3 covers testing and polish.
+The foundation, Wave 1 and Wave 2 are complete. Wave 2b adds the last v1 features, Wave 3 tests and polishes, Wave 4 releases.
 
 ```
-Wave 0            Wave 1 (13 packages at once)          Wave 2 (6)            Wave 3 (6)
-Foundation ──┬──► A..L, each in its own folder ──┬──► features that ──┬──► checks and
-(1 agent)    │    built against shared contracts │    join modules    │    polish by area
-             └─ contracts, stubs, sample flats   └─ merged one by one └─ release
+Done            Wave 2b        Wave 3a            Wave 3b       Wave 4
+Waves 0, 1, 2 ─► Y, Z ────────► V, T ──► fixes ──► U, X ───────► Release
+           └───► W, S (need nothing else) ──┘
 ```
 
 ### 5.1 Wave 0: foundation (one agent)
@@ -381,13 +380,29 @@ All six are merged. See the [Wave 2 notes](AGENT_LOG.md#wave-2-joined-features) 
 | Q | Kitchen builder interface | K, M |
 | R | Templates, project list improvements, PNG export and editor-wide `.glb` drop handling | C, D, G, L |
 
-### 5.4 Wave 3: checks and polish (up to 6 agents)
+### 5.4 Waves 2b, 3 and 4
 
-Split by concern: **S** performance, **T** browser compatibility, **U** accessibility and keyboard use, **V** full user journeys, **W** awkward geometry, **X** help texts. Fixes go to whoever owns the folder.
+Y and Z cover v1 features from section 2 that no earlier package built. Fixes go to whoever owns the folder.
+
+| | Package | Delivers | Needs | Size |
+|---|---|---|---|---|
+| | **Wave 2b: last v1 features** | | | |
+| Y | Group and align | Group, ungroup and align several selected items | none | Small |
+| Z | Sun and orientation | Set north and the time of day; remember the quality level | none | Small |
+| | **Wave 3a: checks** | | | |
+| W | Awkward geometry | Fixes for thick walls beside short ones, nearly split rooms, openings on shortened walls | none | Medium |
+| S | Performance | Measurements and fixes for 100 items, heavy models and large projects | none | Medium |
+| V | User journeys | Full-flow tests on all sample flats, from tracing to export and re-import | Y, Z | Medium |
+| T | Browsers and touch | Firefox, Edge and Safari; viewing on phones | Y, Z | Medium |
+| | **Wave 3b: polish** | | | |
+| U | Accessibility | Drawing and moving by keyboard, screen reader labels | Y, V, T | Large |
+| X | Help texts | Short guidance in the app | U | Small |
+
+Wave 4 is the release: fix what was found, run everything again, and the owner approves the live site.
 
 ### 5.5 Longest chain
 
-Only Wave 3 remains.
+**Y → V → fixes → U → X → release.** Y and U both change how items are handled in the plan, so they don't run together.
 
 ### 5.6 Rules that keep agents out of each other's way
 
@@ -412,15 +427,17 @@ Planning estimate: about 2 GB per active agent. Measured in Wave 0: all checks t
 
 To keep the load down, full browser tests run in GitHub Actions; agents run type checks and only their own module's tests locally.
 
-### 5.8 Checkpoints for you
+### 5.8 Milestones
 
-| When | What you can try |
-|---|---|
-| After Wave 0 | Tiny working app at a public URL: draw a room, see it in 3D, add and colour a box |
-| Wave 1 merged | Trace an image or PDF, explore in 3D, import a model and back up a project |
-| M and R merged | Walk through a furnished flat that includes your own `.glb` model |
-| The rest of Wave 2 merged | Review suggested walls, restyle surfaces and items, build a kitchen: all v1 features |
-| After Wave 3 | v1 ready for other people |
+| Milestone | Packages | Reached when | You can try |
+|---|---|---|---|
+| 1. Foundation (done) | Wave 0 | Merged | Draw a room, see it in 3D, add and colour a box |
+| 2. Modules (done) | Wave 1: A to L | Merged | Trace an image or PDF, explore in 3D, import a model, back up a project |
+| 3. Joined features (done) | Wave 2: M to R | Merged | Review suggested walls, furnish, restyle, build a kitchen |
+| **4. v1 features complete** | Wave 2b: Y, Z | Both merged | Group and align items, set north and the time of day |
+| **5. Tested and fixed** | Wave 3a: S, T, V, W | No serious problems left | Complete a whole flat in any supported browser |
+| **6. Polished** | Wave 3b: U, X | Main tasks work by keyboard, help is complete | Use the app without instructions |
+| **7. v1 released** | Wave 4 | All checks pass and the owner approves the live site | Share it with others |
 
 ## 6. Quality targets
 
@@ -454,3 +471,4 @@ Decided (2027-01-01):
 - v1 has straight walls, flat ceilings and one floor. Sloped ceilings, curved walls and several floors come later.
 - Agents may commit, push and open pull requests. Only the owner merges to `main`.
 - Wave 0 delivers a tiny working app, see 5.1.
+- Grouping, aligning, flat orientation and time of day stay in v1, as packages Y and Z (2027-01-02).

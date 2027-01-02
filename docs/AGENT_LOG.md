@@ -22,14 +22,14 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**Waves 1 and 2 are complete.** All 19 packages are on main as of #25 (a16ce53). [Open the app](https://panovce.github.io/flatspace/). Wave 3 has not started.
+**Waves 1 and 2 are complete.** All 19 packages are on main as of #25 (a16ce53). [Open the app](https://panovce.github.io/flatspace/). Wave 2b (Y and Z) is in progress. Wave 3 has not started. See the [milestones](PLAN.md#58-milestones).
 
 The combined main passed lint, type checking, 493 unit tests, the production build, 74 browser tests and 2 model import tests. The first load is about 578 kB of compressed JavaScript and CSS. Only Chromium was tested. Labels can still crowd small plans. Physical phones and screen readers remain unverified.
 
-**v1 features in PLAN.md section 2 that no package built:**
+**v1 features in PLAN.md section 2 that no earlier package built:**
 
-- Grouping and aligning items. Only the kitchen builder creates groups, and there is no way to select several items.
-- Setting the flat's orientation and the time of day. `northAngle` is saved but nothing edits it. The Light panel sets the sun's height and direction directly.
+- Y: grouping and aligning. Several items can already be selected in the plan, with Shift-click or a box, and dragged together. Only the kitchen builder creates groups.
+- Z: the flat's orientation and the time of day. `northAngle` is saved but nothing edits it. The Light panel sets the sun's height and direction directly.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
@@ -40,6 +40,7 @@ The combined main passed lint, type checking, 493 unit tests, the production bui
 - [x] Owner's answer: wall detection uses classic image processing. Package F shipped in #17.
 - [ ] Owner's answer: is English the right first language? See PLAN.md 8.
 - [x] Owner said to start Wave 1 with 6 agents.
+- [x] Owner said to start Y and Z with 2 agents (2027-01-02).
 
 ## Shared knowledge
 
@@ -628,6 +629,36 @@ The software values come from 2 to 15 frames, so they are rough.
 **Surprises and dead ends:** Search appears with multiple projects. Keep it visible while filtering even when only one project remains. The plan picker also listens for window drops and must ignore GLBs.
 
 **Not done or not tested:** PNG capture covers the 3D view only. Other browsers and touch remain untested.
+
+## Wave 2b: last v1 features
+
+### Y. Group and align
+
+**Status:** in progress
+
+**What works now:** -
+
+**How to use it from other modules:** -
+
+**Decisions and why:** -
+
+**Surprises and dead ends:** -
+
+**Not done or not tested:** -
+
+### Z. Sun and orientation
+
+**Status:** in progress
+
+**What works now:** -
+
+**How to use it from other modules:** -
+
+**Decisions and why:** -
+
+**Surprises and dead ends:** -
+
+**Not done or not tested:** -
 
 ## Wave 3: checks and polish
 
