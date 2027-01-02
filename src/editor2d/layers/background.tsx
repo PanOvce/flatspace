@@ -69,7 +69,7 @@ export function UnderlayLayer() {
   const { underlay } = useLevel()
   const picture = usePicture(underlay?.assetId)
   useEffect(() => {
-    if (!underlay || !picture) return
+    if (!underlay || underlay.hidden || !picture) return
     const turn = (-underlay.rotation * Math.PI) / 180
     const corner = (x: number, y: number): Point => ({
       x: underlay.offset.x + (x * Math.cos(turn) - y * Math.sin(turn)) * underlay.mmPerPixel,
@@ -81,7 +81,7 @@ export function UnderlayLayer() {
     })
     return () => viewport.setState({ underlay: undefined })
   }, [underlay, picture])
-  if (!underlay || !picture) return null
+  if (!underlay || underlay.hidden || !picture) return null
   const { offset, rotation, mmPerPixel } = underlay
   return (
     <image
@@ -89,7 +89,7 @@ export function UnderlayLayer() {
       width={picture.width}
       height={picture.height}
       transform={`translate(${offset.x} ${offset.y}) rotate(${-rotation}) scale(${mmPerPixel})`}
-      opacity={0.6}
+      opacity={underlay.opacity ?? 0.6}
       // Lies above the white floors of finished rooms, but lets them and their colour through.
       style={{ mixBlendMode: 'multiply' }}
       pointerEvents="none"

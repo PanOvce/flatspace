@@ -50,9 +50,41 @@ export function PicturePanel() {
     <div className="flex flex-col gap-2">
       {underlay ? (
         <>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={!underlay.hidden}
+              onChange={() =>
+                projectStore.edit('plan-import:edits.visibility', (level) => {
+                  if (level.underlay) level.underlay.hidden = !level.underlay.hidden
+                })
+              }
+            />
+            {t('plan-import:panel.visible')}
+          </label>
+          <label className="flex items-center justify-between gap-2">
+            {t('plan-import:panel.opacity')}
+            <select
+              className="rounded-lg bg-black/5 px-2 py-1"
+              disabled={underlay.hidden}
+              value={underlay.opacity ?? 0.6}
+              onChange={(event) => {
+                const opacity = Number(event.target.value)
+                projectStore.edit('plan-import:edits.opacity', (level) => {
+                  if (level.underlay) level.underlay.opacity = opacity
+                })
+              }}
+            >
+              {[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map((percent) => (
+                <option key={percent} value={percent / 100}>
+                  {percent}%
+                </option>
+              ))}
+            </select>
+          </label>
           <Button
             active={on}
-            disabled={!size}
+            disabled={!size || underlay.hidden}
             onClick={() => {
               select()
               editorStore.setState({ toolId: SELECT_TOOL })

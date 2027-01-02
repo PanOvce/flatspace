@@ -22,7 +22,7 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**Wave 0 is merged and published at <https://panovce.github.io/flatspace/>.** The first 6 of 13 packages of Wave 1 are merged: A, B, C, C2, I, J. Next: D, E, F, G, H, K, L. Nothing is running.
+**Wave 0 is merged and published at <https://panovce.github.io/flatspace/>.** Eight of 13 Wave 1 packages are merged (A, B, C, C2, D, E, I, J). F and H are underway. G, K and L remain.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
@@ -298,7 +298,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### D. storage
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #15 (2027-01-02)
 
 **What works now:** autosave, several projects with a small drawing of each, `.flatspace` files, files stored once, backup status and a weekly reminder at most. **Projects** in the top bar opens the list; on screens narrower than 720 pixels it is the last panel. Projects stored by the first published version still open. Works on all samples.
 
@@ -339,7 +339,9 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### E. plan-import
 
-**Status:** pull request open (2027-01-02)
+**Status:** merged in #14 (2027-01-02)
+
+**Coordinator update (2027-01-02)** The picture panel saves optional `underlay.hidden` and `underlay.opacity` fields. Older projects show the picture at 60%. Hiding it stops move mode and excludes it from zoom to fit. Detection can still read the original asset.
 
 **What works now:** the panel "Picture to trace" in plan mode imports a PNG, JPG, WebP or PDF: pick a page, crop, straighten, set the scale with two points, done. One undo step. Afterwards the picture can be moved, turned, scaled again, replaced and removed. Tested in the browser with a PNG, a turned 27-megapixel photo, a PDF with two pages, broken and encrypted files, and on all samples.
 
@@ -367,7 +369,6 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Not done or not tested:**
 
-- Opacity and hiding: the contract has no place for them.
 - PDFs with a password are refused, not asked for one. HEIC photos and CAD files are refused.
 - Not tested: PDFs with JPEG 2000 or JBIG2 pictures, Asian fonts without embedding, real scans and photos, perspective (not corrected), touch screens, and browsers other than Chromium. In the dialog, touch can zoom with the buttons but can't move the picture.
 - While moving the picture in the plan, two fingers and Space don't move the view; the right mouse button and scrolling do.

@@ -1,6 +1,8 @@
 {
   "title": "Picture to trace",
   "panel": {
+    "visible": "Show picture",
+    "opacity": "Opacity",
     "hint": "Put a picture or PDF of your floor plan under the drawing, then draw over it.",
     "import": "Import a picture or PDF",
     "move": "Move or turn",
@@ -83,6 +85,8 @@
     "other": "That didn't work. Nothing was changed."
   },
   "edits": {
+    "visibility": "Change picture visibility",
+    "opacity": "Change picture opacity",
     "import": "Import a picture",
     "rescale": "Change the scale of the picture",
     "move": "Move the picture",
