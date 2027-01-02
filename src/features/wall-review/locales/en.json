@@ -16,6 +16,7 @@
   "previous": "Previous suggestion",
   "next": "Next suggestion",
   "hint": "Click a line to review it. Drag the white ends to adjust it. Hold Alt to skip snapping.",
+  "openings": "In these walls: doors {{doors}}, windows {{windows}}, other openings {{others}}.",
   "thickness": "Thickness (mm)",
   "accept": "Accept",
   "reject": "Reject",

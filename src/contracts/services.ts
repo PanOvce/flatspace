@@ -11,6 +11,7 @@ import type {
   Item,
   Level,
   MaterialUse,
+  Opening,
   PartFinish,
   Point,
   Project,
@@ -213,7 +214,21 @@ export type PlanImportService = {
 }
 
 /** Ends are in image pixels, with y down. */
-export type SuggestedWall = { from: Point; to: Point; thickness: number; confidence: number }
+export type SuggestedWall = {
+  from: Point
+  to: Point
+  thickness: number
+  confidence: number
+  /** Gaps in the drawn wall. The wall itself goes on across them. */
+  openings?: SuggestedOpening[]
+}
+/** Ends are on the wall's centre line, the one nearer to the wall's `from` first. */
+export type SuggestedOpening = {
+  kind: Opening['kind']
+  from: Point
+  to: Point
+  swing?: Opening['swing']
+}
 
 export type DetectService = {
   detectWalls(image: ImageData, signal?: AbortSignal): Promise<SuggestedWall[]>

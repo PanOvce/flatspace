@@ -405,13 +405,15 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **What works now:** Dark, solid horizontal and vertical walls, including corners, T joints, transparent backgrounds and doorway gaps. Synthetic tests include grey noise, labels, a scratch and thin dimension lines. One local Chromium run found all 16 strokes on a 4096 by 4096 grid in 162 ms including worker startup and copying. In-flight cancellation also passed.
 
+**Whole walls with doors and windows (2027-01-02):** a wall goes on across its doors and windows, which come along as `openings`, so rooms close. First everything thinner than a fifth of the usual wall is removed (`thin-lines.ts`): letters, dimension lines, glass and door swings. Then `gaps.ts` joins the pieces and looks into the original picture to see what a gap is: a quarter circle means a door, with its hinge and direction, a line along the gap means a window, and nothing means an opening. Up to another wall without a piece of wall in between, a gap needs such a sign. Small groups of strokes away from the flat are dropped as bold letters. Checked on one made-up plan, also at 600, 800 (JPEG) and 4000 pixels, with furniture and hatching. The 4000 pixel one took 0.3 s.
+
 **How to use it from other modules:** Pass the original straightened ImageData and optional AbortSignal to service('detect').detectWalls. The image stays usable. Ends and thickness are in image pixels, y down. Apply E's underlay transform to both ends and multiply thickness by mmPerPixel. Confidence ranks suggestions from 0 to 1 and is not a probability. Review and project edits belong to N.
 
 **Decisions and why:** A dedicated worker scans dark runs in both directions and joins adjacent runs into strips. This needs only a byte mask and a small worker (1.56 kB built), so we skipped the OpenCV.js download. Terminating the worker cancels even a long scan.
 
 **Surprises and dead ends:** A partition ending at a wall face leaves rooms open. Ends touching perpendicular walls snap to their centres. Single-pixel gaps are treated as scratches.
 
-**Not done or not tested:** Expect misses on diagonals, pale or outlined walls, strokes under two pixels and short segments. Long dark furniture or lettering can look like walls. More than 2000 candidate strips gives an empty result. No accuracy measurements on real scans or photos, or tests in Firefox or Safari.
+**Not done or not tested:** Expect misses on diagonals, pale or outlined walls, strokes under two pixels, and partitions thinner than about a fifth of the outer walls. Double doors and doors drawn without an arc become openings or windows. Large dark furniture can look like a wall. More than 2000 candidate strips gives an empty result. No accuracy measurements on real scans or photos, or tests in Firefox or Safari.
 
 ### G. models
 
@@ -593,6 +595,8 @@ The software values come from 2 to 15 frames, so they are rough.
 **Status:** merged in #25 (2027-01-02)
 
 **What works now:** Detect walls on a calibrated picture or PDF page. Pick a line or step through suggestions, drag ends, change thickness, reject, accept one or accept all remaining lines in one undo step. Cancel or press Escape to discard pending suggestions. The Wall tool still traces manually.
+
+**Doors and windows (2027-01-02):** suggestions show their gaps, and accepting a wall adds its doors, windows and openings at the usual heights. Gaps under 30 cm are left out.
 
 **How to use it from other modules:** The panel follows Picture to trace. Plan layer 80 draws suggestions. Only accepted walls enter the project, with default finishes and the usual geometry normalizer.
 
