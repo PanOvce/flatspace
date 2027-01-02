@@ -29,6 +29,7 @@ import {
   PRESENT_FRAGMENT,
   SCREEN_VERTEX,
 } from './shaders'
+import type { SunState } from './sun'
 
 const pass = (fragmentShader: string, uniforms: Record<string, unknown>, blend = false) =>
   new ShaderMaterial({
@@ -71,6 +72,9 @@ export class Pipeline {
       occlusionTexel: new Vector2(),
       nearFar: new Vector2(),
       sky: 1,
+      glow: 0,
+      dark: 0,
+      sun: new Vector2(),
       inverseProjection: new Matrix4(),
       cameraWorld: new Matrix4(),
       weight: 1,
@@ -98,9 +102,13 @@ export class Pipeline {
     this.screenScene.add(this.screen)
   }
 
-  /** How bright the sky behind the flat is. */
-  set sky(value: number) {
-    this.set(this.composePass, 'sky', value)
+  /** What the sky behind the flat looks like. */
+  set sky({ sky, glow, dark, vector }: SunState) {
+    this.set(this.composePass, 'sky', sky)
+    this.set(this.composePass, 'glow', glow)
+    this.set(this.composePass, 'dark', dark)
+    const towards = this.composePass.uniforms.sun?.value as Vector2
+    towards.set(vector[0], vector[2]).normalize()
   }
 
   private set(material: ShaderMaterial, name: string, value: unknown) {

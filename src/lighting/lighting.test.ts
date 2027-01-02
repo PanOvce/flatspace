@@ -61,6 +61,45 @@ describe('sun', () => {
     expect(night.sky).toBeLessThan(0.05)
     expect(night.base).toBeGreaterThan(0.05)
   })
+  it('looks as it always did while the sun is up', () => {
+    // Saved projects must not change. These numbers are from before there was an evening.
+    for (const [elevation, direct, sky, base] of [
+      [0, [0.09945, 0.05768, 0.02984], 0.24899, 0.1996],
+      [4, [1.69067, 0.9919, 0.52228], 0.45915, 0.28366],
+      [10, [2.9, 1.79179, 1.01639], 0.78101, 0.4124],
+      [40, [2.9, 2.52216, 1.99022], 1.0, 0.5],
+      [70, [2.9, 2.552, 2.03], 1.0, 0.5],
+    ] as [number, number[], number, number][]) {
+      const state = look(elevation)
+      state.direct.forEach((value, i) => void expect(value).toBeCloseTo(direct[i] ?? 0, 4))
+      expect(state.sky).toBeCloseTo(sky, 4)
+      expect(state.base).toBeCloseTo(base, 4)
+      expect([state.glow, state.dark, ...state.moon]).toEqual([0, 0, 0, 0, 0])
+      expect(state.skyLight[1]).toBe(state.sky)
+    }
+  })
+  it('goes over into evening and night without jumps', () => {
+    let last = look(3)
+    for (let elevation = 3; elevation > -20; elevation -= 0.1) {
+      const now = look(elevation)
+      for (const key of ['direct', 'skyLight', 'moon'] as const) {
+        now[key].forEach(
+          (value, i) => void expect(Math.abs(value - (last[key][i] ?? 0))).toBeLessThan(0.1),
+        )
+      }
+      expect(Math.abs(now.base - last.base)).toBeLessThan(0.02)
+      last = now
+    }
+  })
+  it('glows orange after sunset, and is blue and without sun at night', () => {
+    const [evening, night] = [look(-2.5), look(-20)]
+    expect(evening.glow).toBe(1)
+    expect(evening.skyLight[0]).toBeGreaterThan(1.5 * evening.skyLight[2])
+    // The light still comes in from above the horizon.
+    expect(evening.vector[1]).toBeGreaterThan(0)
+    expect([night.glow, night.dark]).toEqual([0, 1])
+    expect(night.moon[2]).toBeGreaterThan(night.moon[0])
+  })
   it('strength changes the sun but not the sky', () => {
     expect(look(40, 2).direct[0]).toBeCloseTo(2 * look(40).direct[0])
     expect(look(40, 0).sky).toBe(look(40).sky)

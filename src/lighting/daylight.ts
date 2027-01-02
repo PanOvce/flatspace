@@ -11,8 +11,6 @@ import type { Lamp } from './lamps'
 import { type Gap, inRoom, Sight, type Space, type SpaceRoom, type Spot } from './space'
 import type { Rgb, SunState } from './sun'
 
-/** Almost white: eyes get used to the blue of the sky, and furniture and floors warm it up. */
-const SKY: Rgb = [1.02, 1, 0.97]
 /** Brightness of the sky in a window, for the even part and for the direct part. */
 const SKY_EVEN = 6
 const SKY_DIRECT = 2.6
@@ -68,7 +66,7 @@ function evenLight(space: Space, sun: SunState, lamps: Lamp[]): Rgb[] {
       const outwards = leftRoom < 0 ? 1 : -1
       const facing = Math.max(0, outwards * (left.x * sun.vector[0] + left.z * sun.vector[2]))
       for (let i = 0; i < 3; i++) {
-        const sky = (SKY[i] as number) * SKY_EVEN * sun.sky
+        const sky = (sun.skyLight[i] as number) * SKY_EVEN
         const direct = (sun.direct[i] as number) * facing * (SUN_BOUNCE[i] as number)
         target[i] = (target[i] as number) + area * (sky + direct)
       }
@@ -115,7 +113,7 @@ function makeEmitters(space: Space, sun: SunState, even: Rgb[]): Emitter[] {
       const source = side > 0 ? rightRoom : leftRoom
       if (into < 0) continue
       const light = (
-        source < 0 ? SKY.map((c) => c * SKY_DIRECT * sun.sky) : (even[source] as Rgb)
+        source < 0 ? sun.skyLight.map((c) => c * SKY_DIRECT) : (even[source] as Rgb)
       ) as Rgb
       if (Math.max(...light) < FAINT) continue
       for (const gap of wall.gaps) {
@@ -152,7 +150,7 @@ function makeEmitters(space: Space, sun: SunState, even: Rgb[]): Emitter[] {
 export function daylight(space: Space, sun: SunState, lamps: Lamp[] = []): Daylight {
   const even = evenLight(space, sun, lamps)
   return {
-    even,
+    even: even.map((light) => light.map((v, i) => v + (sun.moon[i] as number)) as Rgb),
     emitters: makeEmitters(space, sun, even),
     lamps: lamps.map((lamp) => new LampLight(space, lamp)),
   }
@@ -310,7 +308,7 @@ export function lightColumn(
 /** Light outside the flat: mostly from above. */
 export function lightOutdoors(sun: SunState, out: Float32Array) {
   out.fill(0)
-  const light = SKY.map((c) => c * OUTDOORS * sun.sky) as Rgb
+  const light = sun.skyLight.map((c, i) => c * OUTDOORS + (sun.moon[i] as number)) as Rgb
   light.forEach((v, c) => {
     out[c] = v * 0.8 * EVEN_TO_SH
   })

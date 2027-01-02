@@ -98,18 +98,30 @@ uniform sampler2D tOcclusion;
 uniform vec2 occlusionTexel;
 uniform vec2 nearFar;
 uniform float sky;
+uniform float glow;
+uniform float dark;
+/** The way to the sun on the plan. */
+uniform vec2 sun;
 uniform mat4 inverseProjection;
 uniform mat4 cameraWorld;
 uniform float weight;
 ${TONE_MAP}
-/** What is behind the windows: hazy near the horizon, blue above, deep blue at night. */
+/** What is behind the windows: hazy near the horizon, blue above, orange after sunset, then deep blue. */
 vec3 skyColor() {
   vec4 p = inverseProjection * vec4(vUv * 2.0 - 1.0, 1.0, 1.0);
-  float up = normalize(mat3(cameraWorld) * p.xyz).y;
+  vec3 way = normalize(mat3(cameraWorld) * p.xyz);
+  float up = way.y;
   vec3 day = mix(vec3(1.5, 1.52, 1.5), vec3(0.62, 0.86, 1.2), smoothstep(-0.02, 0.6, up));
   day = mix(day, vec3(0.98, 1.0, 0.94), smoothstep(0.0, -0.25, up));
   vec3 night = mix(vec3(0.034, 0.045, 0.075), vec3(0.012, 0.018, 0.04), smoothstep(-0.1, 0.6, up));
-  return mix(night, day, sky * sky);
+  night = mix(night, mix(vec3(0.02, 0.034, 0.085), vec3(0.006, 0.011, 0.035), smoothstep(-0.05, 0.6, up)), dark);
+  vec3 color = mix(night, day, sky * sky);
+  // Strongest on the side of the sun, and above the horizon.
+  float side = 0.5 + 0.5 * dot(way.xz, sun);
+  vec3 low = mix(vec3(0.5, 0.36, 0.38), vec3(1.2, 0.62, 0.27), side);
+  vec3 dusk = mix(low, vec3(0.2, 0.24, 0.4), smoothstep(0.0, 0.5, up));
+  dusk = mix(dusk, vec3(0.2, 0.16, 0.19), smoothstep(0.0, -0.3, up));
+  return mix(color, dusk, glow);
 }
 void main() {
   vec3 color = max(textureLod(tColor, vUv, 0.0).rgb, 0.0);

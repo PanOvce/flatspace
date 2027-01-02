@@ -40,6 +40,14 @@ export async function showScene(page: Page, name: 'Light' | 'Camera' | 'Quality'
     await button(page, name).click()
 }
 
+/** North, the season and the details of the sun. */
+export async function showSunDetails(page: Page) {
+  await showScene(page, 'Light')
+  const light = page.getByRole('region', { name: 'Light', exact: true })
+  if (!(await light.getByLabel('North', { exact: true }).isVisible()))
+    await light.getByText('More', { exact: true }).click()
+}
+
 /** The button with the name of the open project. */
 export const projectMenu = (page: Page) => page.getByRole('button', { name: /^Projects, open/ })
 

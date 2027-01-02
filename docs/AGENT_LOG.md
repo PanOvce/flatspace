@@ -699,15 +699,39 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Status:** merged in #34 (2027-01-02)
 
-**What works now:** The Light panel turns north with a compass, sets the sun by season and solar time, and keeps the manual controls. Each drag is one undo step. Quality follows the browser across projects and reloads.
+**What works now:** The Light panel turns north with a compass, sets the sun by season and solar time, and keeps the manual controls. Each drag is one undo step. *Day and night* below changed the time slider. Quality follows the browser across projects and reloads.
 
 **How to use it from other modules:** Keep using sunVector(project.sun, project.northAngle). Only elevation and direction change with time. Strength stays independent.
 
-**Decisions and why:** At 50 degrees north, the two saved angles give the declination and hour angle. This keeps older projects readable without extra fields. Choosing a season from manual starts at noon. Changing season keeps the time within the new daylight limits. The time slider is disabled, not hidden, while the sun is set by hand, so the sliders below it don't move during a drag.
+**Decisions and why:** At 50 degrees north, the two saved angles give the declination and hour angle. This keeps older projects readable without extra fields.
 
 **Surprises and dead ends:** A manual position can coincide with a season. Positions within 0.01 degrees of its declination count as a match to allow rounding. Software rendering picks low only without an explicit choice and never saves it.
 
 **Not done or not tested:** No location, date or civil time conversion. Blocked storage tested with mocks. No touch or non-Chromium browser testing.
+
+### Day and night
+
+**Status:** ready for review (2027-01-02)
+
+**What works now:** Morning, Day, Evening and Night buttons at the top of the Light panel, and a time slider from 00:00 to 23:59 that needs no season. North, season and the sun's details are under *More*. The evening has an orange sky, the night a dark blue one, and a flat without lamps stays readable.
+
+**How to use it from other modules:** nothing new. `sunAt`, `dayTimeOf` and `solarTime` in `solar.ts` turn times into the saved `sun` and back. In browser tests, `showSunDetails` opens *More*.
+
+**Decisions and why:**
+
+- **No change to the saved format.** Night is a sun below the horizon. Sliders never went below it before, so the new evening and night looks exist only there, and every older project looks as it did. A unit test keeps the old numbers.
+- That is why *Evening* is just after sunset, not just before. Its last warm light comes in slightly from above, although the sun is 2.5° below the horizon. Real light wouldn't, but otherwise the evening would have no light from the west.
+- Morning and Evening are sun heights, not clock times, so they look alike in every season. Choosing another season keeps them.
+- A button also sets sunlight to 100 %, so it works whatever was set by hand. It is marked only if the sun is exactly what it would set.
+- The plain background of the scene darkens with the sky. Smoothed edges mix with it, and at night everything had a white outline.
+- A sun set by hand belongs to no season. Buttons and slider then use spring / autumn. Choosing a season keeps the time shown; before, it jumped to noon.
+
+**Not done or not tested:**
+
+- With a low sun a thin bright line can appear where a wall ends, for example in the sample `awkward`. It was there before, with a low sun set by hand.
+- In a flat whose windows face away from the sun, morning and day differ only in brightness and sky.
+- Lamps that are switched off stay off when Night is chosen.
+- Only Chromium, and no real phone. Frame times were not measured; no pass or light was added.
 
 ## Wave 3: checks and polish
 
