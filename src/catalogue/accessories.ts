@@ -18,16 +18,18 @@ import {
 } from 'three'
 import type { Vec3 } from '@/contracts'
 import { artwork, type Poster } from './artwork'
+import { CERAMIC, DARK_WOOD, PINE } from './finishes'
 import { seeded } from './random'
 import { board, merge, rod, stretchTo } from './shapes'
-import type { GeneratedType, Part } from './starter-type'
+import type { Finish, GeneratedType, Part } from './starter-type'
 import { PlantSymbol, PrintSymbol, RoundSymbol } from './symbols'
 
 const size = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
-const part = (id: string, color?: string): Part => ({
+const part = (id: string, color?: string, finish?: Finish): Part => ({
   id,
   label: `catalogue:parts.${id}`,
   ...(color && { color }),
+  ...(finish && { finish }),
 })
 const plain =
   (color: string, roughness = 0.72) =>
@@ -114,7 +116,7 @@ const plantType = (id: string, natural: Vec3, potColor: string, plant: Plant): G
   // Tall ones stand on the floor.
   mount: natural.y > 1000 ? 'floor' : 'surface',
   size: natural,
-  parts: [part('pot', potColor), part('leaves')],
+  parts: [part('pot', potColor, CERAMIC), part('leaves')],
   materials: {
     leaves: () =>
       new MeshStandardMaterial({ roughness: 0.72, side: DoubleSide, vertexColors: true }),
@@ -172,7 +174,7 @@ const print = (poster: Poster): GeneratedType => ({
   category: 'prints',
   mount: 'wall',
   size: size(500, 700, 30),
-  parts: [part('frame', '#342c28')],
+  parts: [part('frame', '#342c28', DARK_WOOD)],
   materials: {
     border: plain('#f5ebd7'),
     picture: () => new MeshStandardMaterial({ map: artwork(poster), roughness: 0.72 }),
@@ -200,7 +202,7 @@ const crate: GeneratedType = {
   category: 'storage',
   mount: 'surface',
   size: size(460, 240, 320),
-  parts: [part('body', '#cc9760'), part('posts', '#93633b')],
+  parts: [part('body', '#cc9760', PINE), part('posts', '#93633b', PINE)],
   build(s) {
     const slats = [board(0.45, 0.02, 0.31)]
     const posts = []
@@ -281,7 +283,7 @@ const jar = (id: string, food: Food): GeneratedType => ({
   category: 'pantry',
   mount: 'surface',
   size: size(125, Math.round(food.height * 1000) + 20, 125),
-  parts: [part('lid', '#b57d49')],
+  parts: [part('lid', '#b57d49', PINE)],
   materials: {
     glass: () =>
       new MeshStandardMaterial({

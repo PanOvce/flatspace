@@ -21,6 +21,7 @@ import { MeshBuilder } from './mesh-builder'
 import { onClick, selectOnClick, TRIM, useBuilt, useMaterials } from './mesh-hooks'
 import { columnGeometry, glass, windowParts } from './openings'
 import { type Board, skirtingGeometry } from './skirting'
+import { onFloor, onWall } from './surface-looks'
 import { WALL_SLOTS, wallGeometry, wallTarget } from './walls'
 
 const BARE_FLOOR = paint('#b5b0a6')
@@ -47,7 +48,7 @@ const WallMesh = memo(({ id, shape, wall }: WallProps) => {
   return (
     <mesh
       geometry={geometry}
-      material={uses.map(forSurface)}
+      material={uses.map((use) => forSurface(onWall(use)))}
       onClick={onClick(({ face, point }) => {
         const slot = face?.materialIndex ?? WALL_SLOTS.edge
         if (slot === WALL_SLOTS.edge || slot === WALL_SLOTS.top) {
@@ -100,7 +101,9 @@ const LevelSurface = memo(
     return (
       <mesh
         geometry={geometry}
-        material={[finish.base, ...finish.zones.map(({ use }) => use)].map(forSurface)}
+        material={[finish.base, ...finish.zones.map(({ use }) => use)].map((use) =>
+          forSurface(facing === 'up' ? onFloor(use) : onWall(use)),
+        )}
         onClick={selectOnClick(selection)}
         // The ceiling keeps the sun out. A floor has nothing below it to shade.
         castShadow={facing === 'down'}
@@ -146,7 +149,9 @@ function Gap({ gap, rooms }: { gap: FlatGap; rooms: Record<Id, Room> }) {
       {steps.length > 0 && (
         <mesh
           geometry={built.geometry}
-          material={steps.map(({ roomId }) => forSurface(rooms[roomId]?.ceiling.base ?? TRIM))}
+          material={steps.map(({ roomId }) =>
+            forSurface(onWall(rooms[roomId]?.ceiling.base ?? TRIM)),
+          )}
           castShadow
           receiveShadow
         />
@@ -232,7 +237,9 @@ const ColumnMesh = memo(({ id, column }: { id: Id; column: Column }) => {
       position={planToWorld(position)}
       rotation-y={toRadians(rotation)}
       geometry={geometry}
-      material={[finish.base, ...finish.zones.map(({ use }) => use)].map(forSurface)}
+      material={[finish.base, ...finish.zones.map(({ use }) => use)].map((use) =>
+        forSurface(onWall(use)),
+      )}
       onClick={selectOnClick({ kind: 'column', id })}
       castShadow
       receiveShadow

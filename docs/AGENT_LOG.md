@@ -225,6 +225,8 @@ Read from its source, not run. (2027-01-01)
 
 **What works now:** the flat in 3D with doors, windows, columns, skirting boards and surface zones; walking, flying and mouse look (F); doors that open on a click; mini-map, room menu, eye height and speed; selecting walls by side, floors, ceilings, openings, columns and items; `capturePng`.
 
+**UX step 5 (2027-01-02):** `first-view.ts` picks where the view opens: a furnished room before an empty one, furniture and windows in the picture, nothing large close by. The room menu still uses `viewOfRoom`. `surface-looks.ts` changes only the picture, never the project: an untouched starting floor is shown as boards in the same colour, and paint on walls and ceilings gets the unevenness of a roller.
+
 **How to use it from other modules:**
 
 - Wall side coordinates: u is measured from the wall's **node**, not from the joined corner, as in the sample `furnished`. On the right side, u equals an opening's `offset`. A zone that reaches a wall's end also covers the extra bit of an outer corner.
@@ -266,6 +268,8 @@ Read from its source, not run. (2027-01-01)
 
 **What works now:** sun through windows, open doors and openings only, with soft shadows; daylight that follows windows and doors; lamps; soft darkening in corners; a picture that refines at rest and then stops; standard and low quality; a *Light* panel for quality and sun.
 
+**UX step 5 (2027-01-02):** less even light and more from windows, so that shapes and white doors show. Reflected light is slightly warm. Lamps count only 16% by day, and their colour is partly compensated, as eyes do. Corners darken in the colour of the surface, not in grey. The sky has a gradient and is dark blue at night. The brightness test limits are unchanged. Frame times were not measured again; no pass or sample was added.
+
 **How to use it from other modules:**
 
 - A lamp is an item type with `light`, unless `lightOn` is false. 800 lumens light a normal room at night.
@@ -281,7 +285,7 @@ Read from its source, not run. (2027-01-01)
 - The nearest lamps cast shadows, 3 in standard and 1 in low. The others are part of the grid, behind walls too.
 - Own render passes instead of `postprocessing`: averaging at rest needs control over every pass. That package has since been removed.
 - A computer that needs more than 60 ms for a picture gets a simpler one while the camera moves, and the full one half a second after it stops. The frame times below were measured before this was added.
-- Brightness below 0.8 is not tone mapped, so that paint keeps its colour. Measured on a wall 2.5 m away in `two-rooms`, four paints came out at 0.99 to 1.04 times their own brightness, with each channel's share within 0.05. Small channels of strong colours rise most, for example blue in `#a8472f`. Measured before a last change to the balance of sun and sky; the browser test checks looser limits.
+- Brightness up to 0.7 is not tone mapped (0.8 before UX step 5, and the numbers that follow are from then), so that paint keeps its colour. Measured on a wall 2.5 m away in `two-rooms`, four paints came out at 0.99 to 1.04 times their own brightness, with each channel's share within 0.05. Small channels of strong colours rise most, for example blue in `#a8472f`. Measured before a last change to the balance of sun and sky; the browser test checks looser limits.
 
 **Frame times** at 1920 x 1080 while turning, median and 95th percentile, measured before that last change, which altered no work per frame:
 
@@ -430,6 +434,8 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **What works now:** 33 finishes across 12 categories, visual and hex colour input, recent colours, project palette, browser eyedropper where available, tint and replacement modes, glossiness, repeat width, rotation, offsets and project photo uploads.
 
+**UX step 5 (2027-01-02):** new oak, boards and cloth patterns with more pixels (`pixels` in `library.ts`) and sharp textures at low angles. Boards now repeat every 3600 mm, linen 320, canvas 400 and loop carpet 600; a repeat width saved in a project is kept, so its pieces look smaller. `materials.wallPaint` can be used in `forSurface` but is not in the list. The most common textures are calculated while the page is idle. Each takes roughly 0.1 to 0.2 s, otherwise at first use.
+
 **How to use it from other modules:** Use `service('materials').FinishEditor` with a part finish and a continuous change callback. Key it by target and merge consecutive edits. For a surface, wrap its use in a replacement and translate a tint into the current use's tint. O owns target selection, zones and removing overrides to restore the original. Supply UVs in metres to `forSurface`. Pass the original material to `forPart` for multiplicative tint. Leave shared materials untouched.
 
 **Decisions and why:** Original procedural colour and normal maps are generated on demand. No external assets. Repeat width covers the entire pattern. Photos retain their proportions and are stored as JPEG up to 2048 pixels on the longest edge, with transparency flattened onto white. Recent colours last for the session. Saved palette colours belong to the project.
@@ -443,6 +449,8 @@ The software values come from 2 to 15 frames, so they are rough.
 **Status:** merged in #9 (2027-01-02)
 
 **What works now:** the starter set (7 adjustable items, 4 models, 11 accessories, size placeholder), the item list, and a properties panel for the selected item. Every type can be added in all four samples.
+
+**UX step 5 (2027-01-02):** a part of our own furniture can have a `finish` (`finishes.ts`): oak, pine, linen, canvas, carpet, metal or lacquer. `createItem` saves it with the starting colour. Older projects that still have plain paint in exactly the starting colour are shown with the new finish; anything chosen differently stays. Their restyling panel still says paint. Shapes and thumbnails are unchanged.
 
 **How to use it from other modules:**
 

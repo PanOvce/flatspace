@@ -30,7 +30,7 @@ export function useMaterials(): MaterialsService {
 }
 
 /** Trim has no setting of its own in the project. */
-export const TRIM = paint('#f6f3ec')
+export const TRIM = { ...paint('#f6f3ec'), glossiness: 0.4 }
 
 /** A click, but not the end of looking around. */
 export const onClick =

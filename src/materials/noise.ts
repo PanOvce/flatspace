@@ -1,6 +1,8 @@
 /** Random patterns that repeat without a seam. Always the same for the same input. */
 
-export const mod = (value: number, by: number) => ((value % by) + by) % by
+/** Most values are in range already, and the remainder of fractions is slow. */
+export const mod = (value: number, by: number) =>
+  value >= 0 && value < by ? value : ((value % by) + by) % by
 
 /** 0 to 1, different for every pair of whole numbers. */
 export function hash(x: number, y: number, seed = 0): number {

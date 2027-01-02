@@ -17,23 +17,27 @@ const step = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t)
 }
 
-/** Grain along `u`. `seed` makes boards differ. */
-function grain(u: number, v: number, seed: number, lines = 48): number {
-  const bend = cloud(u, v, 2, 5, 2, seed) * 0.05
-  const fibre = noise(u * 5, (v + bend) * lines, 5, lines, seed + 11)
-  const fine = noise(u * 24, v * lines * 4, 24, lines * 4, seed + 12)
-  const rings = 0.5 + 0.5 * Math.sin((v + bend * 3) * Math.PI * 2 * 7)
-  return 0.5 * fibre + 0.25 * fine + 0.25 * rings
-}
-
 export const plaster: Pattern = (u, v) => {
   const rough = cloud(u, v, 24, 24, 4, 1)
   return { tone: 0.97 + rough * 0.06, height: rough * 2.5 }
 }
 
+/** The fine unevenness a paint roller leaves. */
+export const rolled: Pattern = (u, v) => {
+  const fine = cloud(u, v, 110, 110, 2, 3)
+  const wide = cloud(u, v, 3, 3, 3, 4)
+  return { tone: 0.985 + wide * 0.02 + fine * 0.01, height: fine * 0.35 }
+}
+
+/** One veneer sheet: soft lines of uneven width and strength, fine fibres and short dark pores. */
 export const wood: Pattern = (u, v) => {
-  const g = grain(u, v, 21)
-  return { tone: [0.72 + g * 0.56, 0.66 + g * 0.68, 0.58 + g * 0.84], height: g * 0.25 }
+  const wave = noise(u, v * 4, 1, 4, 21)
+  const broad = noise(u * 2, v * 9, 2, 9, 22)
+  const lines = 0.5 + 0.5 * Math.sin((v * 11 + wave * 4) * Math.PI * 2)
+  const fibre = noise(u * 8, v * 150, 8, 150, 23)
+  const pore = step(0.74, 0.95, noise(u * 46, v * 230, 46, 230, 24))
+  const g = 0.3 * lines * broad + 0.26 * broad + 0.44 * fibre - pore * 0.24
+  return { tone: [0.8 + g * 0.42, 0.75 + g * 0.52, 0.67 + g * 0.64], height: g * 0.12 }
 }
 
 /** How far inside an edge, as 0 in the gap to 1 on the piece. Sizes in millimetres. */
@@ -42,22 +46,56 @@ const inside = (distance: number, gap: number, bevel: number) =>
 const toEdge = (x: number, y: number, width: number, height: number) =>
   Math.min(x, width - x, y, height - y)
 
-/** One piece of wood in a floor. `along` and `across` are in millimetres on that piece. */
-function piece(along: number, across: number, length: number, width: number, seed: number): Spot {
-  const solid = inside(toEdge(along, across, length, width), 0.8, 1.2)
-  const g = grain(along / 1600 + hash(seed, 1), across / 400 + hash(seed, 2), 40)
-  const tone = (0.84 + hash(seed, 3) * 0.32) * (0.8 + g * 0.4) * (0.45 + 0.55 * solid)
-  return { tone: [tone, tone * (0.96 + g * 0.06), tone * (0.9 + g * 0.14)], height: solid * 0.8 }
+let sheet: Float32Array | undefined
+const SHEET = 512
+/** Wood grain from a prepared sheet, because a floor needs more than a million values. */
+function floorGrain(u: number, v: number) {
+  if (!sheet) {
+    sheet = new Float32Array(SHEET * SHEET)
+    for (let i = 0; i < sheet.length; i++) {
+      const x = ((i % SHEET) + 0.5) / SHEET
+      const y = (Math.floor(i / SHEET) + 0.5) / SHEET
+      const bend = cloud(x, y, 2, 4, 2, 41)
+      const lines = 0.5 + 0.5 * Math.sin((y * 14 + bend * 4) * Math.PI * 2)
+      const fibre = noise(x * 6, y * 128, 6, 128, 42)
+      sheet[i] = 0.3 * lines + 0.25 * bend + 0.45 * fibre
+    }
+  }
+  const x = Math.floor(mod(u, 1) * SHEET)
+  return sheet[Math.floor(mod(v, 1) * SHEET) * SHEET + x] as number
 }
 
-/** Long boards along `u`, `rows` in one repeat of `width` by `height` millimetres. */
+/** One piece of wood in a floor. `along` and `across` are in millimetres on that piece. */
+function piece(along: number, across: number, length: number, width: number, seed: number): Spot {
+  const solid = inside(toEdge(along, across, length, width), 1.2, 2)
+  const g = floorGrain(along / 1700 + hash(seed, 1), across / 420 + hash(seed, 2))
+  const tone = (0.9 + hash(seed, 3) * 0.2) * (0.84 + g * 0.32) * (0.5 + 0.5 * solid)
+  const warm = 0.97 + hash(seed, 4) * 0.06
+  return {
+    tone: [tone * warm, tone * (0.96 + g * 0.06), (tone * (0.9 + g * 0.14)) / warm],
+    height: solid * 0.5,
+  }
+}
+
+/**
+ * Long boards along `u`, `rows` in one repeat of `width` by `height` millimetres, and `count` after
+ * each other in every row.
+ */
 export const boards =
-  (width: number, height: number, rows: number): Pattern =>
+  (width: number, height: number, rows: number, count = 1): Pattern =>
   (u, v) => {
     const row = Math.min(rows - 1, Math.floor(v * rows))
     const board = height / rows
-    const along = mod(u + hash(row, 7, 5), 1) * width
-    return piece(along, v * height - row * board, width, board, row + 1)
+    const along = mod(u + hash(row, 7, 5), 1) * count
+    const index = Math.min(count - 1, Math.floor(along))
+    const length = width / count
+    return piece(
+      (along - index) * length,
+      v * height - row * board,
+      length,
+      board,
+      1 + row * count + index,
+    )
   }
 
 /** Blocks `ratio` times as long as wide. One repeat is 2 × `ratio` blocks wide. */
@@ -215,7 +253,12 @@ export const weave =
     const thread = over
       ? noise(u * 6, Math.floor(y), 6, count, 101)
       : noise(Math.floor(x), v * 6, count, 6, 102)
-    return { tone: 0.72 + height * 0.25 + thread * 0.22, height: height * depth }
+    // Yarn is never dyed quite evenly, which keeps cloth alive from further away.
+    const mottled = cloud(u, v, 14, 14, 3, 103)
+    return {
+      tone: 0.66 + height * 0.22 + thread * 0.22 + mottled * 0.12,
+      height: height * depth,
+    }
   }
 
 /** Loops of yarn: carpets, wool and bouclé. */
@@ -243,7 +286,12 @@ export type Pixels = {
   gain: [number, number, number]
 }
 
-const toSrgb = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)
+const STEPS = 4096
+/** Linear 0 to 1 as a screen colour from 0 to 255, prepared because textures have many pixels. */
+const SRGB = Uint8Array.from({ length: STEPS + 1 }, (_, i) => {
+  const v = i / STEPS
+  return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055))
+})
 
 /** Calculates one repeat. `millimetres` is its real width, for the slopes of the normal map. */
 export function render(
@@ -269,17 +317,21 @@ export function render(
   }
   const color = new Uint8Array(count * 4)
   const normal = new Uint8Array(count * 4)
-  const at = (x: number, y: number) => heights[mod(y, height) * width + mod(x, width)] as number
   // Two pixels lie between the heights that are compared.
   const slope = width / millimetres / 2
   for (let i = 0; i < count; i++) {
     const x = i % width
     const y = Math.floor(i / width)
-    const dx = (at(x - 1, y) - at(x + 1, y)) * slope
-    const dy = (at(x, y - 1) - at(x, y + 1)) * slope
-    const length = Math.hypot(dx, dy, 1)
+    const left = heights[x ? i - 1 : i + width - 1] as number
+    const right = heights[x < width - 1 ? i + 1 : i + 1 - width] as number
+    const below = heights[y ? i - width : i + count - width] as number
+    const above = heights[y < height - 1 ? i + width : x] as number
+    const dx = (left - right) * slope
+    const dy = (below - above) * slope
+    const length = Math.sqrt(dx * dx + dy * dy + 1)
     for (let c = 0; c < 3; c++) {
-      color[i * 4 + c] = Math.round(toSrgb((tones[i * 3 + c] as number) / peak) * 255)
+      const part = (tones[i * 3 + c] as number) / peak
+      color[i * 4 + c] = SRGB[Math.round(part * STEPS)] as number
     }
     normal[i * 4] = Math.round((dx / length / 2 + 0.5) * 255)
     normal[i * 4 + 1] = Math.round((dy / length / 2 + 0.5) * 255)

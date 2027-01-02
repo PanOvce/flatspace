@@ -2,7 +2,7 @@
 import { Color } from 'three'
 import { type Id, type ItemType, type Level, toMetres, toRadians } from '@/contracts'
 import { type Space, type Spot, sees } from './space'
-import type { Rgb } from './sun'
+import { mix, type Rgb } from './sun'
 
 export type Lamp = {
   id: Id
@@ -15,12 +15,19 @@ export type Lamp = {
 
 /** Lamps are much weaker than daylight; eyes adapt and the picture doesn't, so this is not physics. */
 const POWER_PER_LUMEN = 1 / 250
+/** By day a lamp adds only this part, because eyes are used to the daylight by then. */
+const BY_DAY = 0.16
+/** How far eyes get used to the colour of lamps, from 0 to 1. Otherwise evenings are orange. */
+const USED_TO = 0.42
 const LARGEST_BODY = 0.4
 
 export function collectLamps(
   items: Level['items'],
   typeOf: (id: string) => Pick<ItemType, 'light' | 'size'> | undefined,
+  /** Brightness of the sky, 0 to 1. */
+  sky = 0,
 ): Lamp[] {
+  const strength = POWER_PER_LUMEN * mix(1, BY_DAY, sky)
   const lamps: Lamp[] = []
   for (const [id, item] of Object.entries(items)) {
     if (item.lightOn === false || item.source.kind !== 'catalogue') continue
@@ -41,7 +48,7 @@ export function collectLamps(
         y: toMetres(item.position.y + y),
         z: toMetres(item.position.z - x * Math.sin(turn) + z * Math.cos(turn)),
       },
-      power: [r, g, b].map((c) => (c / brightest) * lumens * POWER_PER_LUMEN) as Rgb,
+      power: [r, g, b].map((c) => mix(c / brightest, 1, USED_TO) * lumens * strength) as Rgb,
       body: Math.min(LARGEST_BODY, toMetres(Math.hypot(item.size.x, item.size.z)) / 2 + 0.03),
     })
   }

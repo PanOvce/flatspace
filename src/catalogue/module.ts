@@ -1,8 +1,8 @@
 import { type CatalogueService, defineModule, SHELVES } from '@/contracts'
-import { registries as allRegistries, paintedPart } from '@/core'
+import { registries as allRegistries } from '@/core'
 import { itemsPanelOf } from './ItemsPanel'
 import { PropertiesPanel } from './PropertiesPanel'
-import { itemTypes, startColors } from './starter-set'
+import { itemTypes, startParts } from './starter-set'
 
 const catalogue: CatalogueService = {
   createItem(typeId, overrides) {
@@ -13,9 +13,7 @@ const catalogue: CatalogueService = {
       position: { x: 0, y: 0, z: 0 },
       rotationY: 0,
       size: { ...type.size },
-      parts: Object.fromEntries(
-        Object.entries(startColors(typeId)).map(([part, color]) => [part, paintedPart(color)]),
-      ),
+      parts: startParts(typeId),
       ...overrides,
     }
   },

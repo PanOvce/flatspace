@@ -1,16 +1,23 @@
 /** The seven adjustable items. Only lengths follow the size; boards, legs and edges keep theirs. */
 import { CylinderGeometry } from 'three'
 import type { Vec3 } from '@/contracts'
+import { CANVAS, CARPET, LACQUER, LINEN, METAL, WOOD } from './finishes'
 import { board, cushion, merge, projectUv, rod } from './shapes'
-import type { GeneratedType, Part } from './starter-type'
+import type { Finish, GeneratedType, Part } from './starter-type'
 import { BedSymbol, RugSymbol, SofaSymbol } from './symbols'
 
 const OAK = '#c09a6b'
 const WHITE = '#eeece6'
-const METAL = '#4a4d4f'
+const STEEL = '#4a4d4f'
 
 const size = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
-const part = (id: string, color: string): Part => ({ id, label: `catalogue:parts.${id}`, color })
+const part = (id: string, color: string, finish: Finish): Part => ({
+  id,
+  label: `catalogue:parts.${id}`,
+  color,
+  finish,
+})
+const wooden = (id: string) => part(id, OAK, WOOD)
 const CORNERS = [
   [-1, -1],
   [1, -1],
@@ -35,7 +42,7 @@ const table: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(1400, 750, 800),
-  parts: [{ ...part('body', OAK), label: 'catalogue:parts.top' }, part('legs', OAK)],
+  parts: [{ ...wooden('body'), label: 'catalogue:parts.top' }, wooden('legs')],
   build(s) {
     const top = Math.min(0.03, s.y / 4)
     const side = Math.min(0.06, s.x / 5, s.z / 5)
@@ -61,7 +68,7 @@ const bed: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(1600, 900, 2100),
-  parts: [part('body', OAK), part('bedding', '#8fa3a8'), part('sheet', '#f3f0ea')],
+  parts: [wooden('body'), part('bedding', '#8fa3a8', LINEN), part('sheet', '#f3f0ea', LINEN)],
   Symbol: BedSymbol,
   /** The size is the whole bed: a low one has no headboard showing above the pillows. */
   build(s) {
@@ -113,7 +120,7 @@ const sofa: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(2100, 820, 900),
-  parts: [{ ...part('body', '#8b9a8c'), label: 'catalogue:parts.fabric' }, part('legs', OAK)],
+  parts: [{ ...part('body', '#8b9a8c', CANVAS), label: 'catalogue:parts.fabric' }, wooden('legs')],
   Symbol: SofaSymbol,
   build(s) {
     const leg = Math.min(0.1, s.y / 6)
@@ -198,10 +205,10 @@ function cabinet(s: Vec3, columns: number, rows: number, handle: 'upright' | 'le
   }
 }
 
-const cabinetParts = (color: string) => [
-  part('body', color),
-  part('fronts', color),
-  part('handles', METAL),
+const cabinetParts = (color: string, finish: Finish) => [
+  part('body', color, finish),
+  part('fronts', color, finish),
+  part('handles', STEEL, METAL),
 ]
 
 const wardrobe: GeneratedType = {
@@ -210,7 +217,7 @@ const wardrobe: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(1200, 2000, 600),
-  parts: cabinetParts(WHITE),
+  parts: cabinetParts(WHITE, LACQUER),
   options: [
     { id: 'doors', label: 'catalogue:options.doors', kind: 'number', min: 1, max: 8, default: 2 },
   ],
@@ -223,7 +230,7 @@ const chest: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(900, 800, 450),
-  parts: cabinetParts(OAK),
+  parts: cabinetParts(OAK, WOOD),
   options: [
     {
       id: 'drawers',
@@ -243,7 +250,7 @@ const shelf: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(800, 1800, 300),
-  parts: [part('body', OAK), part('back', WHITE)],
+  parts: [wooden('body'), part('back', WHITE, LACQUER)],
   options: [
     {
       id: 'shelves',
@@ -279,7 +286,7 @@ const rug: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(2000, 12, 1400),
-  parts: [{ ...part('body', '#b9a68c'), label: 'catalogue:parts.pile' }],
+  parts: [{ ...part('body', '#b9a68c', CARPET), label: 'catalogue:parts.pile' }],
   options: [{ id: 'round', label: 'catalogue:options.round', kind: 'boolean', default: false }],
   solid: false,
   Symbol: RugSymbol,

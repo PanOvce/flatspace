@@ -158,14 +158,15 @@ export class LightRig {
       changed = true
     }
 
-    if (moved || this.items !== level.items) {
+    if (moved || this.items !== level.items || project.sun !== this.sunKey[0]) {
       this.items = level.items
       const box = flatBox(this.space, level)
       if (!box.equals(this.box)) {
         this.box = box
         this.sunKey.length = 2
       }
-      const lamps = collectLamps(level.items, (id) => registries.itemTypes.get(id))
+      const { sky } = sunState(project)
+      const lamps = collectLamps(level.items, (id) => registries.itemTypes.get(id), sky)
       const key = JSON.stringify(lamps)
       if (key !== this.lampKey) {
         this.lampKey = key

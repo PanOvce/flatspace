@@ -13,19 +13,23 @@ import {
 } from 'three'
 import { type MaterialsService, type MaterialUse, toMetres, toRadians } from '@/contracts'
 import { PAINT, projectStore, registries } from '@/core'
-import { looks } from './library'
+import { type Look, looks } from './library'
 import { type Pattern, render } from './patterns'
 import { photo } from './photo'
 
 const cache = new Map<string, MeshStandardMaterial>()
 const tinted = new WeakMap<Material, Map<string, Material>>()
-function maps(pattern: Pattern, aspect: number, size: number) {
-  const pixels = render(pattern, 256, 256 * aspect, size)
+/** Keeps floors sharp where they are seen at a low angle. Graphics cards use less if they must. */
+const ANISOTROPY = 8
+
+function maps(pattern: Pattern, aspect: number, size: number, across = 256) {
+  const pixels = render(pattern, across, Math.round(across * aspect), size)
   const make = (bytes: typeof pixels.color) => {
     const texture = new DataTexture(bytes, pixels.width, pixels.height)
     texture.magFilter = LinearFilter
     texture.minFilter = LinearMipmapLinearFilter
     texture.generateMipmaps = true
+    texture.anisotropy = ANISOTROPY
     return texture
   }
   return {
@@ -35,6 +39,26 @@ function maps(pattern: Pattern, aspect: number, size: number) {
   }
 }
 const generated = new Map<Pattern, ReturnType<typeof maps>>()
+
+function mapsOf(pattern: Pattern, look: Look, size: number) {
+  const data = generated.get(pattern) ?? maps(pattern, look.aspect ?? 1, size, look.pixels)
+  generated.set(pattern, data)
+  return data
+}
+
+/** Calculates textures that most flats need while the page has nothing to do, one at a time. */
+export function prepare(names: string[]) {
+  // Without it, they are made when they are first shown.
+  if (typeof requestIdleCallback === 'undefined') return
+  const [name, ...rest] = names
+  if (!name) return
+  requestIdleCallback(() => {
+    const look = looks.get(name)
+    const size = registries.materials.get(name)?.tileSize ?? 1000
+    if (look?.pattern) mapsOf(look.pattern, look, size)
+    prepare(rest)
+  })
+}
 
 // UVs are metres. Translate the origin before applying the inverse texture rotation and size.
 export function position(texture: Texture, use: MaterialUse, size: number, aspect: number) {
@@ -109,8 +133,7 @@ export const forSurface: MaterialsService['forSurface'] = (use) => {
   })
   if (look?.pattern) {
     const aspect = look.aspect ?? 1
-    const data = generated.get(look.pattern) ?? maps(look.pattern, aspect, source?.tileSize ?? size)
-    generated.set(look.pattern, data)
+    const data = mapsOf(look.pattern, look, source?.tileSize ?? size)
     material.color.multiply(data.gain)
     material.map = position(data.map.clone(), use, size, aspect)
     material.map.colorSpace = SRGBColorSpace

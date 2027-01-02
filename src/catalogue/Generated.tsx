@@ -1,6 +1,7 @@
 import type { BufferGeometry, Material, MeshStandardMaterial } from 'three'
 import { type Item, toMetres } from '@/contracts'
-import { paint, service } from '@/core'
+import { service } from '@/core'
+import { currentFinish, startUse } from './finishes'
 import { optionValues } from './options'
 import type { GeneratedType, Part, Shapes } from './starter-type'
 import { useShared } from './use-shared'
@@ -28,11 +29,12 @@ function Piece({ id, geometry, material, part }: PieceProps & { material: Materi
   )
 }
 
-/** A part with one colour. */
-function PaintedPiece(props: PieceProps) {
+/** A part made of one material from the library. */
+function PlainPiece(props: PieceProps) {
+  const { part, item, id } = props
   const { forPart, forSurface } = service('materials')
-  const original = forSurface(paint(props.part?.color ?? '#cccccc'))
-  return <Piece {...props} material={forPart(props.item.parts[props.id], original)} />
+  const original = forSurface(startUse(part ?? { id, label: '' }))
+  return <Piece {...props} material={forPart(currentFinish(item.parts[id], part), original)} />
 }
 
 /** A part with a look of its own, such as leaves or a picture. Only real parts can be coloured. */
@@ -63,7 +65,7 @@ export function GeneratedModel({ type, item }: { type: GeneratedType; item: Item
     return create ? (
       <OwnPiece key={id} {...props} typeId={type.id} create={create} />
     ) : (
-      <PaintedPiece key={id} {...props} />
+      <PlainPiece key={id} {...props} />
     )
   })
 }
