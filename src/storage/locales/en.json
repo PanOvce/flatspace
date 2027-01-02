@@ -1,4 +1,12 @@
 {
+  "search": "Search projects",
+  "sort": "A–Z",
+  "noneFound": "No matching projects.",
+  "template": "Start from a template",
+  "rectangle": "Empty rectangle",
+  "studio": "Studio",
+  "twoRooms": "Two-room flat",
+  "png": "Export 3D view as PNG",
   "projects": "Projects",
   "new": "New",
   "newName": "My flat",
