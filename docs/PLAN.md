@@ -326,11 +326,11 @@ public/assets/  bundled CC0 models, textures, lighting
 
 ## 5. Build plan: parallel by default
 
-Waves 0, 1, 2, 2b and 3a are merged. The user experience comes before the rest, decided by the owner.
+Waves 0, 1, 2, 2b and 3a and the steps of the user experience plan are merged. Next is the check of the whole app, unless the owner wants the accessories improved first.
 
 ```
-Done                          Now                 Next
-Waves 0, 1, 2, 2b, 3a ─► User experience ─► Fixes, combined test ─► U, rest of X ─► Release
+Done                                         Next                      Later
+Waves 0, 1, 2, 2b, 3a ─► User experience ─► Whole-app check, fixes ─► U, rest of X ─► Release
                          (5.4a)               (5.4b)
 ```
 
@@ -417,7 +417,7 @@ The owner decided on 2027-01-02 that the interface comes before the remaining fi
 | 3 | Safe dragging in 3D | Looking around never moves an item that wasn't selected before | Merged in #43 |
 | 4 | Start and hints | Ways to start in an empty plan and 3D view. Covers most of X | Merged in #43 |
 | 5 | Light and materials | Warmer light, a better first viewpoint, real wood, cloth and metal on our furniture | Merged in #44, stronger textures in #48, brighter rooms in #50 |
-| 6 | Realistic furniture | Our own furniture looks real and stays adjustable in size | Sofa and cabinets merged in #46, table, bed and shelf in #49, kitchen in #51. Not done: accessories, ready-made models and the rug |
+| 6 | Realistic furniture | Our own furniture looks real and stays adjustable in size | Sofa and cabinets merged in #46, table, bed and shelf in #49, kitchen in #51. Optional, waits for the owner: the 11 accessories, 4 ready-made models and the rug |
 
 Keyboard use and contrast are part of steps 1 and 2, with a final check in U. Performance work waits until there is a measured problem.
 
@@ -438,11 +438,22 @@ Keyboard use and contrast are part of steps 1 and 2, with a final check in U. Pe
 - Two sample tests in `tiny-app.spec.ts`, and the tests of split walls and the room menu, pass without walls and floors in 3D.
 - "options, lights and colours" in `catalogue.spec.ts` misses a broken lamp, and the restyling test of parts misses a broken tint.
 - No test opens the site under `/flatspace/`, where it is published.
+
+**Tests that sometimes fail although nothing is broken**
+
+Both failed on GitHub on 2027-01-02 and passed on the next run.
+
+- "everything can be reached on a small phone" in `touch-view.spec.ts` failed twice with "Unable to capture screenshot". It passed 3 of 3 times locally.
+- "frames are drawn only when something changes" in `viewer3d.spec.ts` counted new frames in a view at rest. Possible cause, not confirmed: sharp textures (#48) arrive later and redraw the view. Wait for them before counting, and rule out a real extra redraw.
+
+**Test setup**
+
 - GitHub runs the browser tests in Chromium only. Add Firefox and WebKit, at first not required.
 - The root type check leaves out `browser-tests/` and `scripts/`.
 
 **Checks**
 
+- **First:** use the whole app like a new user, from an empty page to a furnished flat with a kitchen, and list what is confusing, ugly or broken.
 - Everything together on all sample flats, also in Firefox, WebKit and Edge. None of the steps in 5.4a was tried there.
 - U: drawing and moving by keyboard, screen reader labels, contrast.
 - X: add the [model resources guide](#25-importing-glb-models) and check that users can find it beside the import button and import a local file without opening any external site.
@@ -450,7 +461,7 @@ Keyboard use and contrast are part of steps 1 and 2, with a final check in U. Pe
 
 ### 5.5 Longest chain
 
-**User experience → fixes and combined test → U → rest of X → release.**
+**Whole-app check → fixes and combined test → U → rest of X → release.**
 
 ### 5.6 Rules that keep agents out of each other's way
 
@@ -483,8 +494,8 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 | 2. Modules (done) | Wave 1: A to L | Merged | Trace an image or PDF, explore in 3D, import a model, back up a project |
 | 3. Joined features (done) | Wave 2: M to R | Merged | Review suggested walls, furnish, restyle, build a kitchen |
 | 4. v1 features complete (done) | Wave 2b: Y, Z | Merged | Group and align items, set north and the time of day |
-| **5. Tested and fixed** (packages merged, [fixes left](#54b-left-before-the-release)) | Wave 3a: S, T, V, W | No serious problems left | Complete a whole flat in any supported browser |
-| **6. Polished** (now) | [User experience](#54a-user-experience-first), wave 3b: U, X | Main tasks work by keyboard, help is complete | Use the app without instructions |
+| **5. Tested and fixed** (now: packages merged, [fixes left](#54b-left-before-the-release)) | Wave 3a: S, T, V, W | No serious problems left | Complete a whole flat in any supported browser |
+| **6. Polished** (user experience done) | [User experience](#54a-user-experience-first), wave 3b: U, X | Main tasks work by keyboard, help is complete | Use the app without instructions |
 | **7. v1 released** | Wave 4 | All checks pass and the owner approves the live site | Share it with others |
 
 ## 6. Quality targets
