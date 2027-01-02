@@ -18,8 +18,8 @@
   "drawers": "Drawers",
   "invalid": "Choose one or two valid spans along walls.",
   "corner": "Choose two walls facing into the same right-angle corner and extend both spans to the corner.",
-  "short": "Allow at least 300 mm of usable space per run beyond the corner.",
-  "space": "Allow 600 mm for each appliance. A hob can share a cabinet with an oven.",
+  "short": "Allow at least 30 cm of usable space per run beyond the corner.",
+  "space": "Allow 60 cm for each appliance. A hob can share a cabinet with an oven.",
   "height": "The units exceed the available wall or ceiling height.",
   "opening": "The kitchen would block a wall opening."
 }

@@ -156,10 +156,14 @@ test('frames are drawn only when something changes', async ({ page }) => {
     page.evaluate(() => (window as unknown as { counter: { draws: number } }).counter.draws)
   await open3d(page, 'two-rooms')
   await expect.poll(draws).toBeGreaterThan(0)
-  await page.waitForTimeout(1500)
+  // Sharp textures arrive one by one and each needs a frame, which takes a while on slow machines.
+  const drawnInASecond = async () => {
+    const before = await draws()
+    await page.waitForTimeout(1000)
+    return (await draws()) - before
+  }
+  await expect.poll(drawnInASecond, { timeout: 20_000 }).toBe(0)
   const resting = await draws()
-  await page.waitForTimeout(1000)
-  expect(await draws()).toBe(resting)
   await page.keyboard.press('ArrowLeft', { delay: 200 })
   await expect.poll(draws).toBeGreaterThan(resting)
 })

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { type Level, type Point, type SuggestedWall, toRadians } from '@/contracts'
+import { type Level, type Opening, type Point, type SuggestedWall, toRadians } from '@/contracts'
 import { activeLevel, defaultWallFinish, newId, projectStore, service } from '@/core'
 import { drawnLines, isDrawn, join } from './fit'
 
@@ -8,28 +8,72 @@ export function calibrated({ rotation, offset, mmPerPixel }: Picture, walls: Sug
   const c = Math.cos(toRadians(rotation)) * mmPerPixel
   const s = Math.sin(toRadians(rotation)) * mmPerPixel
   const point = ({ x, y }: Point) => ({ x: offset.x + x * c + y * s, y: offset.y - x * s + y * c })
-  return walls.map(({ from, to, thickness, confidence }) => ({
+  return walls.map(({ from, to, thickness, confidence, openings }) => ({
     id: newId(),
     from: point(from),
     to: point(to),
     thickness: thickness * mmPerPixel,
     confidence,
+    openings: (openings ?? []).map((opening) => ({
+      ...opening,
+      from: point(opening.from),
+      to: point(opening.to),
+    })),
   }))
 }
 
-export function addWalls(level: Level, walls: SuggestedWall[]) {
+/** The usual heights, because a plan doesn't show them. */
+const HEIGHTS = {
+  door: { height: 2000, sill: 0 },
+  window: { height: 1300, sill: 900 },
+  opening: { height: 2100, sill: 0 },
+}
+const MIN_WIDTH = 300
+
+/** Where the gaps of a wall are on it. Its ends may have been moved since they were found. */
+function openingsOf(
+  { from, to, openings = [] }: SuggestedWall,
+  wallId: string,
+  wallHeight: number,
+) {
+  const length = Math.hypot(to.x - from.x, to.y - from.y)
+  const along = (p: Point) =>
+    ((p.x - from.x) * (to.x - from.x) + (p.y - from.y) * (to.y - from.y)) / length
+  return openings.flatMap(({ kind, swing, ...gap }): Opening[] => {
+    const offset = Math.max(0, along(gap.from))
+    const width = Math.min(length, along(gap.to)) - offset
+    const { height, sill } = HEIGHTS[kind]
+    if (width < MIN_WIDTH || wallHeight - sill < MIN_WIDTH) return []
+    return [
+      {
+        wallId,
+        kind,
+        offset,
+        width,
+        height: Math.min(height, wallHeight - sill),
+        sill,
+        ...(swing && { swing }),
+        parts: {},
+      },
+    ]
+  })
+}
+
+export function addWalls(level: Level, walls: SuggestedWall[], wallHeight: number) {
   for (const wall of join(walls, drawnLines(level))) {
     const from = newId(),
       to = newId()
     level.nodes[from] = { ...wall.from }
     level.nodes[to] = { ...wall.to }
-    level.walls[newId()] = {
+    const id = newId()
+    level.walls[id] = {
       from,
       to,
       thickness: wall.thickness,
       left: defaultWallFinish(),
       right: defaultWallFinish(),
     }
+    for (const opening of openingsOf(wall, id, wallHeight)) level.openings[newId()] = opening
   }
 }
 
