@@ -8,6 +8,10 @@ Read these before you start:
 2. [docs/AGENT_LOG.md](docs/AGENT_LOG.md): *Shared knowledge*, and the sections of the packages you depend on.
 3. [src/contracts/conventions.ts](src/contracts/conventions.ts): units, axes, which side of a wall is left. Most bugs start here.
 
+## Wave 2
+
+All 13 Wave 1 packages are merged. Check [the dependency table](docs/PLAN.md#53-wave-2-features-that-join-modules-up-to-6-agents) before starting a feature. Q depends on M. Reuse the existing panels and services described in the agent log.
+
 ## Rules
 
 - One package, one branch, one checkout, one pull request. Only the owner merges to `main`.
@@ -28,6 +32,8 @@ Node 24 and pnpm 12.
 | `pnpm check` | Lint, types and unit tests, a few seconds |
 | `pnpm format` | Fix formatting. Don't run it at the same time as the tests |
 | `pnpm exec vitest run src/<module>` | Only your tests |
+| `pnpm build` | Build the static site |
+| `pnpm exec playwright test -c src/models/browser.config.ts` | Separate Chromium tests for model import |
 | `pnpm e2e` | Browser tests. First time: `pnpm exec playwright install chromium` |
 
 ## How modules plug in
@@ -38,7 +44,7 @@ A folder in `src/` or `src/features/` with a `module.ts` is part of the app; not
 - Texts are in `locales/en.json` and used as `t('<last folder name>:<key>')`.
 - **Registries** hold tools, plan layers, 3D layers, views, panels, actions, item types, materials and normalizers. See `src/contracts/registries.ts`.
 - **Services** are what modules offer each other: `service('geometry')`. See `src/contracts/services.ts`.
-- Files marked `STAND-IN (package X)` are simple versions that package X replaces.
+- Package O replaces the temporary item colour panel. Coordinate changes to existing modules with the coordinator.
 
 ## Changing the project
 

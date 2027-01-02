@@ -22,7 +22,9 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**Wave 0 is merged and published at <https://panovce.github.io/flatspace/>.** Eight of 13 Wave 1 packages are merged (A, B, C, C2, D, E, I, J). F and H are underway. G, K and L remain.
+**Wave 1 is complete.** All 13 packages are on main as of #22 (f3bb9fc). [Open the app](https://panovce.github.io/flatspace/). Wave 2 has not started. M, N, O, P and R can start independently. Q needs M.
+
+The combined editor and responsive shell passed lint, type checking, 479 unit tests, the production build and 60 browser tests before merge. Labels can still crowd small plans. Physical phones and screen readers remain unverified.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
@@ -30,7 +32,7 @@ Rules:
 - [x] Owner's answer: Wave 0 is a tiny working app, see PLAN.md 5.1.
 - [x] Owner merged the plan and said to start Wave 0.
 - [x] Owner merged Wave 0 and turned on GitHub Pages.
-- [x] Owner's answer: wall detection uses classic image processing. Package F can start.
+- [x] Owner's answer: wall detection uses classic image processing. Package F shipped in #17.
 - [ ] Owner's answer: is English the right first language? See PLAN.md 8.
 - [x] Owner said to start Wave 1 with 6 agents.
 
@@ -40,15 +42,14 @@ Facts that affect more than one package. Format: fact, why it matters, source, d
 
 ### Tools and versions
 
-- **Node 22 or newer is required; we use 24.** Vitest 5 and pdfjs-dist 6 don't support Node 20. On Windows, winget's `OpenJS.NodeJS.LTS` now installs 26, so ask for version 24. (npm and winget, 2027-01-01)
+- **Use Node 24 and pnpm 12 as specified in package.json.** Vitest 5 and pdfjs-dist 6 don't support Node 20. On Windows, winget's `OpenJS.NodeJS.LTS` now installs 26, so ask for version 24. (npm and winget, 2027-01-01)
 - **Keep three.js at 0.188.** `postprocessing` 6.39.7 accepts only versions below 0.189, so upgrade both together. (npm, 2027-01-01)
 - **Use Biome, not ESLint.** `typescript-eslint` 8.79 supports TypeScript only below 6.1, and we use 7.1. (npm, 2027-01-01)
 - **Stay on React Three Fiber 9.** Version 10 is still in beta. (npm, 2027-01-01)
 - **Keep React below 19.4.** React Three Fiber 9.8.2 doesn't accept 19.4 or later. (npm, 2027-01-01)
-- **OpenCV.js needs an early test.** The current `@techstark/opencv-js` is 5.0.0-release.1, the start of a new major version. Package F decides between it and an older version. (npm, 2027-01-01)
-- **All planned packages are installed.** Not used yet, so not tried either: drei, postprocessing and its React wrapper, Radix UI, fflate, pdfjs-dist, OpenCV.js. (2027-01-02)
+- **Detection runs in a dedicated TypeScript worker.** OpenCV.js remains in package.json but the detector does not load it. See F for pixel coordinates and cancellation. (2027-01-02)
 - **pnpm holds back versions published very recently.** If it adds `minimumReleaseAgeExclude` to `pnpm-workspace.yaml`, take the previous version instead. That is why `react-i18next` is 18.0.5. (2027-01-02)
-- **Only files that define a module may be called `module.ts`.** The app loads every `src/*/module.ts`. (2027-01-02)
+- **Only files that define a module may be called `module.ts`.** The app discovers modules in `src/` and `src/features/`. (2027-01-02)
 - **Don't run `pnpm format` together with tests or a build.** They read half-written files and fail in confusing ways. (2027-01-02)
 - **Biome treats functions named `fit`, `fdescribe` and similar as focused tests**, also outside tests. It formats Markdown too, so Markdown is excluded. (2027-01-02)
 
@@ -80,8 +81,10 @@ Read from its source, not run. (2027-01-01)
 
 ### Testing side by side
 
-- **Browser tests use a port made from the checkout's path and two browsers.** Don't change that: with a shared port, agents tested each other's builds. (2027-01-02)
+- **Browser tests use a port made from the checkout's path and up to two local workers. CI uses one worker.** Don't change that: with a shared port, agents tested each other's builds. (2027-01-02)
 - **Keep `e2e/tiny-app.spec.ts` passing unchanged.** Put your own browser tests in `e2e/<package>.spec.ts`. (2027-01-02)
+
+- **Model import has a separate Chromium suite.** Run `pnpm exec playwright test -c src/models/browser.config.ts` alongside the normal browser suite for model changes. (2027-01-02)
 
 ### Decisions
 
@@ -130,7 +133,7 @@ Read from its source, not run. (2027-01-01)
 
 ### A. geometry
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #5 (2027-01-02)
 
 **What works now:** joints for any number of walls, splitting at junctions and crossings, rooms with holes, room matching, snapping and walking. Tested on all samples and on 100 random flats with fixed seeds (300 during development). Dragging a corner of a flat with 112 walls takes 6.6 ms (median, normalizer plus all shapes; worst 11.5 ms), measured in Vitest on the shared PC.
 
@@ -169,7 +172,7 @@ Read from its source, not run. (2027-01-01)
 
 ### B. editor2d
 
-**Status:** pull request open (2027-01-02)
+**Status:** merged in #6 (2027-01-02)
 
 **What works now:** tools for walls, half-height walls, doors, windows, openings, columns and measuring; selecting, dragging and deleting; properties panels; dimension lines; zoom and pan. Tested with the real geometry and placement packages, on all samples.
 
@@ -207,7 +210,7 @@ Read from its source, not run. (2027-01-01)
 
 ### C. viewer3d
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #8 (2027-01-02)
 
 **What works now:** the flat in 3D with doors, windows, columns, skirting boards and surface zones; walking, flying and mouse look (F); doors that open on a click; mini-map, room menu, eye height and speed; selecting walls by side, floors, ceilings, openings, columns and items; `capturePng`.
 
@@ -248,7 +251,7 @@ Read from its source, not run. (2027-01-01)
 
 ### C2. lighting
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #10 (2027-01-02)
 
 **What works now:** sun through windows, open doors and openings only, with soft shadows; daylight that follows windows and doors; lamps; soft darkening in corners; a picture that refines at rest and then stops; standard and low quality; a *Light* panel for quality and sun.
 
@@ -376,7 +379,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### F. detect
 
-**Status:** implemented and tested (2027-01-02).
+**Status:** merged in #17 (2027-01-02)
 
 **What works now:** Dark, solid horizontal and vertical walls, including corners, T joints, transparent backgrounds and doorway gaps. Synthetic tests include grey noise, labels, a scratch and thin dimension lines. One local Chromium run found all 16 strokes on a 4096 by 4096 grid in 162 ms including worker startup and copying. In-flight cancellation also passed.
 
@@ -390,7 +393,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### G. models
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #20 (2027-01-02)
 
 **What works now:** Drop or select multiple GLBs, review one at a time, correct scale and front, choose placement, category and name. My models follows the browser across projects. Click a saved model to place it.
 
@@ -412,7 +415,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### H. materials
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #18 (2027-01-02)
 
 **What works now:** 33 finishes across 12 categories, visual and hex colour input, recent colours, project palette, browser eyedropper where available, tint and replacement modes, glossiness, repeat width, rotation, offsets and project photo uploads.
 
@@ -426,7 +429,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### I. catalogue
 
-**Status:** pull request open (2027-01-02)
+**Status:** merged in #9 (2027-01-02)
 
 **What works now:** the starter set (7 adjustable items, 4 models, 11 accessories, size placeholder), the item list, and a properties panel for the selected item. Every type can be added in all four samples.
 
@@ -464,7 +467,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### J. placement
 
-**Status:** pull request open (2027-01-02)
+**Status:** merged in #4 (2027-01-02)
 
 **What works now:** `place` for floor, wall, ceiling and surface items, overlaps, clearances, and a normalizer (`placement.follow`, order 30) that keeps attached items in place. Tested on all four samples, also with random edits. The sample `furnished` is consistent and stays unchanged.
 
@@ -505,7 +508,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### K. kitchen
 
-**Status:** Implemented on 2027-01-02. Local check and build passed, including 12 kitchen tests.
+**Status:** merged in #19 (2027-01-02)
 
 **What works now:** Straight and right-angle L layouts, automatic worktop and recessed plinth segments, base and wall cabinets, tall fridge, oven, sink and hob. Registered catalogue types include a separate tall pantry. All have editable finishes, plan symbols and generated models.
 
@@ -519,7 +522,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### L. ui
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #22 (2027-01-02)
 
 **What works now:** Plan, Walk and Fly share one header. Drawing tools scroll horizontally on narrow screens. Jump to panel lists the visible registry entries, moves keyboard focus to the chosen section and keeps the picker in view. The question mark opens keyboard help.
 
@@ -532,6 +535,8 @@ The software values come from 2 to 15 frames, so they are rough.
 **Not done or not tested:** Chromium viewport checks only, no physical phone or screen reader. At 360 by 240 the plan's fixed top margin and minimum fitted height can put walls under zoom controls. Reported to the coordinator. Dimension text can crowd on the awkward sample at phone width.
 
 ## Wave 2: joined features
+
+M should reuse G’s model library and J’s placement rules. N should overlay F’s suggestions on E’s calibrated picture and keep manual tracing available. R should extend the existing project list and model drop handling.
 
 ### M. Placing items in 2D and 3D
 

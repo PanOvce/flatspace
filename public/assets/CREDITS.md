@@ -13,8 +13,8 @@ The licence was checked on each model's page and at <https://polyhaven.com/licen
 | `ceiling-lamp.glb` | [Modern Ceiling Lamp 01](https://polyhaven.com/a/modern_ceiling_lamp_01) | James Ray Cock | CC0 1.0 | Cord 320 mm shorter, bulb inside the globe removed |
 | `desk-lamp.glb` | [Industrial Pipe Lamp](https://polyhaven.com/a/industrial_pipe_lamp) | Mateusz Sadek | CC0 1.0 | Pieces joined into body and bulb |
 
-All four: made from the 1k glTF download, moved to the origin, textures scaled to 512 pixels or less, materials renamed to the part ids of the item type, saved as one `.glb`.
+All four [catalogue models](catalogue/): made from the 1k glTF download, moved to the origin, textures scaled to 512 pixels or less, materials renamed to the part ids of the item type, saved as one `.glb`.
 
 ## Made for Flatspace
 
-`catalogue/thumbnails/` is rendered from our own items and the models above by `src/catalogue/thumbnails/render.ts`.
+The [23 catalogue thumbnails](catalogue/thumbnails/) are rendered from our own items and the models above by `src/catalogue/thumbnails/render.ts`.

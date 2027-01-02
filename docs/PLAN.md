@@ -1,6 +1,6 @@
 # Flatspace: product and technical plan
 
-Status: agreed 2027-01-01. Wave 0 is built, see [AGENT_LOG.md](AGENT_LOG.md).
+**2027-01-02** · Foundation and all 13 Wave 1 packages merged. Wave 2 is next. Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
 
 ## 1. What we are building
 
@@ -180,7 +180,7 @@ Versions checked against npm on 2027-01-01.
 | Translations | i18next | English first, other languages added as text files |
 | Colour picker | react-colorful | Tiny and accessible |
 | PDF reading | pdfjs-dist 6 | Loaded only when importing |
-| Wall detection | OpenCV.js in a Web Worker | Loaded only on **Detect walls** (about 15 MB unpacked). Version to be chosen, see 3.1 |
+| Wall detection | TypeScript Web Worker | Scans horizontal and vertical dark runs. Review UI follows in N |
 | Tests | Vitest 5, Playwright | Geometry unit tests; real-browser flows |
 | Lint and format | Biome 2 | See 3.1 |
 | Hosting | GitHub Pages | Free for this public repository; no extra account |
@@ -195,13 +195,13 @@ Versions checked against npm on 2027-01-01.
 - **Node 24 for development.** Vitest 5 and pdfjs 6 need Node 22 or newer.
 - **three.js pinned to 0.188.** The current `postprocessing` release does not accept 0.189 or later, so the two must be upgraded together.
 - **React kept below 19.4.** React Three Fiber 9.8 does not accept 19.4 or later.
-- **OpenCV.js version still open.** The current `@techstark/opencv-js` is 5.0.0-release.1, the start of a new major version. Package F tries it first and falls back to an older version if it is unreliable.
+- **Classic image processing.** The worker joins adjacent dark runs into wall strips and returns suggestions in image pixels. It needs no OpenCV.js download. Diagonal walls and noisy plans may require manual tracing.
 
 ### 3.2 Bundled models and textures
 
-All bundled content will be CC0, which allows redistribution:
+The [asset credits](../public/assets/CREDITS.md) list the four bundled CC0 models and their changes. CC0 allows redistribution.
 
-- **Materials and lighting:** ambientCG and Poly Haven.
+- **Potential sources for materials and lighting** include ambientCG and Poly Haven.
 - **Furniture:** only the starter set in 2.4. Poly Haven has few modern pieces and, by name, no wardrobes, kitchen appliances or bathroom fixtures (checked 2027-01-01), so it can't fill a catalogue anyway.
 
 We will not bundle models of branded products. Users can import their own, or use a size placeholder.
@@ -320,7 +320,7 @@ public/assets/  bundled CC0 models, textures, lighting
 
 ## 5. Build plan: parallel by default
 
-Three waves. Only Wave 0 has to be done by a single agent; everything after it is split into packages that run at the same time.
+The foundation and Wave 1 are complete. Wave 2 connects the modules into editing workflows. Wave 3 covers testing and polish.
 
 ```
 Wave 0            Wave 1 (13 packages at once)          Wave 2 (6)            Wave 3 (6)
@@ -366,20 +366,20 @@ No package here depends on another. Each is finished when it replaces its stand-
 | K | `kitchen` | Straight and L-shaped layout rules, units, worktop, appliances | Medium |
 | L | `ui` | Layout, shortcuts, dialogs, shared controls | Medium |
 
-If agents are limited, start with **A, B, C, C2, I, J**. They are the largest, or Wave 2 waits on them. I is small, so its agent moves on to another package quickly.
+All packages above are merged. See the [Wave 1 notes](AGENT_LOG.md#wave-1-independent-modules) for their interfaces and known limitations.
 
 ### 5.3 Wave 2: features that join modules (up to 6 agents)
 
-Each starts as soon as the packages it needs are merged, not when all of Wave 1 is done.
+M, N, O, P and R have all prerequisites on main. Start M early because Q needs its placement tools.
 
 | | Feature | Needs |
 |---|---|---|
 | M | Place, move and rotate items in 2D and 3D, including imported `.glb` | A, B, C, G, I, J |
-| N | Import and review: detected walls over the plan, accept or fix | A, B, E, F |
+| N | Overlay wall suggestions on the calibrated picture and let users correct or accept them | A, B, E, F |
 | O | Click any surface or item part to restyle it; wall zones | C, G, H, I |
 | P | Lamps that light the room; furniture collision when walking | C, C2, I, J |
 | Q | Kitchen builder interface | K, M |
-| R | Templates, project screen, PNG export, dropping `.glb` files | C, D, G, L |
+| R | Templates, project list improvements, PNG export and editor-wide `.glb` drop handling | C, D, G, L |
 
 ### 5.4 Wave 3: checks and polish (up to 6 agents)
 
@@ -387,9 +387,7 @@ Split by concern: **S** performance, **T** browser compatibility, **U** accessib
 
 ### 5.5 Longest chain
 
-`Foundation → I or J (or B, C) → M → Q → Wave 3`
-
-More agents cannot shorten this chain. To keep it moving, B, C, I and J start first, and M starts as soon as they merge.
+The remaining chain is **M → Q → Wave 3**. The kitchen builder uses the same placement tools as other furniture.
 
 ### 5.6 Rules that keep agents out of each other's way
 
@@ -419,9 +417,9 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 | When | What you can try |
 |---|---|
 | After Wave 0 | Tiny working app at a public URL: draw a room, see it in 3D, add and colour a box |
-| A, B, C, D and L merged | Draw your flat to exact dimensions, view it in 3D, reload without losing it |
+| Wave 1 merged | Trace an image or PDF, explore in 3D, import a model and back up a project |
 | M and R merged | Walk through a furnished flat that includes your own `.glb` model |
-| The rest of Wave 2 merged | Import a plan, restyle everything, build a kitchen: all v1 features |
+| The rest of Wave 2 merged | Review suggested walls, restyle surfaces and items, build a kitchen: all v1 features |
 | After Wave 3 | v1 ready for other people |
 
 ## 6. Quality targets
