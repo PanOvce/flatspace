@@ -706,31 +706,71 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### V. Full user journeys
 
-**Status:** not started
+**Status:** in review (2027-01-02)
 
-**What works now:** -
+**What works now:** Chromium tests of whole journeys. `journey-flat` makes one flat from a picture to an exported file and PNG. `journey-samples` furnishes every sample, undoes everything back to the sample, redoes it, and moves it to an empty browser. `journey-interrupted` covers reloads, switching projects, half-finished tools and damaged files. They compare the stored project data.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- The tests in `journey-flat` share one page and run in order. If one fails, the ones after it don't run. Run the whole file, not a single test.
+- Detected walls join the walls that are already drawn, and lines that are drawn already are not suggested. See `wall-review/fit.ts`.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- Tracing snaps to the grid, so a traced wall lies some centimetres beside the picture. An accepted partition then ended short of it and the room stayed undivided, and *Accept all* doubled every traced wall. Ends now move to the centre line of a wall they touch, or to its corner.
+- A kitchen run starts where the face of the next wall leaves a whole cabinet free, at any angle. Before, only exact right angles counted, and cabinets went into slanted walls.
+- The kitchen builder tells the two sides of a wall apart. A wall that stands free in a room is listed twice.
+- Pending suggestions and moving the picture end when another project opens, also if that is a copy with the same picture.
+
+**Surprises and dead ends:**
+
+- Naming a room selects it, and new items go into the selected room.
+- Playwright calls horizontal and vertical SVG lines hidden. Wait for their number instead.
+- "Saved" isn't shown after a reload, so the tests make a change and undo it before they read the data.
+- Without a graphics card, opening Walk on the furnished flat held up the page, and so autosave, for about 5 seconds. Nothing was lost.
+- The turn handle of a selected item can cover the item behind it.
+
+**Open questions:**
+
+- When a wall moves, upper cabinets follow it but the rest of the kitchen stays. When it is deleted, they drop onto the worktop.
+- A wall that is traced only partly is still suggested as a whole, and accepting it overlaps the traced part.
+- Uploading a photo takes two undo steps: one for the finish, one for the photo in the project.
+
+**Not done or not tested:** Chromium with a mouse only. Cropping and straightening, PDFs, L-shaped kitchens and placing by dragging are left to the tests of their own packages. The picture is synthetic. No real scans.
 
 ### W. Awkward geometry
 
-**Status:** not started
+**Status:** in review (2027-01-02)
 
-**What works now:** -
+**What works now:** Thick walls at short ones, rooms whose floor is in several parts, and openings beside changed joints. The four samples give exactly the same walls, rooms and saved data as before, also after moving any of their corners by 7 mm.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Openings keep clear of the joints when walls change: normalizer `geometry.fit-openings` (order 35, after `editor2d.fit-openings`). Nothing to call.
+- A room's `outline` can run along a line in both directions. Such a line joins two parts of its floor and normally lies inside a wall.
+- `floorPlan` now remembers results for each pair of `walls` and `nodes`. While a corner is dragged, the flat before and after share `walls`.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- A corner's tip may not be longer than the shorter wall plus half the other's thickness. Before, a 175 mm stub in a 400 mm wall got a 430 mm spike. Ordinary sharp corners keep theirs.
+- A wall can cover floor of a room it doesn't belong to, such as a thick wall right behind a thin one. That floor is no longer counted.
+- Openings slide out of a joint, get narrower only without room and are removed below 100 mm, like at a split. This happens only when the edit changed the joint. Older projects stay as saved, and a drag back restores the opening.
+- Walls are never moved to fix a drawing.
+
+**Surprises and dead ends:**
+
+- In random edits, 12% of the openings were partly hidden in a joint: drawn in the plan, cut off in 3D. Splitting only looked at openings across the new wall's centre line, not its thickness.
+- Deciding for each edge whether floor lies beside it left outlines open where edges almost touch. `region.ts` now asks once for each space, so an outline always closes.
+- Joining parts of a floor at their nearest corners could run the line across the floor and break the 3D triangles. It now uses the nearest places on the edges.
+
+**Measured:** a drag step with all geometry and opening normalizers, old and new code in turn on a busy computer, median: 112 walls 6.4 and 6.3 ms, with 112 windows 7.7 and 7.4 ms, `awkward` 1.6 ms for both.
+
+**Not done or not tested:**
+
+- A partition that ends at a wall's face instead of its centre line still leaves one room with one name, although its floor is in two parts. Two rooms would need the wall split there, because a wall side belongs to one room.
+- A line between two parts of a floor could in theory cross another room, if that is the shortest way. None of 5,422 random floors had one.
+- Openings that were already hidden in an older project stay hidden until their wall or its neighbours change.
+- Only Chromium and a mouse. Lengths typed in panels were not tried in the browser.
 
 ### X. Help texts
 

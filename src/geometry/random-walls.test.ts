@@ -109,24 +109,20 @@ describe('any walls', () => {
         expect(geometry.roomAt(level, shape.centre), `seed ${seed}`).toBe(shape.roomId)
       }
       for (const face of plan.faces) {
-        const walls = [face, ...face.islands]
-          .flatMap((loop) => loop.halves)
-          .map((half) => outlineOf(plan.ends.get(half.wallId)!))
+        // All walls of the flat: a thick one can reach into a room it doesn't belong to.
+        const walls = [...plan.ends.values()]
+          .map(outlineOf)
           .concat(face.islands.map((island) => island.points))
         const floor = plan.floorOf(face)
         // Worked out in a completely different way.
         const slow = subtract(face.points, walls)
         const area = [...slow.outlines, ...slow.holes].reduce((sum, p) => sum + signedArea(p), 0)
-        // Where a thick wall pokes through a much shorter neighbour, a little floor lies under it.
-        const hidden = floor.area - area
-        expect(hidden, `seed ${seed}`).toBeGreaterThan(-200)
-        expect(hidden, `seed ${seed}`).toBeLessThan(200 + area * 0.02)
+        expect(Math.abs(floor.area - area), `seed ${seed}`).toBeLessThan(200)
         for (let i = 0; i < 20; i++) {
           const [x, y] = pointIn(dice, 1)
           const point = { x: x + 0.123, y: y + 0.456 }
           const solid = walls.some((w) => contains(w, point) || edgeGap(w, point) < 0.5)
           const onEdge = walls.some((w) => edgeGap(w, point) < 0.5)
-          if (solid && hidden > 200) continue
           if (onEdge || edgeGap(face.points, point) < 0.5) continue
           const inside =
             contains(floor.outline, point) && !floor.holes.some((hole) => contains(hole, point))

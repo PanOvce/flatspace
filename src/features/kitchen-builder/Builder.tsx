@@ -5,6 +5,8 @@ import { activeLevel, newId, projectStore, select, service, useProject } from '@
 import { Button } from '@/ui/controls'
 
 type Run = KitchenRequest['runs'][number]
+/** A wall that stands free in the room has both its sides in the list. */
+const keyOf = ({ wallId, side }: Pick<Run, 'wallId' | 'side'>) => `${wallId}:${side}`
 const appliances = ['sink', 'hob', 'oven', 'fridge'] as const
 export function Builder() {
   const { t } = useTranslation('kitchen-builder')
@@ -112,13 +114,13 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
           if (!ends) return null
           const [a, b] = ends
           return (
-            <g key={s.wallId}>
+            <g key={keyOf(s)}>
               <line
                 x1={a.x}
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke={runs.some((r) => r.wallId === s.wallId) ? '#dc5327' : '#565f59'}
+                stroke={runs.some((r) => keyOf(r) === keyOf(s)) ? '#dc5327' : '#565f59'}
                 strokeWidth={unit / 4}
               />
               <text
@@ -149,11 +151,11 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
             <select
               aria-label={t(i ? 'b' : 'a')}
               className="col-span-2 rounded-lg bg-black/5 p-2"
-              value={run.wallId}
-              onChange={(e) => change(spans.find((s) => s.wallId === e.target.value))}
+              value={keyOf(run)}
+              onChange={(e) => change(spans.find((s) => keyOf(s) === e.target.value))}
             >
               {spans.map((s, n) => (
-                <option key={s.wallId} value={s.wallId}>
+                <option key={keyOf(s)} value={keyOf(s)}>
                   {t('wall', { n: n + 1, length: Math.round(s.end) })}
                 </option>
               ))}

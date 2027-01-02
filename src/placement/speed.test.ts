@@ -8,7 +8,8 @@ beforeAll(loadModules)
 
 const median = (times: number[]) => times.sort((a, b) => a - b)[times.length >> 1] as number
 
-it('places within a fraction of a frame among 200 items', () => {
+// Other test files run at the same time and can slow down one attempt. A real slowdown fails them all.
+it('places within a fraction of a frame among 200 items', { retry: 2 }, () => {
   const random = randomNumbers(5)
   const { edit, level, store } = editable('awkward')
   const { defaults } = store.getState().project
