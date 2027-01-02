@@ -264,6 +264,7 @@ Read from its source, not run. (2027-01-01)
 - Invisible casters (`casters.ts`) copy walls, ceilings and closed doors for shadows, so nothing depends on how package C draws.
 - The nearest lamps cast shadows, 3 in standard and 1 in low. The others are part of the grid, behind walls too.
 - Own render passes instead of `postprocessing`: averaging at rest needs control over every pass. That package is unused now.
+- A computer that needs more than 60 ms for a picture gets a simpler one while the camera moves, and the full one half a second after it stops. The frame times below were measured before this was added.
 - Brightness below 0.8 is not tone mapped, so that paint keeps its colour. Measured on a wall 2.5 m away in `two-rooms`, four paints came out at 0.99 to 1.04 times their own brightness, with each channel's share within 0.05. Small channels of strong colours rise most, for example blue in `#a8472f`. Measured before a last change to the balance of sun and sky; the browser test checks looser limits.
 
 **Frame times** at 1920 x 1080 while turning, median and 95th percentile, measured before that last change, which altered no work per frame:
