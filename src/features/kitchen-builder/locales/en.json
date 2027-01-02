@@ -15,5 +15,13 @@
   "note": "Measure from the left as you face each wall. Check clearance around other furniture after placing.",
   "preview": "Kitchen footprint",
   "close": "Close builder",
-  "count": "{{count}} pieces"
+  "count": "{{count}} pieces",
+  "fit": {
+    "title": "Kitchen doesn't fit",
+    "notice": "The kitchen no longer fits. Select it to see why.",
+    "wall": "A part of it stands in a wall or column.",
+    "gap": "A part of it has no wall behind it.",
+    "opening": "It covers a door or window.",
+    "help": "Cabinets keep their sizes when walls move. Move the wall back, move the kitchen, or delete it and build a new one."
+  }
 }

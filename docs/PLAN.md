@@ -411,7 +411,7 @@ The owner decided on 2027-01-02 that the interface comes before the remaining fi
 | 3 | Safe dragging in 3D | Looking around never moves an item that wasn't selected before | Merged in #43 |
 | 4 | Start and hints | Ways to start in an empty plan and 3D view. Covers most of X | Merged in #43 |
 | 5 | Light and materials | Warmer light, a better first viewpoint, real wood, cloth and metal on our furniture | #44 |
-| 6 | Model trial | One sofa and one cabinet in the target quality, before any other model changes | Waits for the owner, see [8](#8-decisions-needed) |
+| 6 | Model trial | One sofa and one cabinet in the target quality, before any other model changes | Being built: realistic, and adjustable in size |
 
 Keyboard use and contrast are part of steps 1 and 2, with a final check in U. Performance work waits until there is a measured problem.
 
@@ -505,8 +505,7 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 ## 8. Decisions needed
 
 1. **Interface language?** I assumed English, with text kept in translation files so others can be added.
-2. **Look of the furniture: realistic, or simple and clean?** Today the two are mixed: four realistic models beside simple shapes. Needed before step 6.
-3. **Move the whole kitchen with its wall, and suggest only the missing part of a partly traced wall?** Both were found in package V.
+2. **Suggest only the missing part of a partly traced wall?** Found in package V.
 
 Decided (2027-01-01):
 
@@ -516,4 +515,6 @@ Decided (2027-01-01):
 - Wave 0 delivers a tiny working app, see 5.1.
 - Grouping, aligning, flat orientation and time of day stay in v1, as packages Y and Z (2027-01-02).
 - The user experience comes before the remaining fixes and checks, and performance work waits for a measured problem (2027-01-02).
+- Furniture looks realistic, not simple and clean, and our own stays freely adjustable in size (2027-01-02).
+- A kitchen moves with its wall in one piece (2027-01-02).
 - Grey interface with sage only for what is active, one palette, see [DESIGN.md](DESIGN.md) (2027-01-02).

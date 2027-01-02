@@ -14,6 +14,7 @@ import {
   withinRun,
 } from './attach'
 import { surfaceSpot, typeOf } from './items'
+import { kitchensWithWalls } from './kitchens'
 import { type Face, type Scene, sceneOf } from './scene'
 import { add, clamp, dot, planOf, sub, tidy, turn } from './shapes'
 
@@ -34,6 +35,7 @@ export const follow: Normalizer['run'] = (draft, { before, after, project }) => 
     () => sceneOf(before, project.defaults),
     () => sceneOf(after, project.defaults),
   )
+  if (wallsChanged) follower.moveKitchens()
   for (const [id, item] of Object.entries(after.items)) {
     const now = follower.resolve(id)
     const target = draft.items[id]
@@ -81,6 +83,21 @@ class Follower {
       }
       if (next === id) this.circular.add(id)
     }
+  }
+
+  /** Before everything else, so that what stands on a worktop finds it in its new place. */
+  moveKitchens() {
+    const walls = () => ({
+      sceneBefore: this.sceneBefore(),
+      scene: this.scene(),
+      same: sameFace,
+      now: (was: Face, u: number) => {
+        const face = this.scene().face(was.wallId, was.side)
+        if (face) return pieceAt(this.sameSpot(was, face, u))
+        return this.wallInstead({ ...was, at: { x: u } })
+      },
+    })
+    this.done = kitchensWithWalls(walls, this.before, this.after)
   }
 
   resolve(id: Id): Item | undefined {
@@ -181,15 +198,8 @@ class Follower {
     if (!faceWas) return item
     if (sameSize(was.size, item.size) && sameFace(faceWas, face)) return item
 
-    const { start, along } = this.sameSpot(faceWas, face, link.at.x)
-    // The wall may have been split: then it is the piece that is there now.
-    let piece = start
-    let u = along
-    while (piece.next && u > piece.length) {
-      u -= piece.length
-      piece = piece.next
-    }
-    return settleOnWall(item, piece, u, link.at.y)
+    const spot = pieceAt(this.sameSpot(faceWas, face, link.at.x))
+    return settleOnWall(item, spot.face, spot.u, link.at.y)
   }
 
   /**
@@ -290,7 +300,9 @@ class Follower {
   }
 
   /** When walls were merged, the one that took the place of the wall that is gone. */
-  private wallInstead(link: OnWall): { face: Face; u: number } | undefined {
+  private wallInstead(
+    link: Pick<OnWall, 'wallId' | 'side'> & { at: { x: number } },
+  ): { face: Face; u: number } | undefined {
     const was = this.sceneBefore().face(link.wallId, link.side)
     if (!was) return undefined
     const at = add(was.origin, was.along, link.at.x)
@@ -302,6 +314,17 @@ class Follower {
     }
     return undefined
   }
+}
+
+/** The wall may have been split: then it is the piece that is there now. */
+function pieceAt({ start, along }: { start: Face; along: number }): { face: Face; u: number } {
+  let face = start
+  let u = along
+  while (face.next && u > face.length) {
+    u -= face.length
+    face = face.next
+  }
+  return { face, u }
 }
 
 const spotOf = (item: Item) => [item.position, item.size, item.rotationY] as const
