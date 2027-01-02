@@ -4,7 +4,12 @@ import type { Part, ReadyMadeType } from './starter-type'
 import { ArmchairSymbol, ChairSymbol, LampSymbol } from './symbols'
 
 const size = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
-const part = (id: string): Part => ({ id, label: `catalogue:parts.${id}` })
+/** `ownColor` is measured from the file, with `coloursOf` of `features/restyling`. */
+const part = (id: string, ownColor: string): Part => ({
+  id,
+  label: `catalogue:parts.${id}`,
+  ownColor,
+})
 const WARM = '#ffdcae'
 
 export const readyMade: ReadyMadeType[] = [
@@ -15,7 +20,7 @@ export const readyMade: ReadyMadeType[] = [
     mount: 'floor',
     size: size(566, 1006, 675),
     file: 'chair.glb',
-    parts: [part('seat'), part('frame')],
+    parts: [part('seat', '#1b2a41'), part('frame', '#848484')],
     Symbol: ChairSymbol,
   },
   {
@@ -25,7 +30,7 @@ export const readyMade: ReadyMadeType[] = [
     mount: 'floor',
     size: size(820, 1023, 987),
     file: 'armchair.glb',
-    parts: [part('cushions'), part('frame')],
+    parts: [part('cushions', '#151413'), part('frame', '#7d593b')],
     Symbol: ArmchairSymbol,
   },
   {
@@ -35,7 +40,7 @@ export const readyMade: ReadyMadeType[] = [
     mount: 'ceiling',
     size: size(432, 632, 432),
     file: 'ceiling-lamp.glb',
-    parts: [part('globe'), part('metal')],
+    parts: [part('globe', '#cbc6bf'), part('metal', '#877f75')],
     // The middle of the globe.
     light: { position: size(0, 165, 0), color: WARM, lumens: 1000 },
     glow: { globe: { color: WARM, intensity: 0.9 } },
@@ -48,7 +53,7 @@ export const readyMade: ReadyMadeType[] = [
     mount: 'surface',
     size: size(183, 364, 262),
     file: 'desk-lamp.glb',
-    parts: [part('body'), part('bulb')],
+    parts: [part('body', '#a0a09f'), part('bulb', '#ada59a')],
     // The bulb, under the shade.
     light: { position: size(0, 290, 61), color: WARM, lumens: 450 },
     glow: { body: { intensity: 2, opaque: true }, bulb: { intensity: 2 } },

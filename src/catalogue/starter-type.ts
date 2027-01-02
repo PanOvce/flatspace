@@ -12,8 +12,15 @@ export type OptionValues = Record<string, number | boolean>
 /**
  * `color`: what a new item is coloured with. Without it the part starts with its own material.
  * `finish`: the library material that has this colour. Without it the part is painted.
+ * `ownColor`: the average of that material, so that the panel can show it.
  */
-export type Part = { id: string; label: string; color?: string; finish?: Finish }
+export type Part = {
+  id: string
+  label: string
+  color?: string
+  ownColor?: string
+  finish?: Finish
+}
 export type Finish = Pick<MaterialUse, 'materialId' | 'glossiness' | 'tileSize'>
 
 /** One merged geometry per part, in metres, standing at the origin with the front facing +z. */

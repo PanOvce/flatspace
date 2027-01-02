@@ -27,16 +27,7 @@ function Lines() {
         view.highlight = group
       }}
     >
-      <Line key={`a${points.length}`} {...shared} lineWidth={3} />
-      {/* Faint where something is in front of it. */}
-      <Line
-        key={`b${points.length}`}
-        {...shared}
-        lineWidth={2}
-        depthTest={false}
-        transparent
-        opacity={0.25}
-      />
+      <Line key={points.length} {...shared} lineWidth={3.5} />
     </group>
   )
 }

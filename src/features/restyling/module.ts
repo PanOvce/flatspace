@@ -7,7 +7,7 @@ export default defineModule({
   setup({ registries }) {
     registries.panels.add({
       id: 'restyling.finish',
-      order: 20,
+      order: 12,
       place: 'selection',
       label: 'restyling:title',
       visible: ({ selection }, project) => {

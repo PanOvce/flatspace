@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type Material, Mesh } from 'three'
 import type { PartFinish, Selection } from '@/contracts'
 import { projectStore, registries, select, service, useEditor, useLevel, useProject } from '@/core'
 import { Button, Select } from '@/ui/controls'
+import { coloursOf, mixed, tintFor } from './original-colour'
 import { Surfaces } from './Surfaces'
 
 type PartTarget = Extract<Selection, { kind: 'item' | 'opening' }>
 
 // Transferred models may no longer be in the local library.
-function useNames(assetId: string | undefined) {
-  const [loaded, setLoaded] = useState<{ id: string; names: string[] }>()
+function useOriginals(assetId: string | undefined) {
+  const [loaded, setLoaded] = useState<{ id: string; colours: Record<string, string> }>()
   useEffect(() => {
     if (!assetId) return
     let current = true
@@ -18,25 +18,16 @@ function useNames(assetId: string | undefined) {
       .load(assetId)
       .then((root) => {
         if (!current) return
-        const names = new Set<string>()
-        root.traverse((node) => {
-          if (node instanceof Mesh) {
-            const materials: Material[] = Array.isArray(node.material)
-              ? node.material
-              : [node.material]
-            for (const material of materials) if (material.name) names.add(material.name)
-          }
-        })
-        setLoaded({ id: assetId, names: [...names] })
+        setLoaded({ id: assetId, colours: coloursOf(root) })
       })
       .catch(() => {
-        if (current) setLoaded({ id: assetId, names: [] })
+        if (current) setLoaded({ id: assetId, colours: {} })
       })
     return () => {
       current = false
     }
   }, [assetId])
-  return loaded?.id === assetId ? loaded?.names : undefined
+  return loaded && loaded.id === assetId ? loaded.colours : undefined
 }
 
 function Parts({ target }: { target: PartTarget }) {
@@ -47,7 +38,8 @@ function Parts({ target }: { target: PartTarget }) {
   const opening = kind === 'opening' ? level.openings[id] : undefined
   const source = item?.source
   const asset = source?.kind === 'model' ? source.assetId : undefined
-  const names = useNames(asset)
+  const originals = useOriginals(asset)
+  const names = originals && Object.keys(originals)
   const type = source?.kind === 'catalogue' ? registries.itemTypes.get(source.typeId) : undefined
   const options = opening
     ? (opening.kind === 'door' ? ['frame', 'leaf'] : ['frame']).map((id) => ({
@@ -81,6 +73,26 @@ function Parts({ target }: { target: PartTarget }) {
       finish ? { mergeKey: key } : {},
     )
   }
+  const saved = (item ?? opening)?.parts[part]
+  // Part names of imported models can be anything, also `constructor`.
+  const original = type
+    ? type.parts.find(({ id }) => id === part)?.color
+    : new Map(Object.entries(originals ?? {})).get(part)
+  // The panel shows what is seen, and a tint is only what lies over the original colour.
+  const shown: PartFinish | undefined =
+    saved?.kind === 'replace'
+      ? saved
+      : original
+        ? saved
+          ? { kind: 'tint', color: mixed(original, saved.color) }
+          : { kind: 'replace', use: { materialId: '', tint: original } }
+        : undefined
+  const change = (finish: PartFinish) =>
+    update(
+      finish.kind === 'tint' && original
+        ? { kind: 'tint', color: tintFor(original, finish.color) }
+        : finish,
+    )
   const { FinishEditor } = service('materials')
   return (
     <>
@@ -97,7 +109,7 @@ function Parts({ target }: { target: PartTarget }) {
         ))}
       </Select>
       {names?.length === 1 && <p>{t('restyling:single')}</p>}
-      <FinishEditor key={key} value={(item ?? opening)?.parts[part]} onChange={update} />
+      <FinishEditor key={key} value={shown} onChange={change} />
       <Button onClick={() => update()}>{t('restyling:reset')}</Button>
     </>
   )

@@ -53,8 +53,10 @@
     "clearGlass": "Clear glass",
     "frostedGlass": "Frosted glass"
   },
-  "finish": "Finish",
-  "tint": "Tint original",
+  "finish": "Material",
+  "more": "More materials",
+  "fewer": "Fewer materials",
+  "tint": "Original",
   "custom": "Project materials",
   "recent": "Recent colours",
   "palette": "Project palette",
@@ -67,6 +69,7 @@
   "x": "Offset X (mm)",
   "y": "Offset Y (mm)",
   "reset": "Restore material defaults",
+  "unknown": "Own colours",
   "upload": "Upload texture",
   "sample": "Eyedropper",
   "error": "Could not save this image. Try a JPEG, PNG or WebP."

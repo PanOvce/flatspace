@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises'
 import { type Browser, expect, type Page, test } from '@playwright/test'
 import type { Level, Project } from '@/contracts'
-import { show3d, showFurnish, showPlan, showProjects, showScene } from './layout'
+import { material, show3d, showFurnish, showPlan, showProjects, showScene } from './layout'
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
@@ -115,7 +115,7 @@ test('trace the outline, then accept the partition that was found', async () => 
   // Zooming to the new picture must be over before its corners are looked up.
   await expect
     .poll(async () => (await onPicture(1200, 0))[0] - (await onPicture(0, 0))[0])
-    .toBeGreaterThan(700)
+    .toBeGreaterThan(600)
   await button('Wall').click()
   for (const [x, y] of [
     [LEFT, TOP],
@@ -260,7 +260,7 @@ test('restyle the walls of a room and an item', async () => {
   await page.keyboard.press('Escape')
   const sofa = await idOf('sofa')
   await page.mouse.click(...(await corner(sofa)))
-  await page.getByLabel('Finish', { exact: true }).selectOption({ label: 'Linen' })
+  await material(page, 'Linen').click()
   await page.getByLabel('Colour code').fill('#2255cc')
   await page.keyboard.press('Tab')
 
@@ -308,8 +308,7 @@ test('use an own model and an own photo', async () => {
     mimeType: 'image/png',
     buffer: await page.getByLabel('Colour code').screenshot(),
   })
-  const finish = page.getByLabel('Finish', { exact: true })
-  await expect(finish.locator('option:checked')).toHaveText('photo.png')
+  await expect(material(page, 'photo.png')).toHaveAttribute('aria-pressed', 'true')
   const { customMaterials } = await project()
   expect(customMaterials).toHaveLength(1)
 })

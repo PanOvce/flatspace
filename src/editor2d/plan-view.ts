@@ -35,9 +35,9 @@ const EMPTY = [
  * Space for the panels around the plan, and its dimension lines, in pixels. Always the same, so that
  * the plan never moves when something is selected and the right panel opens. See src/ui/shell.css.
  */
-const MARGIN = { left: 264, right: 296, top: 100, bottom: 150 }
-/** On small screens the plan goes below the panels instead. */
-const LEAST_SPACE = 400
+const MARGIN = { left: 306, right: 330, top: 100, bottom: 150 }
+/** On narrow screens the plan goes below the panels instead. Matches shell.css. */
+const WIDE = 960
 
 /** Everything that is drawn on a level. */
 function extent(level: Level, underlay: Point[] = []): Point[] {
@@ -62,9 +62,9 @@ export function showLevel(level: Level, width: number, height: number) {
   const [top, bottom] = [Math.min(...ys), Math.max(...ys)]
   const beside = width - MARGIN.left - MARGIN.right
   const space =
-    beside >= LEAST_SPACE
+    width >= WIDE
       ? { left: MARGIN.left, width: beside }
-      : { left: width * 0.05, width: width * 0.9 }
+      : { left: width * 0.08, width: width * 0.84 }
   // On short screens give up dimension padding before fitting behind the toolbars.
   const inset = Math.min(MARGIN.top, height * 0.39)
   const bottomInset = Math.min(MARGIN.bottom, height * 0.3)

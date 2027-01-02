@@ -1,27 +1,13 @@
 import { type MouseEvent, type PointerEvent, type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEditor } from '@/core'
-import { Icon } from '@/ui/controls'
+import { Icon, useTouch } from '@/ui/controls'
 import { keysFor } from './directions'
 import { hold, releaseAll } from './held-keys'
 import './touch-walk.css'
 
 /** How long one activation by a screen reader moves, in milliseconds. */
 const STEP_MS = 300
-
-/** True on touch screens, until somebody uses a mouse, and after any touch. */
-function useTouch() {
-  const [touch, setTouch] = useState(() => matchMedia('(pointer: coarse)').matches)
-  useEffect(() => {
-    const down = ({ pointerType }: globalThis.PointerEvent) => {
-      if (pointerType === 'touch') setTouch(true)
-      if (pointerType === 'mouse') setTouch(false)
-    }
-    window.addEventListener('pointerdown', down, { capture: true })
-    return () => window.removeEventListener('pointerdown', down, { capture: true })
-  }, [])
-  return touch
-}
 
 /** Holding a finger still would open a menu on Windows. */
 const noMenu = (event: MouseEvent) => event.preventDefault()

@@ -7,7 +7,8 @@
   "rotate": "Rotate item",
   "left": "Turn left 15 degrees",
   "right": "Turn right 15 degrees",
-  "hint": "Press R to turn right. Drag the green handle in plan or Shift-drag the item in 3D. Hold Alt for fine turns.",
+  "hint": "Press R to turn right. Drag the round handle in the plan, or Shift-drag the item in 3D. Hold Alt for fine turns.",
+  "touchHint": "In the plan you can also drag the round handle.",
   "wall": "This item follows the angle of its wall.",
   "invalid": "This item doesn't fit here.",
   "overlap": "This item overlaps another item."

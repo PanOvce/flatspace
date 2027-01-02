@@ -53,6 +53,12 @@ type Plant = {
 const LEAVES = 25
 const LEAF_STEPS = 10
 
+/** The middle of the colours that `leaves` chooses from. */
+const averageGreen = ({ hue, saturation }: Plant['leaf']) =>
+  `#${new Color()
+    .setHSL(hue + 0.035, saturation, 0.265)
+    .multiplyScalar(0.87)
+    .getHexString()}`
 function leaves(plant: Plant, potHeight: number) {
   const random = seeded(153)
   const positions: number[] = []
@@ -116,7 +122,10 @@ const plantType = (id: string, natural: Vec3, potColor: string, plant: Plant): G
   // Tall ones stand on the floor.
   mount: natural.y > 1000 ? 'floor' : 'surface',
   size: natural,
-  parts: [part('pot', potColor, CERAMIC), part('leaves')],
+  parts: [
+    part('pot', potColor, CERAMIC),
+    { ...part('leaves'), ownColor: averageGreen(plant.leaf) },
+  ],
   materials: {
     leaves: () =>
       new MeshStandardMaterial({ roughness: 0.72, side: DoubleSide, vertexColors: true }),

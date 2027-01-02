@@ -88,6 +88,24 @@ describe('drawing', () => {
     }
   })
 
+  it.each([960, 1280, 1920])('leaves space beside both panels at %i pixels', (width) => {
+    const level = activeLevel(samples.awkward())
+    const previous = viewport.getState()
+    try {
+      showLevel(level, width, 800)
+      const { origin, mmPerPixel } = viewport.getState()
+      if (!origin) throw Error('Missing plan origin')
+      for (const point of Object.values(level.nodes)) {
+        const x = (point.x - origin.x) / mmPerPixel
+        // The left panel ends at 258 pixels, the right one starts 282 from the edge.
+        expect(x).toBeGreaterThanOrEqual(258 + 40)
+        expect(x).toBeLessThanOrEqual(width - 282 - 40)
+      }
+    } finally {
+      viewport.setState(previous, true)
+    }
+  })
+
   it('zooms faster for a pinch, and never jumps', () => {
     const wheel = (deltaY: number, ctrlKey = false, deltaMode = 0) =>
       wheelFactor({ deltaY, ctrlKey, deltaMode })

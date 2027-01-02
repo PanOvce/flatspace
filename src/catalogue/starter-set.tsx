@@ -41,7 +41,11 @@ export const itemTypes: ItemType[] = [
     category: type.category,
     mount: type.mount,
     size: type.size,
-    parts: type.parts.map(({ id, label }) => ({ id, label })),
+    parts: type.parts.map(({ id, label, color, ownColor = color }) => ({
+      id,
+      label,
+      ...(ownColor && { color: ownColor }),
+    })),
     solid: type.solid ?? true,
     ...(type.light && { light: type.light }),
     ...(type.Symbol && { Symbol: type.Symbol }),
