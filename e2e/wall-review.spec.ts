@@ -114,3 +114,19 @@ test('correct, cancel, then accept one and return to tracing', async ({ page }) 
   await button(page, 'Wall').click()
   await expect(handle).toHaveCount(0)
 })
+
+test.describe('with fingers', () => {
+  test.use({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true })
+
+  test('no hint mentions a key', async ({ page }) => {
+    await page.goto('/')
+    await showBuild(page)
+    await picture(page)
+    // The helper used a mouse, and the hints follow what was used last.
+    await button(page, 'Next suggestion').tap()
+    await expect(page.getByText('Tap a line to review it.')).toBeVisible()
+    await button(page, 'Move or turn').tap()
+    await expect(page.getByText('Drag the picture, or its round handle')).toBeVisible()
+    await expect(page.getByText(/\b(Alt|Shift|Esc|Arrow keys)\b/)).toHaveCount(0)
+  })
+})

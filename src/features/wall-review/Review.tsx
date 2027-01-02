@@ -2,11 +2,12 @@ import { type PointerEvent, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlanLayerProps, Point } from '@/contracts'
 import { editorStore, projectStore, SELECT_TOOL, useEditor, useLevel, useProject } from '@/core'
-import { Button, Icon, Input } from '@/ui/controls'
+import { Button, Icon, Input, useTouch } from '@/ui/controls'
 import { addWalls, cancel, correct, detect, removeCurrent, useReview } from './session'
 
 export function ReviewPanel() {
   const { t } = useTranslation()
+  const touch = useTouch()
   const { underlay } = useLevel()
   const { status, walls, index } = useReview()
   const current = walls[index]
@@ -68,7 +69,9 @@ export function ReviewPanel() {
               others: count('opening'),
             })}
           </p>
-          <p className="text-dim text-xs">{t('wall-review:hint')}</p>
+          <p className="text-dim text-xs">
+            {t(touch ? 'wall-review:touchHint' : 'wall-review:hint')}
+          </p>
           <label className="flex items-center justify-between">
             {t('wall-review:thickness')}
             <Input

@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Point } from '@/contracts'
-import { Button, Icon, Input } from '@/ui/controls'
+import { Button, Icon, Input, useTouch } from '@/ui/controls'
 import { formatNumber, parseLength } from './lengths'
 import { AngleInput } from './NumberInput'
 import type { Pdf } from './pdf'
@@ -186,6 +186,7 @@ function cropCursor(grip: Grip | undefined) {
 
 export function CropStep({ picture: { canvas }, preparation: { crop }, onChange }: StepProps) {
   const { t } = useTranslation()
+  const touch = useTouch()
   const drag = useRef<{ from: Point; crop: Rect; grip?: Grip; move: boolean }>(undefined)
   const [cursor, setCursor] = useState('crosshair')
   const shown: Shown = {
@@ -202,7 +203,7 @@ export function CropStep({ picture: { canvas }, preparation: { crop }, onChange 
     <>
       <div className="flex items-center gap-3">
         <div className="flex-1">
-          <Hint>{t('plan-import:crop.hint')}</Hint>
+          <Hint>{t(touch ? 'plan-import:crop.touchHint' : 'plan-import:crop.hint')}</Hint>
         </div>
         <Button
           disabled={isWhole(crop, canvas)}
@@ -381,6 +382,7 @@ const NAMES = ['first', 'second'] as const
 
 export function ScaleStep({ picture, preparation, onChange }: StepProps) {
   const { t, i18n } = useTranslation()
+  const touch = useTouch()
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const { points, length } = preparation
@@ -415,7 +417,9 @@ export function ScaleStep({ picture, preparation, onChange }: StepProps) {
             {t(
               points.length < 2
                 ? `plan-import:scale.${NAMES[points.length]}`
-                : 'plan-import:scale.adjust',
+                : touch
+                  ? 'plan-import:scale.adjustTouch'
+                  : 'plan-import:scale.adjust',
             )}
           </Hint>
         </div>

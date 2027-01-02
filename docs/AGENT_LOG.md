@@ -439,6 +439,12 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Not done or not tested:** Synthetic GLBs in unit tests and Chromium (pnpm exec playwright test -c src/models/browser.config.ts). No end-to-end compressed samples, HDR textures or other browsers tested. Automatic placement tries room centres, wall midpoints and furniture. Drag placement belongs to M.
 
+**Automatic placement (2027-01-02):** clicking a saved model uses the same search as the catalogue, through `service('catalogue').addItem(item)`. This replaces the room centres and wall midpoints mentioned above.
+
+- Nobody says what a model is, so its size decides (`find-spot.ts`): at least 120 cm high, or at least 120 cm long and either 80 cm high or at most 50 cm deep, goes to a wall. Lower than 80 cm can carry small things. At most 3 cm high counts as a rug. A wrong guess only means a less good place.
+- Importing or dropping a file still only saves it in My models. Dragging a saved model into the flat still puts it where the pointer is.
+- On touch screens the hints of the wall review and the picture import name no keys or mouse buttons any more.
+
 ### H. materials
 
 **Status:** merged in #18 (2027-01-02)
@@ -501,7 +507,6 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Not done or not tested:**
 
-- Clicking an imported model (*My models*) still uses its own simple placement, which starts in the middle of a room. Sharing `find-spot.ts` with it needs a new function in the placement service.
 - Options such as shelf count can only be edited for our own types: `ItemType` has no field for them.
 - Accessories and models stretch as a whole when resized. Only the 7 furniture items and the kitchen pieces keep their details.
 - Things can't stand on the boards inside a shelf, see package J.

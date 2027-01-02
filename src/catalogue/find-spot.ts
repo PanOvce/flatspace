@@ -62,17 +62,32 @@ const typeOf = ({ source }: Item) =>
 /** What the item is attached to counts more than its type: a box can hang on a wall. */
 export function mountOf(item: Item): Mount {
   const attached = item.attachedTo?.kind
-  return attached === 'item' ? 'surface' : (attached ?? typeOf(item)?.mount ?? 'floor')
+  const own = item.source.kind === 'model' ? item.source.mount : typeOf(item)?.mount
+  return attached === 'item' ? 'surface' : (attached ?? own ?? 'floor')
 }
 
 /** Furniture that people put with its back against a wall. */
 const AGAINST_WALL = ['wardrobe', 'chest', 'shelf', 'bed', 'sofa'].map((id) => `catalogue.${id}`)
 function belongsAtWall(item: Item) {
   const type = typeOf(item)
+  const { x, y, z } = item.size
+  // Nobody says what an imported model is. Its size tells: tall, or long and either deep but
+  // higher than a table, such as a sofa, or shallow, such as a low board for a television.
+  if (item.source.kind === 'model')
+    return !isRug(item) && (y >= 1200 || (x >= 1200 && (y >= 800 || z <= 500)))
   return !!type && (AGAINST_WALL.includes(type.id) || ['kitchen', 'plants'].includes(type.category))
 }
 
-const isRug = (item: Item) => typeOf(item)?.solid === false
+/** Imported models as in the placement rules: whatever is that flat on the floor. */
+const isRug = (item: Item) =>
+  item.source.kind === 'model'
+    ? item.size.y <= 30 && mountOf(item) === 'floor'
+    : typeOf(item)?.solid === false
+
+const FLAT_TOPS = ['table', 'chest', 'placeholder'].map((id) => `catalogue.${id}`)
+/** Imported chairs and sofas have backs, so what is lower is most likely a table. */
+const hasFlatTop = (item: Item) =>
+  item.source.kind === 'model' ? item.size.y < 800 : FLAT_TOPS.includes(typeOf(item)?.id ?? '')
 
 // --- where the user is looking ---
 
@@ -238,11 +253,10 @@ function tableTries(level: Level, { room, eye }: Target, size: Item['size']): Tr
     .filter(([id, item]) => {
       const top = item.position.y + item.size.y
       const fits = item.size.x >= size.x && item.size.z >= size.z
-      const flat = ['catalogue.table', 'catalogue.chest', 'catalogue.placeholder']
       return (
         fits &&
         mountOf(item) === 'floor' &&
-        flat.includes(typeOf(item)?.id ?? '') &&
+        hasFlatTop(item) &&
         top >= TABLE_HEIGHT.from &&
         top <= TABLE_HEIGHT.to &&
         ((id === carrier && !eye) ||

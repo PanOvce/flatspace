@@ -12,6 +12,7 @@
     "move": "Move or turn",
     "done": "Done moving",
     "moveHint": "Drag the picture, or its round handle to turn it. Arrow keys move it by 1 cm. Esc ends.",
+    "moveTouchHint": "Drag the picture, or its round handle to turn it.",
     "turned": "Turned right",
     "quarter": "Turn a quarter to the right",
     "rescale": "Change scale",
@@ -51,6 +52,7 @@
   "crop": {
     "label": "Crop the picture",
     "hint": "Draw a rectangle around your flat. Drag its edges to adjust it. Scroll to zoom, drag with the right button to move the picture.",
+    "touchHint": "Draw a rectangle around your flat. Drag its edges to adjust it.",
     "reset": "Whole picture",
     "topLeft": "Top left corner",
     "topRight": "Top right corner",
@@ -70,6 +72,7 @@
     "first": "Click one end of something whose length you know. A long distance is more exact.",
     "second": "Now click the other end.",
     "adjust": "Drag the points to adjust them, or use the arrow keys. Then type the real distance.",
+    "adjustTouch": "Drag the points to adjust them. Then type the real distance.",
     "distance": "Real distance",
     "point1": "First point",
     "point2": "Second point",
