@@ -146,13 +146,18 @@ export class Pipeline {
     this.renderer.render(this.screenScene, this.screenCamera)
   }
 
-  /** Draws picture number `index` of a resting view; number 0 starts again. */
+  /**
+   * Draws picture number `index` of a resting view; number 0 starts again. World matrices must be
+   * current.
+   */
   draw(scene: Scene, camera: Camera, settings: QualitySettings, index: number) {
     const { renderer } = this
     const { projectionMatrix, projectionMatrixInverse } = camera
     const target = renderer.getRenderTarget()
     const { autoClear } = renderer
+    const { matrixWorldAutoUpdate } = scene
     this.drawing = true
+    scene.matrixWorldAutoUpdate = false
     this.prepare(settings)
     const e = projectionMatrix.elements
     const [x, y] = [e[8] as number, e[9] as number]
@@ -187,6 +192,7 @@ export class Pipeline {
       e[8] = x
       e[9] = y
       if (index) projectionMatrixInverse.copy(projectionMatrix).invert()
+      scene.matrixWorldAutoUpdate = matrixWorldAutoUpdate
       renderer.autoClear = autoClear
       renderer.setRenderTarget(target)
       this.drawing = false

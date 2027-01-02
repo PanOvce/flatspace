@@ -264,6 +264,43 @@ test('the picture refines, stops, and is the one that is captured', async ({ pag
   for (const i of [0, 1, 2] as const) expect(Math.abs(screen[i] - captured[i])).toBeLessThan(1.5)
 })
 
+test('a picture captured while moving on a slow computer has all its pixels', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  // Every frame seems to take longer than the limit, so movement is drawn simply.
+  await page.addInitScript(() => {
+    const original = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (callback) =>
+      original((time) => setTimeout(() => callback(time), 80))
+  })
+  await open(page, 'furnished', [800, 1650, 3000, -140, -15])
+  const [moving, resting] = await page.evaluate(async () => {
+    const { service }: Core = await import('/src/core/index.ts' as string)
+    const viewer = service('viewer')
+    /** Counts steps between neighbours that are larger than noise. Blurred edges have fewer. */
+    const edges = async () => {
+      const bitmap = await createImageBitmap(await viewer.capturePng())
+      const { width, height } = bitmap
+      const context = new OffscreenCanvas(width, height).getContext('2d')
+      if (!context) throw new Error('No canvas')
+      context.drawImage(bitmap, 0, 0)
+      const { data } = context.getImageData(0, 0, width, height)
+      let count = 0
+      for (let i = 4; i < data.length; i += 4)
+        if (Math.abs((data[i] ?? 0) - (data[i - 4] ?? 0)) > 30) count++
+      return count
+    }
+    for (const yaw of [-141, -142, -143]) {
+      viewer.setCameraPose({ position: { x: 800, y: 1650, z: 3000 }, yaw, pitch: -15 })
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+    const first = await edges()
+    await new Promise((resolve) => setTimeout(resolve, 4000))
+    return [first, await edges()] as const
+  })
+  // The resting picture is averaged, which softens edges too, but less than missing pixels do.
+  expect(moving).toBeGreaterThan(resting)
+})
+
 test('quality and sun can be changed in the panel, and a drag is one undo step', async ({
   page,
 }) => {

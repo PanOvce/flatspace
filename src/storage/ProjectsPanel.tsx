@@ -6,7 +6,7 @@ import { editorStore, registries, service, useEditor, useProject } from '@/core'
 import { Button } from '@/ui/controls'
 import { autosaveState, saveNow } from './autosave'
 import { isKept, REMIND_AFTER_CHANGES } from './backup'
-import { explain } from './errors'
+import { explain, PictureError } from './errors'
 import {
   createProject,
   deleteProject,
@@ -297,7 +297,12 @@ function ProjectsPanel() {
   )
   if (alphabetical) shown.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
   async function screenshot() {
-    const blob = await service('viewer').capturePng()
+    // The button is there before the 3D view has loaded.
+    const blob = await service('viewer')
+      .capturePng()
+      .catch((error) => {
+        throw new PictureError(error)
+      })
     const link = document.createElement('a')
     link.href = URL.createObjectURL(blob)
     link.download = 'flatspace.png'

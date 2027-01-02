@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["../../src/*"], "@fixtures": ["../../fixtures/index.ts"] }
+  },
+  "include": ["."],
+  "exclude": ["dist"]
+}

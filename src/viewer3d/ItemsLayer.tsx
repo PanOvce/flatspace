@@ -1,6 +1,6 @@
 import { type ThreeEvent, useThree } from '@react-three/fiber'
 import { memo, useEffect, useMemo, useState } from 'react'
-import { Box3, type Material, Mesh, type Object3D, Vector3 } from 'three'
+import { Box3, type Material, Mesh, type Object3D, Texture, Vector3 } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import {
   type Id,
@@ -51,6 +51,31 @@ export function dress(source: Object3D, parts: Item['parts'], forPart: Recolour)
 }
 type Recolour = ReturnType<typeof useMaterials>['forPart']
 
+const users = new WeakMap<Object3D, number>()
+
+/** Frees the graphics memory of a model that nothing shows any more. */
+function useSource(source: Object3D | undefined) {
+  useEffect(() => {
+    if (!source) return
+    users.set(source, (users.get(source) ?? 0) + 1)
+    return () => {
+      const left = (users.get(source) ?? 1) - 1
+      users.set(source, left)
+      if (left) return
+      source.traverse((child) => {
+        if (!(child instanceof Mesh)) return
+        child.geometry.dispose()
+        for (const material of [child.material].flat()) {
+          for (const value of Object.values(material)) {
+            if (value instanceof Texture) value.dispose()
+          }
+          material.dispose()
+        }
+      })
+    }
+  }, [source])
+}
+
 function ImportedModel({ assetId, item }: { assetId: Id; item: Item }) {
   const { forPart } = useMaterials()
   const invalidate = useThree((state) => state.invalidate)
@@ -72,6 +97,7 @@ function ImportedModel({ assetId, item }: { assetId: Id; item: Item }) {
     }
   }, [assetId, invalidate])
   const source = loaded?.assetId === assetId ? loaded.source : undefined
+  useSource(source)
   const object = useMemo(
     () => source && dress(source, item.parts, forPart),
     [source, item.parts, forPart],

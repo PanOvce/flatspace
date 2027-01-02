@@ -100,7 +100,12 @@ export async function capturePng(): Promise<Blob> {
   const { canvas, highlight } = view
   if (!canvas) throw new Error('The 3D view is not open')
   if (highlight) highlight.visible = false
+  // Tells the lighting not to draw in the simple way it uses for movement on slow computers.
+  canvas.scene.userData.exact = true
   canvas.draw()
+  // The light of a change that was just made can follow one picture later.
+  canvas.draw()
+  canvas.scene.userData.exact = false
   // `toBlob` copies the picture before it returns, so the next frame can follow at once.
   const picture = new Promise<Blob>((resolve, reject) =>
     canvas.renderer.domElement.toBlob((blob) =>

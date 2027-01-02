@@ -1,6 +1,7 @@
 import { samples } from '@fixtures'
 import {
   Box3,
+  DataUtils,
   DirectionalLight,
   DoubleSide,
   type Mesh,
@@ -14,12 +15,12 @@ import type { Level, Project } from '@/contracts'
 import { activeLevel, moduleContext, service } from '@/core'
 import geometryModule from '@/geometry/module'
 import { casterGeometry } from './casters'
-import { brightness, COEFFICIENTS, daylight, lightAt, lightOutdoors } from './daylight'
+import { brightness, COEFFICIENTS, daylight, lightColumn } from './daylight'
 import { surroundings } from './environment'
 import { collectLamps, type Lamp, nearestLamps } from './lamps'
-import { fillCells, mapCells } from './light-grid'
+import { fillLattices, mapCells, toHalf, withoutLamps } from './light-grid'
 import { isSoftwareRenderer, pictureSize } from './settings'
-import { buildSpace, roomAt, type Space, sees } from './space'
+import { buildSpace, roomAt, Sight, type Space, sees } from './space'
 import { type Rgb, sunState } from './sun'
 import { shadowArea } from './sun-light'
 import { toneMap } from './tone'
@@ -35,7 +36,7 @@ function at(project: Project, x: number, z: number, lamps: Lamp[] = [], openDoor
   const space = spaceOf(project, openDoors)
   const out = new Float32Array(COEFFICIENTS)
   const light = daylight(space, sunState(project), lamps)
-  lightAt(space, light, roomAt(space.rooms, { x, z }), { x, y, z }, out)
+  lightColumn(light, roomAt(space.rooms, { x, z }), x, z, [y], out, 0)
   return brightness(out, 0, UP)[1]
 }
 const edited = (create: () => Project, change: (level: Level, project: Project) => void) => {
@@ -230,10 +231,45 @@ describe.each(Object.entries(samples))('sample %s', (_, create) => {
       expect(spots.length).toBeGreaterThan(0)
       for (const [x, z] of spots) expect(roomAt([space.rooms[room]!], { x, z })).toBe(0)
     }
-    const outdoors = new Float32Array(COEFFICIENTS)
-    lightOutdoors(sunState(project), outdoors)
-    const cells = fillCells(map, space, daylight(space, sunState(project)), outdoors)
-    expect(cells.every(Number.isFinite)).toBe(true)
+    const values = fillLattices(map, daylight(space, sunState(project)))
+    expect(values.every((room) => room.every(Number.isFinite))).toBe(true)
+  })
+
+  it('looks the same from many places at once as from one', () => {
+    const heights = [0.2, 1, 1.9, 2.5]
+    const seen = new Uint8Array(heights.length)
+    const [sizeX, sizeZ] = [0, 1].map((axis) =>
+      Math.max(...space.barriers.map(({ from, to }) => (axis ? to.z + from.z : to.x + from.x) / 2)),
+    ) as [number, number]
+    const spot = (i: number) => ({ x: ((i * 0.7549) % 1) * sizeX, z: ((i * 0.5698) % 1) * sizeZ })
+    for (let i = 1; i < 12; i++) {
+      const target = { ...spot(i), y: (i % 5) / 2 }
+      const reach = 3
+      const sight = new Sight(space, target, reach)
+      for (let k = 1; k < 80; k++) {
+        const { x, z } = spot(k * 7 + i)
+        if (Math.hypot(x - target.x, z - target.z) > reach) continue
+        sight.column(x, z, heights, seen)
+        expect([...seen].map(Boolean)).toEqual(heights.map((y) => sees(space, { x, y, z }, target)))
+      }
+    }
+  })
+
+  it('takes a drawn lamp away as if it was never there', () => {
+    const map = mapCells(space)
+    if (!map) throw new Error('No cells')
+    const [x = 0, z = 0] = map.lattices[0]?.spots[0] ?? []
+    const mine = lamp('mine', x, z)
+    const sun = sunState(project)
+    const light = daylight(space, sun, [mine, lamp('other', x + 1, z + 1)])
+    const { values, rooms } = withoutLamps(map, fillLattices(map, light), light.lamps.slice(0, 1))
+    const expected = fillLattices(map, { ...light, lamps: light.lamps.slice(1) })
+    expect(rooms.has(0)).toBe(true)
+    values.forEach((room, r) => {
+      room.forEach((value, i) => {
+        if (Math.abs(value - (expected[r]?.[i] ?? 0)) > 1e-4) expect(value).toBe(expected[r]?.[i])
+      })
+    })
   })
 
   it('has shadows that keep the sun out, except through openings', () => {
@@ -269,6 +305,12 @@ describe.each(Object.entries(samples))('sample %s', (_, create) => {
     const windows = Object.values(level.openings).some(({ kind }) => kind === 'window')
     expect(lit > 0).toBe(windows)
   })
+})
+
+it('packs numbers like three.js', () => {
+  for (const value of [0, 1, -1, 0.3333, -0.0127, 42.7, 65504, 6.2e-5, -3000.5]) {
+    expect(toHalf(value)).toBe(DataUtils.toHalfFloat(value))
+  }
 })
 
 describe('the graphics card', () => {

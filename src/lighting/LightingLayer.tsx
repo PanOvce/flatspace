@@ -7,13 +7,17 @@ import { initialQuality } from './quality'
 import { LightRig } from './rig'
 import { HURRY, isSoftwareRenderer, QUALITY } from './settings'
 import { type Signature, signature } from './signature'
+import { Used } from './used'
 
 type Drawn = {
   rig: LightRig
   pipeline: Pipeline
+  used: Used
   /** What the averaged picture shows. */
   seen?: Signature & { view: Matrix4; projection: Matrix4; width: number; height: number }
   passes: number
+  /** It was drawn with fewer pixels, so refining has to start again. */
+  simple: boolean
   request: number
   /** When the last frame was, and how many full pictures in a row were slow. */
   frameAt: number
@@ -30,6 +34,11 @@ const FEWEST_PASSES = 4
 /** Moving pictures that take longer than this are drawn simply, until the camera rests this long. */
 const SLOW_MS = 60
 const REST_MS = 500
+/**
+ * Refining waits this long. Otherwise it draws the scene and all shadows once more between any two
+ * movements of the mouse.
+ */
+const STILL_MS = 100
 /** A single hiccup, such as preparing a shader, doesn't make a computer slow. */
 const SLOW_IN_A_ROW = 4
 /** Pictures further apart than this don't belong to one movement. */
@@ -47,11 +56,23 @@ export function LightingLayer() {
   useLayoutEffect(() => {
     // React Three Fiber asks for a kind that three.js removed.
     gl.shadowMap.type = PCFShadowMap
-    const initial = initialQuality(() => isSoftwareRenderer(gl.getContext()))
+    const software = isSoftwareRenderer(gl.getContext())
+    const initial = initialQuality(() => software)
     if (initial) editorStore.setState({ quality: initial })
     const rig = new LightRig(gl)
     const pipeline = new Pipeline(gl)
-    const mine: Drawn = { rig, pipeline, passes: 0, request: 0, frameAt: 0, slow: 0 }
+    const used = new Used()
+    const mine: Drawn = {
+      rig,
+      pipeline,
+      used,
+      passes: 0,
+      simple: false,
+      request: 0,
+      // Without a graphics card, finding out with full pictures would stop the page for seconds.
+      frameAt: software ? performance.now() : Number.NEGATIVE_INFINITY,
+      slow: software ? SLOW_IN_A_ROW : 0,
+    }
     drawn.current = mine
     rig.attach(scene)
     scene.add(rig.group)
@@ -64,6 +85,7 @@ export function LightingLayer() {
       rig.group.removeFromParent()
       rig.dispose(scene)
       pipeline.dispose()
+      used.release()
     }
   }, [gl, scene, invalidate])
 
@@ -93,9 +115,13 @@ export function LightingLayer() {
     const next = signature(scene)
     const { seen } = now
     const { width, height } = gl.domElement
+    if (seen?.look !== next.look) now.used.add(scene)
     if (changed || seen?.shapes !== next.shapes) rig.renewShadows()
+    // A picture that is exported is never a simple one.
+    const exact = scene.userData.exact === true
     const same =
       !changed &&
+      !(exact && now.simple) &&
       seen?.look === next.look &&
       seen.view.equals(camera.matrixWorld) &&
       seen.projection.equals(camera.projectionMatrix) &&
@@ -106,7 +132,7 @@ export function LightingLayer() {
     const time = performance.now()
     const moving = time - now.frameAt < PAUSE_MS
     now.frameAt = time
-    const hurry = now.slow >= SLOW_IN_A_ROW && moving && !same
+    const hurry = now.slow >= SLOW_IN_A_ROW && moving && !same && !exact
     // The next frame can only start when this one is drawn, so this is how long it really takes.
     // Simple pictures say nothing about full ones.
     const measure = (start: number) =>
@@ -131,10 +157,11 @@ export function LightingLayer() {
         height,
       }
       now.passes = 0
+      now.simple = hurry
       draw(hurry)
     }
     // Refining doesn't go through React Three Fiber, so every frame of it means a real change.
-    const end = performance.now() + REFINE_MS
+    const end = performance.now() + REFINE_MS + STILL_MS
     const refine = () => {
       if (now.passes >= settings.passes) return
       if (now.passes >= FEWEST_PASSES && performance.now() > end) return
@@ -143,15 +170,15 @@ export function LightingLayer() {
       draw()
       now.request = requestAnimationFrame(refine)
     }
-    if (now.slow < SLOW_IN_A_ROW) {
-      now.request = requestAnimationFrame(refine)
-      return
-    }
-    now.rest = setTimeout(() => {
-      // The simple picture has another size, so the average starts again.
-      if (hurry) now.passes = 0
-      refine()
-    }, REST_MS)
+    now.rest = setTimeout(
+      () => {
+        // The simple picture has another size, so the average starts again.
+        if (now.simple) now.passes = 0
+        now.simple = false
+        refine()
+      },
+      now.slow < SLOW_IN_A_ROW ? STILL_MS : REST_MS,
+    )
   }, LAST)
   return null
 }

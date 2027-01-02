@@ -241,3 +241,27 @@ test('on a narrow screen the list is a panel and covers no other button', async 
   await expect(page.getByRole('button', { name: 'Projects', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Fly' }).click({ trial: true })
 })
+
+test('a picture of the 3D view that is still loading says so', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/assets/SceneView-*.js', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/?sample=rectangle')
+  await showProjects(page)
+  await page.getByRole('button', { name: 'Walk', exact: true }).click()
+  await panel(page).getByRole('button', { name: 'Export 3D view as PNG' }).click()
+  await expect(page.getByText("The 3D view isn't ready for a picture yet")).toBeVisible()
+  await expect(page.getByText(/could not be stored/)).toHaveCount(0)
+  release()
+  await expect(page.locator('canvas')).toBeVisible()
+  // The camera is placed once the view can draw.
+  await expect(page.locator('[data-marker][transform]')).toHaveCount(1)
+  const download = page.waitForEvent('download')
+  await panel(page).getByRole('button', { name: 'Export 3D view as PNG' }).click()
+  expect((await download).suggestedFilename()).toBe('flatspace.png')
+})

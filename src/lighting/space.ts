@@ -35,6 +35,8 @@ export type SpaceRoom = {
   id: Id
   /** The outline, followed by holes. */
   rings: P[][]
+  /** What the outline covers, to skip most rooms quickly. */
+  box: { from: P; to: P }
   area: number
   height: number
   /** Floor, ceiling and walls, in square metres. */
@@ -55,8 +57,11 @@ function inRing(ring: P[], { x, z }: P) {
   return inside
 }
 
+const inBox = ({ box: { from, to } }: SpaceRoom, { x, z }: P) =>
+  x >= from.x && x <= to.x && z >= from.z && z <= to.z
+
 export const inRoom = (room: SpaceRoom, p: P) =>
-  room.rings.every((ring, i) => inRing(ring, p) === (i === 0))
+  inBox(room, p) && room.rings.every((ring, i) => inRing(ring, p) === (i === 0))
 
 /** Index of the smallest room around a point, because a room can stand inside another. */
 export function roomAt(rooms: SpaceRoom[], p: P): number {
@@ -78,6 +83,11 @@ export function buildSpace(
 ): Space {
   const rooms = Object.values(geometry.roomShapes(level)).map((shape): SpaceRoom => {
     const rings = [shape.outline, ...shape.holes].map((ring) => ring.map(metres))
+    const [xs, zs] = [rings[0]?.map((p) => p.x) ?? [], rings[0]?.map((p) => p.z) ?? []]
+    const box = {
+      from: { x: Math.min(...xs), z: Math.min(...zs) },
+      to: { x: Math.max(...xs), z: Math.max(...zs) },
+    }
     const height = toMetres(level.rooms[shape.roomId]?.ceilingHeight ?? defaults.wallHeight)
     const area = shape.area / 1e6
     let edges = 0
@@ -87,7 +97,7 @@ export function buildSpace(
         edges += Math.hypot(q.x - p.x, q.z - p.z)
       })
     }
-    return { id: shape.roomId, rings, area, height, surface: 2 * area + edges * height }
+    return { id: shape.roomId, rings, box, area, height, surface: 2 * area + edges * height }
   })
 
   const openings = new Map<Id, [Id, Opening][]>()
@@ -157,4 +167,64 @@ export function sees(space: Space, p: Spot, q: Spot, except?: Barrier): boolean 
     if (!wall.gaps.some((g) => s > g.start && s < g.end && y > g.bottom && y < g.top)) return false
   }
   return true
+}
+
+/**
+ * The same answer as `sees`, for many places that look at one spot. Only walls within `reach` of
+ * the spot count, so nothing may ask from further away.
+ */
+export class Sight {
+  private walls: { wall: Barrier; side: number }[] = []
+
+  constructor(
+    space: Space,
+    private spot: Spot,
+    reach: number,
+    except?: Barrier,
+  ) {
+    for (const wall of space.barriers) {
+      if (wall === except) continue
+      const { from, along, left, length } = wall
+      const x = spot.x - from.x
+      const z = spot.z - from.z
+      const side = x * left.x + z * left.z
+      const s = x * along.x + z * along.z
+      if (Math.hypot(side, Math.max(0, -s, s - length)) > reach) continue
+      this.walls.push({ wall, side })
+    }
+  }
+
+  /** Sets `seen[i]` for every height above (x, z). Returns whether any of them sees the spot. */
+  column(x: number, z: number, heights: readonly number[], seen: Uint8Array): boolean {
+    const { walls, spot } = this
+    const count = heights.length
+    seen.fill(1, 0, count)
+    let left = count
+    for (let w = 0; w < walls.length; w++) {
+      const entry = walls[w] as (typeof walls)[number]
+      const { wall, side } = entry
+      const { from, along, left: normal } = wall
+      const a = (x - from.x) * normal.x + (z - from.z) * normal.z
+      if (a * side >= 0) continue
+      const t = a / (a - side)
+      const s =
+        (x + (spot.x - x) * t - from.x) * along.x + (z + (spot.z - z) * t - from.z) * along.z
+      if (s < 0 || s > wall.length) continue
+      for (let i = 0; i < count; i++) {
+        if (!seen[i]) continue
+        const height = heights[i] as number
+        const y = height + (spot.y - height) * t
+        if (y > wall.height) continue
+        if (wall.gaps.some((g) => s > g.start && s < g.end && y > g.bottom && y < g.top)) continue
+        seen[i] = 0
+        left--
+      }
+      if (left) continue
+      // The next place is often behind the same wall.
+      walls[w] = walls[0] as (typeof walls)[number]
+      walls[0] = entry
+      return false
+    }
+    return true
+  }
 }

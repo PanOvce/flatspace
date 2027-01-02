@@ -11,32 +11,62 @@ import {
   type WebGLRenderer,
   type WebGLRenderTarget,
 } from 'three'
-import type { EditorState, Level, Project } from '@/contracts'
+import type { Defaults, EditorState, Id, Level, Project, RoomShape, WallShape } from '@/contracts'
 import { activeLevel, registries, service } from '@/core'
 import { CASTER_LAYER, casterGeometry } from './casters'
-import { COEFFICIENTS, daylight, lightOutdoors } from './daylight'
+import { COEFFICIENTS, type Daylight, daylight, lightOutdoors } from './daylight'
 import { createEnvironment } from './environment'
 import { collectLamps, type Lamp, nearestLamps } from './lamps'
-import { type CellMap, fillCells, LightGrid, mapCells } from './light-grid'
+import { type CellMap, fillLattices, LightGrid, mapCells, withoutLamps } from './light-grid'
 import { QUALITY } from './settings'
 import { buildSpace, type Space } from './space'
 import { type SunState, sunState } from './sun'
 import { Sun } from './sun-light'
 
+/** An edit is shown before its light, if calculating that takes longer than this. */
+const QUICK_MS = 5
 /** While something is dragged, calculating light may take at most this part of the time. */
 const DRAG_SHARE = 0.25
 
-type Inputs = {
-  walls: Level['walls']
-  nodes: Level['nodes']
-  rooms: Level['rooms']
-  openings: Level['openings']
-  defaults: Project['defaults']
-  openDoors: EditorState['openDoors']
+type Shapes = {
+  walls: Record<Id, WallShape>
+  rooms: Record<Id, RoomShape>
+  /** Heights as text, and openings as text. */
+  heights: string
+  openings: string
 }
 
-const sameInputs = (a: Inputs | undefined, b: Inputs) =>
-  !!a && (Object.keys(b) as (keyof Inputs)[]).every((key) => a[key] === b[key])
+/**
+ * What the light depends on. Shapes that come out the same stay the same object, so this tells a
+ * moved wall from one that was only painted.
+ */
+function shapesOf(level: Level, defaults: Defaults, openDoors: EditorState['openDoors']): Shapes {
+  const geometry = service('geometry')
+  return {
+    walls: geometry.wallShapes(level, defaults),
+    rooms: geometry.roomShapes(level),
+    heights: JSON.stringify([
+      defaults.wallHeight,
+      Object.entries(level.rooms).map(([id, { ceilingHeight }]) => [id, ceilingHeight]),
+      Object.entries(level.walls).map(([id, { height, thickness }]) => [id, height, thickness]),
+    ]),
+    openings: JSON.stringify(
+      Object.entries(level.openings).map(([id, o]) => [
+        id,
+        o.wallId,
+        o.kind,
+        o.offset,
+        o.width,
+        o.height,
+        o.sill,
+        o.kind === 'door' && !!openDoors[id],
+      ]),
+    ),
+  }
+}
+
+const sameItems = (a: readonly unknown[], b: readonly unknown[]) =>
+  a.length === b.length && a.every((value, i) => value === b[i])
 
 export class LightRig {
   readonly group = new Group()
@@ -48,9 +78,15 @@ export class LightRig {
   private environment: WebGLRenderTarget
   private maxTextureSize: number
 
-  private inputs?: Inputs
+  private inputs: unknown[] = []
+  private shapes?: Shapes
   private space: Space = { rooms: [], barriers: [], height: 0.5 }
-  private cells: CellMap | null = null
+  /** Undefined until it is needed again. */
+  private cells?: CellMap | null
+  /** The light of all lamps, before those that are drawn are taken away. */
+  private full?: { light: Daylight; values: Float32Array[] }
+  /** Rooms from which a drawn lamp was taken away. */
+  private reduced = new Set<number>()
   private box = new Box3()
   private items?: Level['items']
   private lamps: Lamp[] = []
@@ -58,6 +94,8 @@ export class LightRig {
   private sunKey: unknown[] = []
   private filled = ''
   private filledAt = 0
+  private projectId = ''
+  private putOff = false
   private fillTime = 0
   state: SunState = sunState({ sun: { elevation: 40, direction: 180, strength: 1 }, northAngle: 0 })
 
@@ -95,23 +133,28 @@ export class LightRig {
     const level = activeLevel(project)
     const geometry = service('geometry')
     const { walls, nodes, rooms, openings } = level
-    const inputs = { walls, nodes, rooms, openings, defaults: project.defaults, openDoors }
+    const inputs = [walls, nodes, rooms, openings, project.defaults, openDoors]
     let changed = false
 
-    const moved = !sameInputs(this.inputs, inputs)
-    if (moved) {
-      const before = this.inputs
-      const sameRooms =
-        before?.walls === walls &&
-        before.nodes === nodes &&
-        before.rooms === rooms &&
-        before.defaults === inputs.defaults
+    let moved = false
+    const before = this.shapes
+    if (!sameItems(this.inputs, inputs)) {
       this.inputs = inputs
+      const shapes = shapesOf(level, project.defaults, openDoors)
+      moved = !before || !sameItems(Object.values(before), Object.values(shapes))
+      this.shapes = shapes
+    }
+    if (moved) {
+      const { shapes } = this
+      const sameRooms =
+        before?.walls === shapes?.walls &&
+        before?.rooms === shapes?.rooms &&
+        before?.heights === shapes?.heights
       this.space = buildSpace(level, project.defaults, geometry, openDoors)
-      if (!sameRooms) this.cells = mapCells(this.space, this.maxTextureSize)
+      if (!sameRooms) this.cells = undefined
       this.casters.geometry.dispose()
       this.casters.geometry = casterGeometry(level, project.defaults, geometry, openDoors)
-      this.filled = ''
+      this.full = undefined
       changed = true
     }
 
@@ -120,27 +163,31 @@ export class LightRig {
       const box = flatBox(this.space, level)
       if (!box.equals(this.box)) {
         this.box = box
-        this.sunKey = []
+        this.sunKey.length = 2
       }
       const lamps = collectLamps(level.items, (id) => registries.itemTypes.get(id))
       const key = JSON.stringify(lamps)
       if (key !== this.lampKey) {
         this.lampKey = key
         this.lamps = lamps
+        this.full = undefined
         changed = true
       }
     }
 
     const sunKey = [project.sun, project.northAngle, settings]
-    if (sunKey.some((value, i) => value !== this.sunKey[i])) {
+    if (!sameItems(sunKey, this.sunKey)) {
+      // A new size of the flat or another quality changes its shadows, not the light.
+      if (project.sun !== this.sunKey[0] || project.northAngle !== this.sunKey[1]) {
+        this.full = undefined
+      }
       this.sunKey = sunKey
       this.state = sunState(project)
       this.sun.set(this.state.vector, this.state.direct, this.box, settings.shadowMap)
       scene.environmentIntensity = this.state.base
       const outdoors = new Float32Array(COEFFICIENTS)
       lightOutdoors(this.state, outdoors)
-      this.outside.write(1, 1, 1, outdoors)
-      this.filled = ''
+      this.outside.writeEven(outdoors)
       changed = true
     }
 
@@ -153,10 +200,15 @@ export class LightRig {
     )
     this.drawLamps(drawn, settings.lampShadowMap)
 
-    const wanted = `${this.lampKey}|${drawn.map(({ id }) => id).join()}`
-    if (this.filled === wanted) return { changed }
+    const wanted = drawn.map(({ id }) => id).join()
+    if (this.full && this.filled === wanted) return { changed }
     const wait = this.filledAt + this.fillTime / DRAG_SHARE - performance.now()
     if (busy && wait > 0) return { changed, later: wait }
+    // Not when other lamps are drawn: they would be missing for a moment, or shine twice.
+    const shown = this.projectId === project.id && this.filled === wanted
+    this.putOff = shown && !this.putOff && this.fillTime > QUICK_MS
+    if (this.putOff) return { changed, later: 0 }
+    this.projectId = project.id
     const start = performance.now()
     this.fill(drawn)
     this.filledAt = performance.now()
@@ -166,14 +218,26 @@ export class LightRig {
   }
 
   private fill(drawn: Lamp[]) {
-    const { cells: map, inside } = this
+    const { inside } = this
+    if (this.cells === undefined) this.cells = mapCells(this.space, this.maxTextureSize)
+    const { cells: map } = this
+    const all = !this.full
+    if (!this.full) {
+      const light = daylight(this.space, this.state, this.lamps)
+      this.full = { light, values: map ? fillLattices(map, light) : [] }
+    }
     inside.visible = !!map
     if (!map) return
+    const { light, values } = this.full
     const outdoors = new Float32Array(COEFFICIENTS)
     lightOutdoors(this.state, outdoors)
-    const light = daylight(this.space, this.state, this.lamps, drawn)
+    const mine = light.lamps.filter((_, i) => drawn.includes(this.lamps[i] as Lamp))
+    const rest = withoutLamps(map, values, mine)
+    // Walking past a lamp only changes the rooms it shines into.
+    const touched = all ? undefined : new Set([...this.reduced, ...rest.rooms])
+    this.reduced = rest.rooms
+    inside.write(map, rest.values, outdoors, touched)
     const { nx, ny, nz, cell, layer, min } = map
-    inside.write(nx, ny, nz, fillCells(map, this.space, light, outdoors))
     inside.boundingBox.min.set(...min)
     inside.boundingBox.max.set(min[0] + nx * cell, ny * layer, min[2] + nz * cell)
   }
@@ -234,6 +298,7 @@ export class LightRig {
   /** Before picture `index` of a resting view. */
   place(index: number) {
     this.sun.place(index)
+    this.group.updateMatrixWorld()
   }
 
   dispose(scene: Scene) {
