@@ -15,9 +15,17 @@
   },
   "hints": {
     "plan": "Scroll to zoom · Drag with the right button to move the plan · Esc ends a wall · Shift-click several items to align or group them",
-    "walk": "W A S D to move · Drag to look around",
-    "fly": "W A S D to move · Q E for height · Drag to look around",
-    "touch": "Drag with one finger to move the plan or to look around · Spread two fingers to zoom · Tap something in the plan before you drag it"
+    "walk": "W A S D to move · Drag to look around · Click furniture to select it, then drag it to move it",
+    "fly": "W A S D to move · Q E for height · Drag to look around · Click furniture to select it, then drag it to move it",
+    "touch": "Drag with one finger to move the plan or to look around · Spread two fingers to zoom · Tap something before you drag it"
+  },
+  "start": {
+    "title": "How do you want to start?",
+    "templates": "Or change a ready-made flat",
+    "scene": "Nothing to see in 3D yet",
+    "sceneText": "Your flat needs walls first. You draw them in the plan.",
+    "onlyPicture": "The picture of your floor plan is only in the plan. Draw the walls over it, and they appear here.",
+    "toPlan": "Go to the plan"
   },
   "touch": "Touch",
   "help": "Keyboard shortcuts",

@@ -12,6 +12,10 @@
   "swapHinges": "Swap hinges",
   "swapDirection": "Swap side",
   "defaultsHint": "Also changes walls and rooms that still have the old value.",
+  "start": {
+    "label": "Start with an empty flat",
+    "text": "Draw the walls from corner to corner."
+  },
   "tools": {
     "select": "Select",
     "wall": "Wall",

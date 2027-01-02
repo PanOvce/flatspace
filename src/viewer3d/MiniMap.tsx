@@ -224,6 +224,8 @@ export function SelectionStatus() {
 }
 
 export function MiniMap() {
+  const { walls } = useLevel()
+  if (!Object.keys(walls).length) return null
   return (
     <div className="fs-map absolute bottom-2.5 left-2.5 flex flex-col gap-2 rounded-2xl bg-panel p-2 shadow-black/10 shadow-lg">
       <FlatMap />

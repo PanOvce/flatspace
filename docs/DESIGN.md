@@ -39,3 +39,9 @@ All panels float over the plan or the 3D view, which fill the whole page and nev
 - A panel says in its `module.ts` where it belongs. Settings that don't belong to the selected thing never go on the right.
 - **Narrow screens** (below 960 px): the tools are a strip below the top bar, the two tabs are in the lower right corner, and of the selection only its name is shown until **Edit** is pressed. That way the thing can still be seen and dragged.
 - The widths in `src/ui/shell.css`, `useNarrow` in `src/ui/panels.tsx` and the margins in `src/editor2d/plan-view.ts` belong together.
+
+## Starting and moving
+
+- **An empty flat** shows the ways to start in the middle of the page, in the plan and in 3D. Modules add theirs to the `starts` registry. A way with a `Picture` is shown as a ready-made flat. They all change the open project, so undo brings the choice back.
+- **A picture without walls** has a bar that offers to find or draw the walls.
+- **In 3D a drag turns the camera**, unless it starts on an item that was selected before. That is the same for mouse, pen and finger. The pointer shows the difference.

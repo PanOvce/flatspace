@@ -1,5 +1,10 @@
 {
   "title": "Find walls",
+  "next-step": {
+    "text": "Next, the walls of your flat:",
+    "find": "Find them for me",
+    "draw": "Draw them"
+  },
   "idle": "Works best on solid, dark lines. You can also trace with the Wall tool.",
   "busy": "Looking for walls…",
   "empty": "No walls found. Try straightening the picture or trace by hand.",
