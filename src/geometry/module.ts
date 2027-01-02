@@ -8,6 +8,7 @@ import {
   type WallShape,
 } from '@/contracts'
 import { defaultCeilingFinish, defaultFloorFinish, newId } from '@/core'
+import { fitOpenings } from './fit-openings'
 import { followCeilings, matchRooms } from './match-rooms'
 import { isInRoom, roomShapes } from './rooms'
 import { snap } from './snap'
@@ -92,6 +93,16 @@ export default defineModule({
         for (const key of ['nodes', 'walls', 'openings', 'rooms', 'items'] as const) {
           if (next[key] !== after[key]) Object.assign(draft, { [key]: next[key] })
         }
+      },
+    })
+    registries.normalizers.add({
+      id: 'geometry.fit-openings',
+      // After the editor has put openings back where they were and made them fit the whole wall.
+      order: 35,
+      run(draft, { before, after, project }) {
+        if (before.walls === after.walls && before.nodes === after.nodes) return
+        const openings = fitOpenings(after, before, project.defaults)
+        if (openings !== after.openings) Object.assign(draft, { openings })
       },
     })
   },

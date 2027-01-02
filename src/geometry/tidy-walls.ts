@@ -23,7 +23,7 @@ import {
 /** Corners and walls closer than this belong together. */
 export const SAME_PLACE = 1
 /** An opening pushed out of a split is removed when less than this is left of it. */
-const MIN_OPENING = 100
+export const MIN_OPENING = 100
 /** Every round can only uncover smaller and smaller leftovers; in practice two are enough. */
 const MAX_ROUNDS = 10
 

@@ -65,7 +65,8 @@ function crossing(a: number, b: number, angle: number): { a: number; b: number }
   return { a: (b + a * cos) / sin, b: (a + b * cos) / sin }
 }
 
-function solveGap(a: number, b: number, angle: number): Gap {
+function solveGap(one: Arm, other: Arm): Gap {
+  const [a, b, angle] = [one.half, other.half, turn(one, other)]
   const thick = Math.max(a, b)
   const met = crossing(a, b, angle)
   if (!met) {
@@ -77,7 +78,9 @@ function solveGap(a: number, b: number, angle: number): Gap {
     const tan = Math.tan(angle)
     return a > b ? { a: 0, b: -b * tan, kind: 'step' } : { a: -a * tan, b: 0, kind: 'step' }
   }
-  if (angle > Math.PI && Math.hypot(met.a, a) > MITRE_LIMIT * thick) {
+  // A tip also belongs to both walls: a stub may not get one that is longer than itself.
+  const tooLong = -met.a > other.length + b || -met.b > one.length + a
+  if (angle > Math.PI && (tooLong || Math.hypot(met.a, a) > MITRE_LIMIT * thick)) {
     return { a: 0, b: 0, kind: 'bevel' }
   }
   return { ...met, kind: 'mitre' }
@@ -93,7 +96,7 @@ function joinArms(arms: Arm[]) {
         ? { a: 0, b: 0, kind: 'step' }
         : a.leftFailed || b.rightFailed
           ? { a: 0, b: 0, kind: 'open' }
-          : solveGap(a.half, b.half, turn(a, b))
+          : solveGap(a, b)
     a.left = gap.a
     a.leftKind = gap.kind
     b.right = gap.b
