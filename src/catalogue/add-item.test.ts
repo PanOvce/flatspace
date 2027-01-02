@@ -1,6 +1,7 @@
 import { type SampleName, samples } from '@fixtures'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { loadModules } from '@/app/load-modules'
+import type { Mount } from '@/contracts'
 import { activeLevel, editorStore, emptyProject, projectStore, select, service } from '@/core'
 import { addItem, duplicateItem } from './add-item'
 import { outlineOf, overlapping } from './find-spot'
@@ -185,4 +186,110 @@ it('still adds furniture when the room is full, and says so', () => {
   open('rectangle')
   for (let i = 0; i < 12; i++) expect(addItem('catalogue.bed')).toBeDefined()
   expect(editorStore.getState().notice).toBe('catalogue:tight')
+})
+
+describe('imported models', () => {
+  const addModel = (mount: Mount | undefined, x: number, y: number, z: number) =>
+    service('catalogue').addItem({
+      source: { kind: 'model', assetId: 'any', ...(mount && { mount }) },
+      name: 'Own',
+      size: { x, y, z },
+      position: { x: 0, y: 0, z: 0 },
+      rotationY: 0,
+      parts: {},
+    })
+  const overlaps = (id: string | undefined) =>
+    service('placement').overlaps(level(), projectStore.getState().project.defaults, id!)
+  /** Free floor behind the item. */
+  const gap = (id: string | undefined) => {
+    const { position, rotationY, size } = item(id)
+    const angle = (rotationY * Math.PI) / 180
+    const behind = (by: number) => ({
+      x: position.x - Math.sin(angle) * (size.z / 2 + by),
+      y: position.z - Math.cos(angle) * (size.z / 2 + by),
+    })
+    const { geometry, room } = { geometry: service('geometry'), room: roomOf(id) }
+    let by = 0
+    while (by < 5000 && geometry.roomAt(level(), behind(by + 10)) === room) by += 10
+    return by
+  }
+
+  it.each(Object.keys(samples) as SampleName[])(
+    'get a free place that suits them in %s',
+    (name) => {
+      open(name)
+      const added = [
+        addModel('floor', 2000, 850, 900),
+        addModel('floor', 450, 900, 500),
+        addModel('floor', 450, 900, 500),
+        addModel('wall', 600, 400, 30),
+        addModel('wall', 600, 400, 30),
+        addModel('ceiling', 300, 500, 300),
+      ]
+      for (const id of added) {
+        expect(roomOf(id)).toBeDefined()
+        expect(overlaps(id)).toEqual([])
+        const { source, attachedTo } = item(id)
+        const mount = source.kind === 'model' && source.mount
+        expect(attachedTo?.kind).toBe(mount === 'floor' ? undefined : mount)
+      }
+      expect(editorStore.getState().notice).toBeNull()
+    },
+  )
+
+  it('stand at a wall when they are tall or long, otherwise in the open', () => {
+    for (const [x, y, z, atWall] of [
+      [1000, 2000, 600, true],
+      [2000, 850, 900, true],
+      [1600, 450, 400, true],
+      [1400, 750, 800, false],
+      [450, 900, 500, false],
+    ] as const) {
+      open('rectangle')
+      const behind = gap(addModel('floor', x, y, z))
+      if (atWall) expect(behind, `${x} ${y} ${z}`).toBeLessThanOrEqual(10)
+      else expect(behind, `${x} ${y} ${z}`).toBeGreaterThan(200)
+    }
+  })
+
+  it('carry small things when they are as low as a table', () => {
+    open('rectangle')
+    addModel('floor', 450, 900, 500)
+    const table = addModel('floor', 1400, 740, 800)
+    const vase = addModel('surface', 150, 300, 150)
+    expect(item(vase).attachedTo).toMatchObject({ kind: 'item', itemId: table })
+    expect(item(vase).position.y).toBe(740)
+  })
+
+  it('go into the room in view, in one undo step, and get selected', () => {
+    open('two-rooms')
+    look(5500, 1500, 0)
+    const before = Object.keys(level().items).length
+    const id = addModel('floor', 450, 900, 500)
+    expect(roomOf(id)).toBe('bedroom')
+    expect(editorStore.getState().selection).toEqual([{ kind: 'item', id }])
+    projectStore.undo()
+    expect(Object.keys(level().items)).toHaveLength(before)
+  })
+
+  it('without a saved placement stand on the floor', () => {
+    open('rectangle')
+    expect(item(addModel(undefined, 450, 900, 500)).position.y).toBe(0)
+  })
+
+  it('may lie under furniture when they are as flat as a rug', () => {
+    open('rectangle')
+    const table = addModel('floor', 1400, 740, 800)
+    const rug = addModel('floor', 2000, 10, 1400)
+    expect(overlaps(rug)).toEqual([])
+    expect(Math.abs(item(rug).position.x - item(table).position.x)).toBeLessThan(700)
+  })
+
+  it('hang nowhere without walls, and say so', () => {
+    projectStore.load(emptyProject())
+    expect(addModel('wall', 600, 400, 30)).toBeUndefined()
+    expect(editorStore.getState().notice).toBe('catalogue:noWall')
+    expect(addModel('ceiling', 300, 500, 300)).toBeUndefined()
+    expect(editorStore.getState().notice).toBe('catalogue:noSpace')
+  })
 })

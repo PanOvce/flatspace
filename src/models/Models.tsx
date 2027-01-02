@@ -3,55 +3,22 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { ModelInfo, Mount } from '@/contracts'
-import { activeLevel, newId, projectStore, select, service } from '@/core'
+import { service } from '@/core'
 import { Button, Icon, Input, Select } from '@/ui/controls'
 import type { Draft } from './glb'
 import { models, preview, warnings } from './service'
 
 const Preview = lazy(() => import('./Preview'))
-function place(model: ModelInfo, label: string) {
-  const { project } = projectStore.getState()
-  const level = activeLevel(project)
-  const { mount, size, name, assetId } = model
-  const rooms = Object.values(service('geometry').roomShapes(level))
-  const points = rooms.map((room) => room.centre)
-  if (mount === 'surface')
-    points.unshift(
-      ...Object.values(level.items).map(({ position }) => ({ x: position.x, y: position.z })),
-    )
-  if (mount === 'wall')
-    for (const wall of Object.values(level.walls)) {
-      const a = level.nodes[wall.from],
-        b = level.nodes[wall.to]
-      if (a && b) points.unshift({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
-    }
-  if (!points.length) points.push({ x: 0, y: 0 })
-  for (const { x, y } of points) {
-    const { valid, position, rotationY, attachedTo } = service('placement').place({
-      level,
-      defaults: project.defaults,
-      mount,
-      size,
-      point: { x, y: 0, z: y },
-      rotationY: 0,
-    })
-    if (!valid) continue
-    const id = newId()
-    projectStore.edit(label, (draft) => {
-      draft.items[id] = {
-        source: { kind: 'model', assetId, mount },
-        name,
-        size,
-        position,
-        rotationY,
-        parts: {},
-        ...(attachedTo && { attachedTo }),
-      }
-    })
-    select({ kind: 'item', id })
-    return true
-  }
-  return false
+
+function add({ mount, size, name, assetId }: ModelInfo) {
+  service('catalogue').addItem({
+    source: { kind: 'model', assetId, mount },
+    name,
+    size,
+    position: { x: 0, y: 0, z: 0 },
+    rotationY: 0,
+    parts: {},
+  })
 }
 
 type Result = Awaited<ReturnType<typeof preview>>
@@ -273,7 +240,7 @@ export function Models() {
             className="min-w-0 flex-1 justify-start! text-left"
             draggable
             data-placement-model={JSON.stringify(item)}
-            onClick={() => setMessage(place(item, t('place')) ? '' : t('space'))}
+            onClick={() => add(item)}
           >
             <Icon name="plus" />
             <span className="min-w-0 break-words">

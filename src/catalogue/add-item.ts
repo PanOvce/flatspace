@@ -21,16 +21,17 @@ const scopeNow = (): Scope => {
 }
 
 /** Puts a new item into the flat. Says so and changes nothing if there is no place for it. */
-export function addItem(typeId: string): Id | undefined {
-  const type = registries.itemTypes.get(typeId)
-  if (!type) return
-  const scope = scopeNow()
-  const item = service('catalogue').createItem(typeId)
-  const spot = findSpot(scope, item, type.mount)
+export function placeItem(item: Item): Id | undefined {
+  const mount = mountOf(item)
+  const spot = findSpot(scopeNow(), item, mount)
   if (spot) return insert('catalogue:edits.add', item, spot)
   editorStore.setState({
-    notice: type.mount === 'wall' ? 'catalogue:noWall' : 'catalogue:noSpace',
+    notice: mount === 'wall' ? 'catalogue:noWall' : 'catalogue:noSpace',
   })
+}
+
+export function addItem(typeId: string): Id | undefined {
+  if (registries.itemTypes.get(typeId)) return placeItem(service('catalogue').createItem(typeId))
 }
 
 /** A copy beside the original, on the same wall or table if there is one. */
