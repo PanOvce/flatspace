@@ -26,14 +26,23 @@ function PlainBox({ item }: { item: Item }) {
   )
 }
 
+// Replacement finishes can share one unnamed material across several original parts.
+const originals = new WeakMap<Mesh, Material | Material[]>()
+
+export function pickedMaterial(mesh: Mesh, index: number) {
+  const material = originals.get(mesh) ?? mesh.material
+  return Array.isArray(material) ? material[index] : material
+}
+
 /** A copy of a shared model with the item's own colours. Its geometry stays shared. */
-function dress(source: Object3D, parts: Item['parts'], forPart: Recolour) {
+export function dress(source: Object3D, parts: Item['parts'], forPart: Recolour) {
   const object = clone(source)
   const recolour = (material: Material) => forPart(parts[material.name], material)
   object.traverse((child) => {
     if (!(child instanceof Mesh)) return
     child.castShadow = true
     child.receiveShadow = true
+    originals.set(child, child.material)
     child.material = Array.isArray(child.material)
       ? child.material.map(recolour)
       : recolour(child.material)
@@ -105,10 +114,10 @@ const ItemModel = memo(({ item, selected }: ItemViewProps) => {
 const ItemObject = memo(({ id, item }: { id: Id; item: Item }) => {
   const selected = useIsSelected('item', id)
   const pick = ({ object, face }: ThreeEvent<MouseEvent>) => {
-    const material = object instanceof Mesh ? object.material : undefined
     const type =
       item.source.kind === 'catalogue' ? registries.itemTypes.get(item.source.typeId) : undefined
-    const used = Array.isArray(material) ? material[face?.materialIndex ?? 0] : material
+    const used =
+      object instanceof Mesh ? pickedMaterial(object, face?.materialIndex ?? 0) : undefined
     const part = partOf(object, used, item, type)
     select({ kind: 'item', id, ...(part && { part }) })
   }

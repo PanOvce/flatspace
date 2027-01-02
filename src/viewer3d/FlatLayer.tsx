@@ -21,7 +21,7 @@ import { MeshBuilder } from './mesh-builder'
 import { onClick, selectOnClick, TRIM, useBuilt, useMaterials } from './mesh-hooks'
 import { columnGeometry, glass, windowParts } from './openings'
 import { type Board, skirtingGeometry } from './skirting'
-import { WALL_SLOTS, wallGeometry } from './walls'
+import { WALL_SLOTS, wallGeometry, wallTarget } from './walls'
 
 const BARE_FLOOR = paint('#b5b0a6')
 const WALL_TOP = paint('#8d8b85')
@@ -65,10 +65,7 @@ const WallMesh = memo(({ id, shape, wall }: WallProps) => {
           )
           return
         }
-        const onLeft =
-          slot === WALL_SLOTS.left ||
-          (slot >= WALL_SLOTS.zones && slot < WALL_SLOTS.zones + left.zones.length)
-        select({ kind: 'wall', id, side: onLeft ? 'left' : 'right' })
+        select({ kind: 'wall', id, ...wallTarget(slot, left.zones.length) })
       })}
       castShadow
       receiveShadow

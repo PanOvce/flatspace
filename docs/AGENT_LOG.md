@@ -75,6 +75,8 @@ Read from its source, not run. (2027-01-01)
 
 ### Who draws what in 3D
 
+- Wall selections may include a zero-based `zone` within the selected side. Check it still exists after edits. Imported mesh picks use the original material slot even after replacing the finish. (Wave 2 O, 2027-01-02)
+
 - **Package C (`viewer3d`) owns the canvas, camera, walls, openings and their meshes**, and sets `castShadow` and `receiveShadow` on them. Window panes must not cast shadows, so that the sun comes in. (2027-01-02)
 - **Package C2 (`lighting`) owns lights, tone mapping, shadow settings and effects.** It sets renderer properties from its own scene layer with `useThree`, not by editing `SceneView.tsx`. (2027-01-02)
 - **If C2 draws through an effect composer, `capturePng` in package C must still show the same picture.** Whoever finds a problem tells the coordinator. (2027-01-02)

@@ -6,6 +6,15 @@ import { along, clamp, distance, mix, unit } from './plane'
 /** Material slots of a wall. The zones of the left side follow, then those of the right side. */
 export const WALL_SLOTS = { left: 0, right: 1, edge: 2, top: 3, zones: 4 } as const
 
+/** Face slots put both sides together. Selection indexes zones within one side. */
+export function wallTarget(slot: number, leftCount: number) {
+  const index = slot - WALL_SLOTS.zones
+  if (index < 0) return { side: slot === WALL_SLOTS.left ? 'left' : 'right' } as const
+  return index < leftCount
+    ? ({ side: 'left', zone: index } as const)
+    : ({ side: 'right', zone: index - leftCount } as const)
+}
+
 /** Zones that touch the end of a wall also cover the bit that a joined corner adds to its face. */
 const stretch = (zones: readonly Rectangle[], length: number): Rectangle[] =>
   zones.map(({ from, to }) => {
