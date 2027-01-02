@@ -19,6 +19,9 @@ type Drawn = {
 
 /** Any positive priority turns off the normal drawing; after everything that moves the scene. */
 const LAST = 100
+/** A slow computer stops refining after this time, so that it isn't kept busy. */
+const REFINE_MS = 3000
+const FEWEST_PASSES = 4
 
 export function LightingLayer() {
   const gl = useThree((state) => state.gl)
@@ -103,8 +106,10 @@ export function LightingLayer() {
       draw()
     }
     // Refining doesn't go through React Three Fiber, so every frame of it means a real change.
+    const end = performance.now() + REFINE_MS
     const refine = () => {
       if (now.passes >= settings.passes) return
+      if (now.passes >= FEWEST_PASSES && performance.now() > end) return
       draw()
       now.request = requestAnimationFrame(refine)
     }

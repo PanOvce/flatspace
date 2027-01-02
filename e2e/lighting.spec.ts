@@ -5,8 +5,8 @@
 import { expect, type Page, test } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
 
-test.describe.configure({ mode: 'serial', timeout: 120_000 })
-test.use({ viewport: { width: 480, height: 320 } })
+test.describe.configure({ mode: 'default', timeout: 120_000 })
+test.use({ viewport: { width: 360, height: 240 } })
 
 let server: ViteDevServer
 let address = ''
@@ -149,23 +149,24 @@ test('windows decide how bright a room is, and no room is black', async ({ page 
 })
 
 test('the sun makes a patch behind a window only', async ({ page }) => {
-  // Straight down on the floor behind the south window.
+  // Straight down on the floor behind the south window, and the sunlit part of it.
+  const PATCH: Area = [0.56, 0.3, 0.08, 0.2]
   await open(page, 'two-rooms', [2700, 2400, 5000, 0, -89])
-  const sunny = light(await colour(page))
+  const sunny = light(await colour(page, PATCH))
   await edit(page, (_, project) => {
     project.sun.strength = 0
   })
-  const cloudy = light(await colour(page))
+  const cloudy = light(await colour(page, PATCH))
   expect(sunny).toBeGreaterThan(cloudy + 10)
   await edit(page, (level, project) => {
     project.sun.strength = 1
     level.openings = {}
   })
-  const closed = await colour(page)
+  const closed = await colour(page, PATCH)
   await edit(page, (_, project) => {
     project.sun.strength = 2
   })
-  const stronger = await colour(page)
+  const stronger = await colour(page, PATCH)
   for (const i of [0, 1, 2] as const) expect(Math.abs(stronger[i] - closed[i])).toBeLessThan(0.6)
 })
 
@@ -185,12 +186,6 @@ test('paint keeps its colour in daylight', async ({ page }) => {
     const seen = (await colour(page, MIDDLE)).map(linear)
     const sum = (c: number[]) => c.reduce((a, b) => a + b)
     const brightness = sum(seen) / sum(wanted)
-    console.log(
-      paint,
-      'brightness',
-      brightness.toFixed(2),
-      seen.map((v, i) => (v / (wanted[i] ?? 1)).toFixed(2)),
-    )
     expect(brightness).toBeGreaterThan(0.7)
     expect(brightness).toBeLessThan(1.25)
     // The mixture of red, green and blue, which is what makes it that colour.
@@ -261,6 +256,7 @@ test('the picture refines, stops, and is the one that is captured', async ({ pag
   await page.waitForTimeout(1500)
   expect(await draws(page)).toBe(after)
   const area: Area = [0.3, 0.3, 0.3, 0.3]
+  await page.addStyleTag({ content: '* { visibility: hidden } canvas { visibility: visible }' })
   const screen = await colour(page, area, 'screen')
   const captured = await colour(page, area)
   for (const i of [0, 1, 2] as const) expect(Math.abs(screen[i] - captured[i])).toBeLessThan(1.5)
