@@ -6,7 +6,7 @@ export type Quality = 'standard' | 'low'
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
 
 export type Selection =
-  | { kind: 'wall'; id: Id; side?: Side }
+  | { kind: 'wall'; id: Id; side?: Side; zone?: number }
   | { kind: 'opening'; id: Id; part?: string }
   | { kind: 'room'; id: Id; surface?: 'floor' | 'ceiling' }
   | { kind: 'column'; id: Id }
