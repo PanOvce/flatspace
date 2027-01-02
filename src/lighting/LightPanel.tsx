@@ -1,7 +1,15 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Project, Quality } from '@/contracts'
-import { editorStore, type Gesture, projectStore, useEditor, useProject } from '@/core'
+import {
+  editorStore,
+  type Gesture,
+  projectStore,
+  registries,
+  useEditor,
+  useLevel,
+  useProject,
+} from '@/core'
 import { Button } from '@/ui/controls'
 import { QUALITY } from './settings'
 
@@ -62,6 +70,11 @@ function SunSlider({ name, max, step }: { name: Key; max: number; step: number }
 
 export function LightPanel() {
   const { t } = useTranslation()
+  const { items } = useLevel()
+  const lamps = Object.entries(items).filter(
+    ([, item]) =>
+      item.source.kind === 'catalogue' && registries.itemTypes.get(item.source.typeId)?.light,
+  )
   const quality = useEditor((state) => state.quality)
   return (
     <div className="flex flex-col gap-3">
@@ -81,6 +94,26 @@ export function LightPanel() {
       <SunSlider name="elevation" max={85} step={1} />
       <SunSlider name="direction" max={359} step={1} />
       <SunSlider name="strength" max={2} step={0.05} />
+      {lamps.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {[true, false].map((on) => (
+            <Button
+              key={String(on)}
+              disabled={lamps.every(([, item]) => (item.lightOn !== false) === on)}
+              onClick={() =>
+                projectStore.edit('lighting:lamps', (level) => {
+                  for (const [id] of lamps) {
+                    const lamp = level.items[id]
+                    if (lamp) lamp.lightOn = on
+                  }
+                })
+              }
+            >
+              {t(on ? 'lighting:on' : 'lighting:off')}
+            </Button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

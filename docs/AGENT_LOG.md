@@ -586,17 +586,17 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### P. Lamps and furniture collision
 
-**Status:** not started
+**Status:** Implemented. Lint, types, 489 unit tests and 14 Chromium tests passed, including lighting, doors, viewer and lamp controls.
 
-**What works now:** -
+**What works now:** Walk slides along solid furniture, imported models and columns. Fly stays unrestricted. The Light panel switches all catalogue lamps in one undoable edit.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Use the item type solid flag and light metadata. The existing renderer reads lightOn.
 
-**Decisions and why:** -
+**Decisions and why:** Walking and room entry share rotated footprints and height filtering. Cache outlines by level and eye height to avoid rebuilding them every frame.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** Geometry already handles sliding and escaping an obstacle after edits. The viewer had omitted its obstacles argument.
 
-**Not done or not tested:** -
+**Not done or not tested:** Imported models use rectangular bounds. Complex mesh interiors and touch were not tested.
 
 ### Q. Kitchen builder interface
 

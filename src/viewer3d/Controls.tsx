@@ -5,7 +5,7 @@ import type { Point } from '@/contracts'
 import { activeLevel, editorStore, projectStore, service, useEditor } from '@/core'
 import { applyPose, preparePose, setPose, view } from './camera'
 import { advancePose, isMotionKey, look, pushOf } from './motion'
-import { BODY_RADIUS } from './spots'
+import { BODY_RADIUS, obstacles } from './spots'
 import { viewSettings } from './view-settings'
 
 /** Longest time a single frame may move, so that a hiccup is not a leap. */
@@ -22,9 +22,13 @@ function usesKey(target: EventTarget | null, code: string) {
 }
 
 function walk(from: Point, to: Point) {
-  const { openDoors } = editorStore.getState()
+  const { openDoors, eyeHeight } = editorStore.getState()
   const level = activeLevel(projectStore.getState().project)
-  return service('geometry').walk(level, from, to, { radius: BODY_RADIUS, openDoors })
+  return service('geometry').walk(level, from, to, {
+    radius: BODY_RADIUS,
+    openDoors,
+    obstacles: obstacles(level, eyeHeight),
+  })
 }
 
 export function Controls() {
