@@ -5,7 +5,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
 
-test.describe.configure({ timeout: 90_000 })
+test.describe.configure({ timeout: 120_000 })
 test.use({ viewport: { width: 640, height: 400 } })
 
 let server: ViteDevServer

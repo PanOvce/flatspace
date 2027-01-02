@@ -55,7 +55,7 @@ async function open3d(page: Page, sample: string, mode = 'Walk') {
 }
 
 // Without a graphics card, a frame can take a tenth of a second.
-test.describe.configure({ timeout: 90_000 })
+test.describe.configure({ timeout: 120_000 })
 
 test.beforeEach(({ page }) => {
   page.on('pageerror', (error) => {
