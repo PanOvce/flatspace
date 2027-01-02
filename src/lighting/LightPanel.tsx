@@ -25,6 +25,7 @@ function SunSlider({
   value,
   set,
   shown,
+  disabled,
 }: {
   name: Key
   min?: number
@@ -33,6 +34,7 @@ function SunSlider({
   value: number
   set: (project: Project, value: number) => void
   shown?: string
+  disabled?: boolean
 }) {
   const { t } = useTranslation()
   const gesture = useRef<Gesture>(null)
@@ -64,6 +66,7 @@ function SunSlider({
         max={max}
         step={step}
         value={value}
+        disabled={disabled}
         aria-label={t(`lighting:${name}`)}
         aria-valuetext={name === 'north' ? t('lighting:northValue', { value }) : display}
         className="accent-[#25342f]"
@@ -144,17 +147,17 @@ function SunControls() {
           ))}
         </select>
       </label>
-      {solar && (
-        <SunSlider
-          name="time"
-          {...daylightRange(solar.season)}
-          value={solar.minute}
-          shown={clockTime(solar.minute)}
-          set={(p, v) => {
-            Object.assign(p.sun, solarPosition(solar.season, v))
-          }}
-        />
-      )}
+      {/* Stays when the sun is set by hand, so that the sliders below don't move during a drag. */}
+      <SunSlider
+        name="time"
+        {...daylightRange(solar?.season ?? 'equinox')}
+        value={solar?.minute ?? 720}
+        shown={solar ? clockTime(solar.minute) : '–'}
+        disabled={!solar}
+        set={(p, v) => {
+          if (solar) Object.assign(p.sun, solarPosition(solar.season, v))
+        }}
+      />
       <p className="text-xs text-black/60">{t('lighting:hint')}</p>
       {(['elevation', 'direction', 'strength'] as const).map((name) => (
         <SunSlider
