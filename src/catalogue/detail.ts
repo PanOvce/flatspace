@@ -32,6 +32,8 @@ export type Piece = {
   round?: number
   /** Too thin to shade anything. */
   thin?: boolean
+  /** Light at every point, from 0 to 1, where a piece shades itself. */
+  own?: Float32Array
   /** Moves the texture, so that pieces don't look cut from the same spot. */
   shift?: number
 }
@@ -110,21 +112,22 @@ export type Filling = {
   bulge?: At
   /** Depth of the folds that run in from the seams. */
   folds?: number
+  /** Height of long soft creases all over, as in a duvet. */
+  creases?: number
   /** Leans backwards, in radians. */
   lean?: number
   seed?: number
   /** Pieces across, up and deep, without the round edges. */
   detail?: At
+  /** Steps in a round edge, from the flat side to the corner. */
+  steps?: number
 }
 
-/** Steps in a round edge, from the flat side to the corner. */
-const ROUND_STEPS = 3
-
 /** Where the points are along one axis: evenly on the flat part, and by angle in the edges. */
-function stops(half: number, r: number, count: number): number[] {
+function stops(half: number, r: number, count: number, steps: number): number[] {
   const edge = Array.from(
-    { length: ROUND_STEPS },
-    (_, i) => half - r + r * Math.tan((((i + 1) / ROUND_STEPS) * Math.PI) / 4),
+    { length: steps },
+    (_, i) => half - r + r * Math.tan((((i + 1) / steps) * Math.PI) / 4),
   )
   const flat = Array.from({ length: count + 1 }, (_, i) => (half - r) * ((2 * i) / count - 1))
   return [...edge.map((at) => -at).reverse(), ...flat, ...edge]
@@ -139,11 +142,20 @@ export function stuffed(
   h: number,
   d: number,
   [x, y, z]: At,
-  { round, bulge = [0, 0, 0], folds = 0, lean = 0, seed = 1, detail = [8, 2, 6] }: Filling,
+  {
+    round,
+    bulge = [0, 0, 0],
+    folds = 0,
+    creases = 0,
+    lean = 0,
+    seed = 1,
+    detail = [8, 2, 6],
+    steps = 3,
+  }: Filling,
 ): Piece {
   const half: At = [w / 2, h / 2, d / 2]
   const r = Math.min(round, w / 2.1, h / 2.1, d / 2.1)
-  const along = half.map((size, axis) => stops(size, r, detail[axis] as number))
+  const along = half.map((size, axis) => stops(size, r, detail[axis] as number, steps))
   const counts = along.map((list) => list.length - 1) as At
   const box = new BoxGeometry(2, 2, 2, ...counts)
   box.deleteAttribute('uv')
@@ -162,6 +174,7 @@ export function stuffed(
   const position = shape.getAttribute('position')
   const p = new Vector3()
   const core = new Vector3()
+  const own = creases ? new Float32Array(position.count).fill(1) : undefined
   for (let i = 0; i < position.count; i++) {
     const at = [0, 1, 2].map((axis) => {
       const step = ((position.getComponent(i, axis) + 1) / 2) * (counts[axis] as number)
@@ -196,6 +209,18 @@ export function stuffed(
       if (standing) p.z += by * n
       else p.y += by * v
     }
+    if (own && v > 0) {
+      const bend = Math.sin(p.x * 3.1 + phase[1]) + Math.sin(p.z * 2.7 + phase[2])
+      const ridge = (at: number) => (0.5 + 0.5 * Math.sin(at)) ** 2
+      const high =
+        ridge(p.x * 13 + p.z * 5 + 1.6 * bend + phase[0]) *
+          (0.5 + 0.5 * Math.sin(p.z * 4 + phase[3])) +
+        ridge(p.z * 12 - p.x * 7 + 1.9 * bend + phase[4]) *
+          (0.5 + 0.5 * Math.sin(p.x * 5 + phase[5]))
+      const free = Math.sqrt(Math.sqrt(flat[0] * flat[2]))
+      p.y += creases * high * v * free
+      own[i] = 1 - 0.19 * free * v * (1 - Math.min(1, high * 1.3))
+    }
     position.setXYZ(i, p.x, p.y, p.z)
   }
   if (lean) shape.rotateX(-lean)
@@ -206,7 +231,44 @@ export function stuffed(
     .scale(w / (max.x - min.x), h / (max.y - min.y), d / (max.z - min.z))
     .translate(x, y + h / 2, z)
   shape.computeVertexNormals()
-  return { shape, round: r }
+  return { shape, round: r, own }
+}
+
+/**
+ * A board with extra points, `cuts` pieces along each axis. For boards that others stand on or lean
+ * against, because shade is only known at the points.
+ */
+export function cutPanel(
+  w: number,
+  h: number,
+  d: number,
+  at: At,
+  cuts: At,
+  more: { shift?: number; grain?: Axis } = {},
+): Piece {
+  const round = Math.min(0.0018, w / 4, h / 4, d / 4)
+  return {
+    grain: longest(w, h, d),
+    ...stuffed(w, h, d, at, { round, detail: cuts, steps: 1 }),
+    ...more,
+  }
+}
+
+/** Makes an upright piece thinner towards the floor, where it keeps `part` of its thickness. */
+export function tapered(piece: Piece, part: number): Piece {
+  const { shape } = piece
+  shape.computeBoundingBox()
+  const { min, max } = shape.boundingBox as Box3
+  const position = shape.getAttribute('position')
+  for (let i = 0; i < position.count; i++) {
+    const t = (position.getY(i) - min.y) / (max.y - min.y)
+    const keep = part + (1 - part) * t
+    const x = (min.x + max.x) / 2
+    const z = (min.z + max.z) / 2
+    position.setX(i, x + (position.getX(i) - x) * keep)
+    position.setZ(i, z + (position.getZ(i) - z) * keep)
+  }
+  return piece
 }
 
 /** Evenly spread directions to look in from every point. */
@@ -287,15 +349,17 @@ function shade(piece: Piece, all: { piece: Piece; box: Box3 }[]) {
     const nx = normal.getX(i)
     const ny = normal.getY(i)
     const nz = normal.getZ(i)
-    const light = lightAt(
-      position.getX(i) + nx * 0.0015,
-      position.getY(i) + ny * 0.0015,
-      position.getZ(i) + nz * 0.0015,
-      nx,
-      ny,
-      nz,
-      boxes,
-    )
+    const light =
+      (piece.own?.[i] ?? 1) *
+      lightAt(
+        position.getX(i) + nx * 0.0015,
+        position.getY(i) + ny * 0.0015,
+        position.getZ(i) + nz * 0.0015,
+        nx,
+        ny,
+        nz,
+        boxes,
+      )
     // Light that got in there was reflected, which makes the shade a little warmer.
     colour[i * 3] = light
     colour[i * 3 + 1] = light * (0.97 + 0.03 * light)

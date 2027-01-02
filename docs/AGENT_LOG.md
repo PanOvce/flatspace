@@ -461,7 +461,7 @@ The software values come from 2 to 15 frames, so they are rough.
 - `assemble` also works out how much light reaches every point between the pieces and saves it as a `color` attribute. Without that, gaps between drawers or cushions hardly show in our soft light. `withShade` in the materials service gives the matching material.
 - Mark thin things such as handles and cords `thin`, because shade treats every piece as a box.
 - A sofa has about 15,000 triangles instead of about 2,300 and takes about 15 ms to build, 40 the first time. That happens at every step while it is resized.
-- The other furniture still has the old shapes. They can move to `detail.ts` one by one.
+- The table, bed and shelf followed: glued planks and tapered legs, a duvet with soft creases that is turned back, and shade inside the shelf. `cutPanel` is a board with extra points, because shade is only known at the points. `creases` also darkens its own valleys, which room light would hardly show. Only the rug has its old shape.
 
 **How to use it from other modules:**
 
