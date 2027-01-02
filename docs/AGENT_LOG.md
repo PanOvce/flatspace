@@ -558,17 +558,17 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### N. Plan import and review
 
-**Status:** not started
+**Status:** implemented, awaiting review (2027-01-02)
 
-**What works now:** -
+**What works now:** Detect walls on a calibrated picture or PDF page. Pick a line or step through suggestions, drag ends, change thickness, reject, accept one or accept all remaining lines in one undo step. Cancel or press Escape to discard pending suggestions. The Wall tool still traces manually.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** The panel follows Picture to trace. Plan layer 80 draws suggestions. Only accepted walls enter the project, with default finishes and the usual geometry normalizer.
 
-**Decisions and why:** -
+**Decisions and why:** Read the original stored bitmap at full resolution. Apply scale, rotation and offset once. A change to calibration or asset, leaving the panel or switching tools cancels the session so stale results cannot be accepted.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** Dragged ends snap to other suggestions within 10 screen pixels. Hold Alt to disable snapping. The worker already joins perpendicular strokes at their centre lines.
 
-**Not done or not tested:** -
+**Not done or not tested:** Synthetic PNGs on all four samples and a synthetic PDF in Chromium. No real scans, touch devices or other browsers tested. Detection has F's limits. Local check passed 480 tests, build passed and 36 Chromium tests passed across wall review, plan import, editor2d and tiny app.
 
 ### O. Restyling surfaces and items
 
