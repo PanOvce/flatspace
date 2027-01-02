@@ -581,7 +581,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Decisions and why:** The plan fills the page below the panels, and editor2d always leaves 306 px on the left and 330 px on the right when it fits the flat (from 960 px wide), which is about 48 px beside each panel, so nothing moves when the right panel opens. Left panels stay mounted when they are hidden, to preserve edits and imports. A dialog inside one must be portalled to the body, or it is hidden with it. What has to show without a selection, such as the gap during a drag, is an `overlay`. Keyboard handlers run after the plan tool's capture listener and skip editing fields and dialogs.
 
-**Surprises and dead ends:** Running software-rendered browser tests alongside unit tests pushed the geometry timing check over its limit. Run them separately.
+**Surprises and dead ends:** Running software-rendered browser tests alongside unit tests pushed the geometry timing check over its limit. Run them separately. The loading screen is written in `index.html`, with its texts, because it must be there before the app and its translations; `src/app/loading.ts` takes it away. It also shows when the start failed, but not yet when only the 3D view can't be loaded.
 
 **Not done or not tested:** Chromium viewport checks only, no physical phone or screen reader. At 360 by 240 the plan's fixed top margin and minimum fitted height can put walls under zoom controls. Reported to the coordinator. Dimension text can crowd on the awkward sample at phone width.
 
