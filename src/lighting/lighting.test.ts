@@ -18,7 +18,7 @@ import { brightness, COEFFICIENTS, daylight, lightAt, lightOutdoors } from './da
 import { surroundings } from './environment'
 import { collectLamps, type Lamp, nearestLamps } from './lamps'
 import { fillCells, mapCells } from './light-grid'
-import { pictureSize } from './settings'
+import { isSoftwareRenderer, pictureSize } from './settings'
 import { buildSpace, roomAt, type Space, sees } from './space'
 import { type Rgb, sunState } from './sun'
 import { shadowArea } from './sun-light'
@@ -268,5 +268,18 @@ describe.each(Object.entries(samples))('sample %s', (_, create) => {
     expect(leaks).toBe(0)
     const windows = Object.values(level.openings).some(({ kind }) => kind === 'window')
     expect(lit > 0).toBe(windows)
+  })
+})
+
+describe('the graphics card', () => {
+  it.each([
+    ['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)', true],
+    ['llvmpipe (LLVM 17.0.6, 256 bits)', true],
+    ['ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)', true],
+    ['ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11)', false],
+    ['Apple GPU', false],
+  ])('%s is missing: %s', (name, missing) => {
+    const gl = { getExtension: () => null, getParameter: () => name }
+    expect(isSoftwareRenderer(gl as unknown as WebGLRenderingContext)).toBe(missing)
   })
 })
