@@ -120,7 +120,13 @@ export async function readSummaries(): Promise<StoredSummary[]> {
 
 // --- writing ---
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+/** Equal content. Fields can be in another order after a project was checked. */
+function same(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
+  const [x, y] = [a as Record<string, unknown>, b as Record<string, unknown>]
+  return [...new Set([...Object.keys(x), ...Object.keys(y)])].every((key) => same(x[key], y[key]))
+}
 
 /** Throws a `ConflictError` when the stored project isn't the one this tab knows. */
 export function writeProject(project: Project): Promise<{ revision: number; changes: number }> {

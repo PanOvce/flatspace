@@ -148,9 +148,7 @@ function NameField({
   const field = useRef<HTMLInputElement>(null)
   const finished = useRef(false)
   useEffect(() => {
-    // After the menu has closed, because it gives the focus back to its button.
-    const timer = setTimeout(() => field.current?.select())
-    return () => clearTimeout(timer)
+    field.current?.select()
   }, [])
   const finish = (value?: string) => {
     if (finished.current) return
@@ -238,6 +236,8 @@ function ProjectRow({ project, open, run }: { project: StoredSummary; open: bool
           <DropdownMenu.Content
             align="end"
             sideOffset={4}
+            // The name field or the dialog takes the focus instead of the menu's button.
+            onCloseAutoFocus={(event) => doing && event.preventDefault()}
             className="z-30 min-w-36 rounded-xl bg-[#fffef9] p-1 text-[#242b28] text-sm shadow-black/20 shadow-lg"
           >
             {entry('rename', () => setDoing('rename'))}
