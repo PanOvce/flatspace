@@ -6,9 +6,69 @@
     <meta name="description" content="Recreate your flat and try out furniture, colours and materials in 3D." />
     <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
     <title>Flatspace</title>
+    <!-- The loading screen is part of the page, so that it is there before the app is. Its texts are
+         here for the same reason. `src/app/loading.ts` takes it away. -->
+    <style>
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 14px;
+        background: #f4f4f4;
+        color: #2a2a2a;
+        font: 600 22px Figtree, ui-sans-serif, system-ui, sans-serif;
+        /* Nobody sees it when the app starts at once. */
+        animation: loading-appear 0.2s 0.25s both;
+      }
+      #loading p { margin: 0 }
+      #loading-failed { text-align: center; font-size: 14px; font-weight: 400 }
+      #loading-failed button {
+        margin-top: 12px;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 8px;
+        background: #52705a;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      @keyframes loading-appear { from { opacity: 0 } }
+    </style>
   </head>
   <body>
+    <div id="loading">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcset="/assets/icon.svg" />
+        <img src="/assets/loading.svg" alt="Loading" width="104" height="115" />
+      </picture>
+      <p>Flatspace</p>
+      <div id="loading-failed" role="alert" hidden>
+        <p>Flatspace couldn’t start. Check your connection.</p>
+        <button type="button" onclick="location.reload()">Try again</button>
+      </div>
+    </div>
     <div id="root"></div>
+    <script>
+      // A file that didn't arrive, or a fault while starting. After the start these do nothing.
+      for (const type of ['error', 'unhandledrejection'])
+        addEventListener(
+          type,
+          ({ target }) => {
+            const message = document.getElementById('loading-failed')
+            if (!message || target instanceof HTMLImageElement) return
+            if (!message.hidden) return
+            message.hidden = false
+            const picture = document.querySelector('#loading img')
+            picture.src = document.querySelector('link[rel=icon]').href
+            picture.alt = ''
+          },
+          true,
+        )
+    </script>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

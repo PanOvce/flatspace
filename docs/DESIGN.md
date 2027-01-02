@@ -42,6 +42,7 @@ All panels float over the plan or the 3D view, which fill the whole page and nev
 
 ## Starting and moving
 
+- **While the app or the 3D view loads**, the app icon draws itself ([`loading.svg`](../assets/loading.svg)), or stands still for people who want less motion. A short wait shows nothing.
 - **An empty flat** shows the ways to start in the middle of the page, in the plan and in 3D. Modules add theirs to the `starts` registry. A way with a `Picture` is shown as a ready-made flat. They all change the open project, so undo brings the choice back.
 - **A picture without walls** has a bar that offers to find or draw the walls.
 - **3D opens in a furnished room**, looking at the furniture and a window, not at a wall.
