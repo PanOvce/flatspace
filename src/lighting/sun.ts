@@ -18,7 +18,7 @@ export type SunState = {
   base: number
 }
 
-const SUN = 2.2
+const SUN = 2.7
 const LOW_SUN: Rgb = [1, 0.58, 0.3]
 const HIGH_SUN: Rgb = [1, 0.9, 0.75]
 const NIGHT_BASE = 0.12

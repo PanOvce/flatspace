@@ -84,7 +84,7 @@ export class Sun {
       shadow.map = null
     }
     const texel = Math.max(camera.right - camera.left, camera.top - camera.bottom) / mapSize
-    shadow.normalBias = 0.012 + texel * 1.6
+    shadow.normalBias = 0.004 + texel
     shadow.bias = -0.002 / (camera.far - camera.near)
     shadow.radius = Math.min(3, 0.015 / texel + 1)
     shadow.needsUpdate = true

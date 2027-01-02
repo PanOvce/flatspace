@@ -193,7 +193,7 @@ export class LightRig {
         light.shadow.camera.layers.enable(CASTER_LAYER)
         light.shadow.camera.far = 30
         light.shadow.radius = 2.5
-        light.shadow.normalBias = 0.03
+        light.shadow.normalBias = 0.015
         light.shadow.bias = -0.0005
         this.pool.push(light)
         this.group.add(light)

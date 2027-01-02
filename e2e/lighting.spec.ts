@@ -52,6 +52,8 @@ async function open(page: Page, sample: string, pose: Pose) {
   await page.goto(`${address}?sample=${sample}`)
   await page.getByRole('button', { name: 'Walk' }).click()
   await page.locator('canvas').waitFor()
+  // Opening the view places the camera, which would undo a pose set before.
+  await settled(page)
   await look(page, pose)
 }
 
@@ -150,7 +152,7 @@ test('windows decide how bright a room is, and no room is black', async ({ page 
 
 test('the sun makes a patch behind a window only', async ({ page }) => {
   // Straight down on the floor behind the south window, and the sunlit part of it.
-  const PATCH: Area = [0.56, 0.3, 0.08, 0.2]
+  const PATCH: Area = [0.47, 0.3, 0.08, 0.2]
   await open(page, 'two-rooms', [2700, 2400, 5000, 0, -89])
   const sunny = light(await colour(page, PATCH))
   await edit(page, (_, project) => {

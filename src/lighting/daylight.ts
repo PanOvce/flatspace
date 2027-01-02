@@ -14,14 +14,14 @@ import type { Rgb, SunState } from './sun'
 const SKY: Rgb = [0.95, 0.99, 1.04]
 /** Brightness of the sky in a window, for the even part and for the direct part. */
 const SKY_EVEN = 7
-const SKY_DIRECT = 3.4
+const SKY_DIRECT = 1.8
 /** Part of the light that surfaces swallow. */
 const ABSORB = 0.4
 /** Part of the sunlight and lamplight that goes on into the room after the first surface. */
 const SUN_BOUNCE: Rgb = [0.4, 0.38, 0.35]
 const LAMP_BOUNCE = 0.3
 /** The even part never gets brighter than this. */
-const EVEN_LIMIT = 0.5
+const EVEN_LIMIT = 0.54
 /** An opening is split into pieces of at most this width and height. */
 const PIECE = 0.7
 const FAINT = 0.004
