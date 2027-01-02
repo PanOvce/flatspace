@@ -16,7 +16,8 @@ export type QualitySettings = {
 
 export const QUALITY: Record<Quality, QualitySettings> = {
   standard: {
-    pixels: 2_400_000,
+    // A full 2560 x 1440 screen. Scaled up, the picture is visibly soft while the camera moves.
+    pixels: 3_700_000,
     msaa: 4,
     aoSamples: 12,
     shadowMap: 2048,

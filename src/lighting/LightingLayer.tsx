@@ -14,7 +14,7 @@ type Drawn = {
   seen?: Signature & { view: Matrix4; projection: Matrix4; width: number; height: number }
   passes: number
   request: number
-  /** When the last frame was, and how often drawing was slow lately. */
+  /** When the last frame was, and how many full pictures in a row were slow. */
   frameAt: number
   slow: number
   later?: ReturnType<typeof setTimeout>
@@ -29,6 +29,8 @@ const FEWEST_PASSES = 4
 /** Moving pictures that take longer than this are drawn simply, until the camera rests this long. */
 const SLOW_MS = 60
 const REST_MS = 500
+/** A single hiccup, such as preparing a shader, doesn't make a computer slow. */
+const SLOW_IN_A_ROW = 4
 /** Pictures further apart than this don't belong to one movement. */
 const PAUSE_MS = 2000
 
@@ -108,14 +110,14 @@ export function LightingLayer() {
     const time = performance.now()
     const moving = time - now.frameAt < PAUSE_MS
     now.frameAt = time
-    const hurry = now.slow >= 2 && moving && !same
+    const hurry = now.slow >= SLOW_IN_A_ROW && moving && !same
     // The next frame can only start when this one is drawn, so this is how long it really takes.
     // Simple pictures say nothing about full ones.
-    if (!hurry)
+    const measure = (start: number) =>
       requestAnimationFrame(() => {
-        const took = performance.now() - time
-        now.slow = took > SLOW_MS ? now.slow + 1 : Math.max(0, now.slow - 0.1)
+        now.slow = performance.now() - start > SLOW_MS ? now.slow + 1 : 0
       })
+    if (!hurry) measure(time)
 
     const draw = (simple = false) => {
       rig.place(now.passes)
@@ -140,10 +142,12 @@ export function LightingLayer() {
     const refine = () => {
       if (now.passes >= settings.passes) return
       if (now.passes >= FEWEST_PASSES && performance.now() > end) return
+      // Also while resting, so that a fast computer gets its full picture back.
+      measure(performance.now())
       draw()
       now.request = requestAnimationFrame(refine)
     }
-    if (now.slow < 2) {
+    if (now.slow < SLOW_IN_A_ROW) {
       now.request = requestAnimationFrame(refine)
       return
     }
