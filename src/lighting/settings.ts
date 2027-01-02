@@ -35,6 +35,13 @@ export const QUALITY: Record<Quality, QualitySettings> = {
   },
 }
 
+/** While moving on a computer that can't keep up, whatever the quality. */
+export const HURRY: QualitySettings = {
+  ...QUALITY.low,
+  pixels: 160_000,
+  aoSamples: 4,
+}
+
 /** Size of the drawn picture for a canvas. */
 export function pictureSize(width: number, height: number, pixels: number): [number, number] {
   const scale = Math.min(1, Math.sqrt(pixels / Math.max(1, width * height)))

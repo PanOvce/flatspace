@@ -67,7 +67,7 @@ const look = async (page: Page, pose: Pose) => {
 
 const draws = (page: Page) => page.evaluate(() => (window as unknown as { draws: number }).draws)
 
-/** Waits until nothing was drawn for half a second. */
+/** Waits until nothing was drawn for longer than a slow computer waits before refining. */
 async function settled(page: Page) {
   let last = -1
   await expect
@@ -78,7 +78,7 @@ async function settled(page: Page) {
         last = now
         return still
       },
-      { intervals: [500], timeout: 90_000 },
+      { intervals: [800], timeout: 90_000 },
     )
     .toBe(true)
 }
