@@ -300,7 +300,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Status:** ready for review (2027-01-02)
 
-**What works now:** autosave, several projects with a small drawing of each, `.flatspace` files, files stored once, backup status and a weekly reminder at most. **Projects** in the top bar opens the list. Projects stored by the first published version still open. Works on all samples.
+**What works now:** autosave, several projects with a small drawing of each, `.flatspace` files, files stored once, backup status and a weekly reminder at most. **Projects** in the top bar opens the list; on screens narrower than 720 pixels it is the last panel. Projects stored by the first published version still open. Works on all samples.
 
 **How to use it from other modules:**
 
@@ -326,6 +326,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 - `parseProject` returns fields in another order than they were stored, so comparing projects as JSON text fails.
 - Dexie doesn't open the database again after a failed attempt. `reopenIfFailed` does.
+- **Another button in the top bar covers *Walk* and *Fly* on narrow screens**, and the lighting tests (360 pixels wide) then only report a timeout. Package L should make the bars fit.
 - A Radix menu gives the focus back to its button when it closes, which closed the rename field. `onCloseAutoFocus` prevents it.
 
 **Not done or not tested:**

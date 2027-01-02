@@ -229,3 +229,15 @@ test('a project of the first published version still opens', async ({ page }) =>
   await page.reload()
   await expect(boxes(page)).toHaveCount(2)
 })
+
+test('on a narrow screen the list is a panel and covers no other button', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 })
+  await page.goto('/')
+  await expect(panel(page).getByRole('button', { name: 'New' })).toBeAttached()
+  await expect(page.getByRole('button', { name: 'Projects', exact: true })).toHaveCount(0)
+  // Checks that nothing lies on top of it, without opening the 3D view.
+  await page.getByRole('button', { name: 'Walk' }).click({ trial: true })
+  await page.setViewportSize({ width: 720, height: 640 })
+  await expect(page.getByRole('button', { name: 'Projects', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Fly' }).click({ trial: true })
+})

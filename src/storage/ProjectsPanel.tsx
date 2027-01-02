@@ -21,21 +21,45 @@ import {
 import { onStored, type StoredSummary } from './records'
 import { storage } from './service'
 
-const PANEL = 'storage.projects'
-let close: (() => void) | undefined
+/** Below this the button would cover the buttons for the plan and 3D. */
+const ROOM_FOR_BUTTON = '(min-width: 720px)'
 
-export function toggleProjects() {
-  if (close) {
-    close()
-    close = undefined
-  } else {
-    close = registries.panels.add({
-      id: PANEL,
-      order: -10,
-      label: 'storage:projects',
-      Panel: ProjectsPanel,
-    })
+const addPanel = (order: number) =>
+  registries.panels.add({
+    id: 'storage.projects',
+    order,
+    label: 'storage:projects',
+    Panel: ProjectsPanel,
+  })
+
+/** A button in the top bar that opens the list, or on narrow screens the list as the last panel. */
+export function addProjects() {
+  const wide = globalThis.matchMedia?.(ROOM_FOR_BUTTON)
+  let closePanel: (() => void) | undefined
+  let removeButton: (() => void) | undefined
+  const toggle = () => {
+    if (closePanel) {
+      closePanel()
+      closePanel = undefined
+    } else closePanel = addPanel(-10)
   }
+  const arrange = () => {
+    closePanel?.()
+    removeButton?.()
+    closePanel = removeButton = undefined
+    if (wide && !wide.matches) closePanel = addPanel(100)
+    else {
+      removeButton = registries.actions.add({
+        id: 'storage.projects',
+        order: 5,
+        label: 'storage:projects',
+        bar: 'top',
+        run: toggle,
+      })
+    }
+  }
+  arrange()
+  wide?.addEventListener('change', arrange)
 }
 
 const notifyError = (error: unknown) => {
