@@ -166,3 +166,109 @@ export function KitchenSymbol({ item }: ItemViewProps) {
     </g>
   )
 }
+
+const half = ({ size: { x, z } }: Item) => [x / 2, z / 2] as const
+
+export function ToiletSymbol({ item }: ItemViewProps) {
+  const [w, d] = half(item)
+  const fill = partColor(item, 'ceramic')
+  const tank = d * 0.56
+  return (
+    <>
+      <rect x={-w} y={-d} width={2 * w} height={tank} rx={w * 0.12} fill={fill} />
+      <path
+        d={`M${-w * 0.8} ${-d + tank}C${-w * 1.15} ${d * 0.2} ${-w * 0.9} ${d} 0 ${d}S${w * 1.15} ${d * 0.2} ${w * 0.8} ${-d + tank}z`}
+        fill={fill}
+      />
+    </>
+  )
+}
+
+export function WashbasinSymbol({ item }: ItemViewProps) {
+  const [w, d] = half(item)
+  const wide = Math.min(w * 0.84, 375)
+  return (
+    <>
+      <Box item={item} part="ceramic" round={Math.min(w, d) * 0.08} />
+      <rect x={-wide} y={-d * 0.5} width={2 * wide} height={d * 1.32} rx={d * 0.4} fill="none" />
+      <path d={`M0 ${-d * 0.78}V${-d * 0.2}`} />
+    </>
+  )
+}
+
+export function BathSymbol({ item }: ItemViewProps) {
+  const [w, d] = half(item)
+  const rim = Math.min(85, d / 3.5)
+  return (
+    <>
+      <Box item={item} part="ceramic" round={Math.min(w, d) * 0.08} />
+      <rect
+        x={-w + rim}
+        y={-d + rim}
+        width={2 * (w - rim)}
+        height={2 * (d - rim)}
+        rx={(d - rim) * 0.5}
+        fill="none"
+      />
+      <circle cx={w * 0.48} r={Math.min(28, d / 8)} fill="none" />
+    </>
+  )
+}
+
+/** The glass is where the lines are double. */
+export function ShowerSymbol({ item }: ItemViewProps) {
+  const [w, d] = half(item)
+  const glass = Math.min(w, d) * 0.07
+  return (
+    <>
+      <Box item={item} part="ceramic" />
+      <path
+        fill="none"
+        d={`M${-w + glass} ${-d}V${d - glass}H${w - glass}V${-d}M${-w + glass} ${-d}L${w - glass} ${d - glass}M${w - glass} ${-d}L${-w + glass} ${d - glass}`}
+      />
+      <circle r={Math.min(w, d) * 0.1} fill={partColor(item, 'ceramic')} />
+    </>
+  )
+}
+
+export function DeskSymbol({ item }: ItemViewProps) {
+  const [w, d] = half(item)
+  return (
+    <>
+      <Box item={item} part="body" />
+      <path fill="none" d={`M${w - Math.min(450, w * 0.75)} ${d}V${d * 0.72}H${w}`} />
+    </>
+  )
+}
+
+/** Thin on the plan, so it is simply dark. */
+export const TvSymbol = ({ item }: ItemViewProps) => <Box item={item} part="frame" />
+
+export function CurtainSymbol({ item }: ItemViewProps) {
+  const [w, d] = half(item)
+  const closed = item.source.kind === 'catalogue' && item.source.params?.closed === true
+  const wide = closed ? w : Math.min(w * 0.48, 750)
+  const folds = Math.max(2, Math.round(wide / 105))
+  const wave = (from: number) => {
+    const step = wide / folds / 2
+    const turns = Array.from({ length: folds * 2 }, (_, i) => {
+      const y = (i % 2 ? 1 : -1) * d * 1.6
+      return `q${step / 2} ${y} ${step} 0`
+    })
+    return `M${from} 0${turns.join('')}`
+  }
+  return (
+    <>
+      {/* With no fill at all, only the lines would react to a click. */}
+      <rect x={-w} y={-d} width={2 * w} height={2 * d} fill="transparent" stroke="none" />
+      <path d={`M${-w} 0H${w}`} />
+      <path
+        d={`${wave(-w)}${wave(w - wide)}`}
+        fill="none"
+        stroke={partColor(item, 'fabric')}
+        strokeWidth={Math.max(24, d * 0.5)}
+      />
+      <path d={`${wave(-w)}${wave(w - wide)}`} fill="none" />
+    </>
+  )
+}

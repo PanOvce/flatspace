@@ -16,7 +16,11 @@ import {
 import { editorStore, registries, service } from '@/core'
 
 export type Scope = { level: Level; defaults: Defaults }
-export type Try = Pick<PlacementRequest, 'point' | 'over'> & { rotationY?: number; rank?: number }
+export type Try = Pick<PlacementRequest, 'point' | 'over'> & {
+  rotationY?: number
+  rank?: number
+  cost?: number
+}
 
 /** All distances in millimetres, angles in degrees. */
 const STEP = 300
@@ -46,6 +50,7 @@ const PROBLEM = {
   coversWindow: 40,
   onViewer: 100,
   notAtWall: 60,
+  notAtWindow: 80,
   outOfView: 30,
   oddHeight: 25,
   crowded: 5,
@@ -67,7 +72,9 @@ export function mountOf(item: Item): Mount {
 }
 
 /** Furniture that people put with its back against a wall. */
-const AGAINST_WALL = ['wardrobe', 'chest', 'shelf', 'bed', 'sofa'].map((id) => `catalogue.${id}`)
+const AGAINST_WALL = ['wardrobe', 'chest', 'shelf', 'bed', 'sofa', 'desk', 'curtains'].map(
+  (id) => `catalogue.${id}`,
+)
 function belongsAtWall(item: Item) {
   const type = typeOf(item)
   const { x, y, z } = item.size
@@ -75,16 +82,20 @@ function belongsAtWall(item: Item) {
   // higher than a table, such as a sofa, or shallow, such as a low board for a television.
   if (item.source.kind === 'model')
     return !isRug(item) && (y >= 1200 || (x >= 1200 && (y >= 800 || z <= 500)))
-  return !!type && (AGAINST_WALL.includes(type.id) || ['kitchen', 'plants'].includes(type.category))
+  return (
+    !!type &&
+    (AGAINST_WALL.includes(type.id) || ['kitchen', 'plants', 'bathroom'].includes(type.category))
+  )
 }
 
+const isCurtain = (item: Item) => typeOf(item)?.id === 'catalogue.curtains'
 /** Imported models as in the placement rules: whatever is that flat on the floor. */
 const isRug = (item: Item) =>
   item.source.kind === 'model'
     ? item.size.y <= 30 && mountOf(item) === 'floor'
     : typeOf(item)?.solid === false
 
-const FLAT_TOPS = ['table', 'chest', 'placeholder'].map((id) => `catalogue.${id}`)
+const FLAT_TOPS = ['table', 'desk', 'chest', 'placeholder'].map((id) => `catalogue.${id}`)
 /** Imported chairs and sofas have backs, so what is lower is most likely a table. */
 const hasFlatTop = (item: Item) =>
   item.source.kind === 'model' ? item.size.y < 800 : FLAT_TOPS.includes(typeOf(item)?.id ?? '')
@@ -242,6 +253,33 @@ function wallTries(
   })
 }
 
+/** In front of the middle of every window of the room. */
+function windowTries({ level, defaults }: Scope, { room, eye }: Target, size: Item['size']) {
+  const shapes = service('geometry').wallShapes(level, defaults)
+  return Object.values(level.openings).flatMap((opening): Try[] => {
+    const shape = shapes[opening.wallId]
+    if (opening.kind !== 'window' || !shape) return []
+    const inside = level.rooms[room?.roomId ?? '']?.wallSides ?? []
+    return inside
+      .filter(({ wallId }) => wallId === opening.wallId)
+      .map(({ side }) => {
+        const [from, to] = shape.ends
+        const along = sub(to, from)
+        const middle = (opening.offset + opening.width / 2) / (length(along) || 1)
+        const left = leftNormal(from, to)
+        const normal = side === 'left' ? left : { x: -left.x, y: -left.y }
+        const thickness = level.walls[opening.wallId]?.thickness ?? 0
+        const at = add(add(from, along, middle), normal, (thickness + size.z) / 2)
+        return {
+          point: { x: at.x, y: 0, z: at.y },
+          over: { kind: 'wall', id: opening.wallId },
+          rotationY: toDegrees(Math.atan2(normal.x, normal.y)),
+          rank: eye ? angleOff(eye, at) : -opening.width,
+        }
+      })
+  })
+}
+
 /** On the selected piece of furniture, or what the selected thing stands on, or any table. */
 function tableTries(level: Level, { room, eye }: Target, size: Item['size']): Try[] {
   const [selected] = editorStore.getState().selection
@@ -302,7 +340,12 @@ function triesFor(scope: Scope, target: Target, item: Item, mount: Mount): Try[]
   const turned =
     size.x === size.z ? [] : open.map((one) => ({ ...one, rotationY: item.rotationY + 90 }))
   if (!belongsAtWall(item)) return [...open, ...turned]
-  return [...inOrder(wallTries(scope, target, size, false)), ...open, ...turned]
+  const atWall = inOrder(wallTries(scope, target, size, false))
+  if (isCurtain(item)) {
+    const elsewhere = atWall.map((one) => ({ ...one, cost: PROBLEM.notAtWindow }))
+    return [...inOrder(windowTries(scope, target, size)), ...elsewhere]
+  }
+  return [...atWall, ...open, ...turned]
 }
 
 // --- judging a place ---
@@ -353,6 +396,7 @@ function zonesFor({ level, defaults }: Scope, item: Item, mount: Mount, eye?: Ey
     const [from, to] = shape.ends
     const along = sub(to, from)
     const middle = add(from, along, (opening.offset + opening.width / 2) / (length(along) || 1))
+    if (opening.kind === 'window' && isCurtain(item)) return []
     const isDoorway = opening.kind !== 'window' && opening.sill <= STEP_OVER
     const depth = !isDoorway ? 100 : Math.max(DOORWAY, opening.kind === 'door' ? opening.width : 0)
     const half = (level.walls[opening.wallId]?.thickness ?? 0) / 2
@@ -442,7 +486,7 @@ function judge(
 export function bestOf(scope: Scope, target: Target, item: Item, mount: Mount, tries: Try[]) {
   const zones = zonesFor(scope, item, mount, target.eye)
   let best: { spot: PlacementResult; cost: number } | undefined
-  for (const { point, over, rotationY = item.rotationY } of tries) {
+  for (const { point, over, rotationY = item.rotationY, cost: extra = 0 } of tries) {
     const spot = service('placement').place({
       ...scope,
       size: item.size,
@@ -452,7 +496,7 @@ export function bestOf(scope: Scope, target: Target, item: Item, mount: Mount, t
       ...(over && { over }),
     })
     if (!spot.valid) continue
-    const cost = judge(scope, target, item, mount, zones, spot)
+    const cost = extra + judge(scope, target, item, mount, zones, spot)
     if (!best || cost < best.cost) best = { spot, cost }
     if (cost === 0) break
   }

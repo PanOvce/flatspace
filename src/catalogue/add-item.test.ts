@@ -142,6 +142,45 @@ it('puts wardrobes, sofas and beds with their back to a wall', () => {
   }
 })
 
+it('puts bathroom pieces and desks with their back to a wall', () => {
+  for (const type of ['toilet', 'washbasin', 'bath', 'shower', 'desk']) {
+    open('two-rooms')
+    const { position, rotationY, size } = item(addItem(`catalogue.${type}`))
+    const angle = (rotationY * Math.PI) / 180
+    const behind = (by: number) => ({
+      x: position.x - Math.sin(angle) * (size.z / 2 + by),
+      y: position.z - Math.cos(angle) * (size.z / 2 + by),
+    })
+    expect(service('geometry').roomAt(level(), behind(-10)), type).toBeDefined()
+    expect(service('geometry').roomAt(level(), behind(10)), type).toBeUndefined()
+  }
+})
+
+it('puts small things on a desk', () => {
+  open('rectangle')
+  const desk = addItem('catalogue.desk')
+  expect(item(addItem('catalogue.desk-lamp')).attachedTo).toMatchObject({ itemId: desk })
+})
+
+describe('curtains', () => {
+  const window = () => ({ x: 6940, y: 900 + 600 })
+
+  it.each(['plan', 'walk'] as const)('hang in front of a free window (%s)', (mode) => {
+    open('two-rooms')
+    select({ kind: 'room', id: 'bedroom' })
+    // Also when somebody looks the other way.
+    if (mode === 'walk') look(5500, 1500, 90)
+    const first = item(addItem('catalogue.curtains'))
+    expect(first.position.z).toBeCloseTo(window().y, -2)
+    expect(first.position.x).toBeGreaterThan(window().x - 200)
+    const second = item(addItem('catalogue.curtains'))
+    const { project } = projectStore.getState()
+    for (const id of Object.keys(level().items))
+      expect(service('placement').overlaps(level(), project.defaults, id)).toEqual([])
+    expect(second.position).not.toEqual(first.position)
+  })
+})
+
 describe('in 3D', () => {
   it.each([
     [0, 'd-a'],

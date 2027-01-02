@@ -1,9 +1,11 @@
 import type { Item, ItemType, PartFinish } from '@/contracts'
 import { accessories } from './accessories'
+import { bathroom } from './bathroom'
 import { startUse } from './finishes'
 import { furniture } from './furniture'
 import { GeneratedModel } from './Generated'
 import { kitchen } from './kitchen'
+import { living } from './living'
 import { Placeholder } from './Placeholder'
 import { ReadyMadeModel } from './ReadyMade'
 import { readyMade } from './ready-made'
@@ -22,7 +24,14 @@ export const placeholder: ItemType & { parts: Part[] } = {
   Symbol: PlaceholderSymbol,
 }
 
-export const starterTypes: StarterType[] = [...furniture, ...kitchen, ...readyMade, ...accessories]
+export const starterTypes: StarterType[] = [
+  ...furniture,
+  ...living,
+  ...readyMade,
+  ...bathroom,
+  ...kitchen,
+  ...accessories,
+]
 
 const modelOf =
   (type: StarterType): ItemType['Model'] =>
@@ -34,7 +43,6 @@ const modelOf =
     )
 
 export const itemTypes: ItemType[] = [
-  placeholder,
   ...starterTypes.map((type) => ({
     id: type.id,
     label: type.label,
@@ -51,6 +59,8 @@ export const itemTypes: ItemType[] = [
     ...(type.Symbol && { Symbol: type.Symbol }),
     Model: modelOf(type),
   })),
+  // Last, because it is for what the list doesn't have.
+  placeholder,
 ].map((type, order) => ({ ...type, order }))
 
 const byId = new Map(starterTypes.map((type) => [type.id, type]))

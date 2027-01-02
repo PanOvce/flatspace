@@ -18,6 +18,12 @@ export const QUARTZ: Finish = { ...of('granite'), tileSize: 200 }
 export const LACQUER: Finish = { materialId: PAINT, glossiness: 0.4 }
 export const CERAMIC: Finish = { materialId: PAINT, glossiness: 0.35 }
 
+/** Shinier than pots: toilets, basins and baths. */
+export const GLAZED: Finish = { materialId: PAINT, glossiness: 0.8 }
+/** Our steel reflects too little to look like a tap. */
+export const CHROMED: Finish = { materialId: PAINT, glossiness: 0.9 }
+export const GLASS = of('clearGlass')
+
 export const startUse = ({ color = '#cccccc', finish }: Part): MaterialUse => ({
   ...paint(color),
   ...finish,

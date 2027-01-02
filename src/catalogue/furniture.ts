@@ -18,25 +18,25 @@ import { board, projectUv } from './shapes'
 import type { Finish, GeneratedType, Part } from './starter-type'
 import { BedSymbol, RugSymbol, SofaSymbol } from './symbols'
 
-const OAK = '#c09a6b'
-const WHITE = '#eeece6'
-const STEEL = '#4a4d4f'
+export const OAK = '#c09a6b'
+export const WHITE = '#eeece6'
+export const STEEL = '#4a4d4f'
 
-const size = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
-const part = (id: string, color: string, finish: Finish): Part => ({
+export const size = (x: number, y: number, z: number): Vec3 => ({ x, y, z })
+export const part = (id: string, color: string, finish: Finish): Part => ({
   id,
   label: `catalogue:parts.${id}`,
   color,
   finish,
 })
-const wooden = (id: string) => part(id, OAK, WOOD)
+export const wooden = (id: string) => part(id, OAK, WOOD)
 const CORNERS = [
   [-1, -1],
   [1, -1],
   [-1, 1],
   [1, 1],
 ] as const
-const range = (count: number) => Array.from({ length: count }, (_, i) => i)
+export const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
 /** Legs of `side` metres in the corners, `inset` from the edges, thinner at the floor. */
 const legs = ({ x: w, z: d }: Vec3, height: number, side: number, inset = 0) =>
@@ -352,7 +352,7 @@ function frontPanel(w: number, h: number, d: number, at: At, framed: boolean, sh
 }
 
 /** A closed box with doors or drawers of equal size between its sides, below a wider top. */
-function cabinet(s: Vec3, columns: number, rows: number, style: Style) {
+export function cabinet(s: Vec3, columns: number, rows: number, style: Style) {
   const gap = 0.004
   const grip = Math.min(0.03, s.z / 8)
   const front = Math.min(0.02, s.z / 8)
@@ -400,7 +400,7 @@ function cabinet(s: Vec3, columns: number, rows: number, style: Style) {
   const thick = Math.min(0.04, s.x / 8, s.z / 8)
   const foot = (across: number, size: number) =>
     across / 2 - size / 2 - Math.min(0.012, across / 20)
-  return assemble({
+  return {
     body: [
       // The sides reach as far as the fronts, which lie between them.
       ...[-1, 1].map((sign) =>
@@ -429,10 +429,10 @@ function cabinet(s: Vec3, columns: number, rows: number, style: Style) {
     ],
     fronts,
     handles,
-  })
+  }
 }
 
-const cabinetParts = (color: string, finish: Finish) => [
+export const cabinetParts = (color: string, finish: Finish) => [
   part('body', color, finish),
   part('fronts', color, finish),
   part('handles', STEEL, METAL),
@@ -449,7 +449,7 @@ const wardrobe: GeneratedType = {
     { id: 'doors', label: 'catalogue:options.doors', kind: 'number', min: 1, max: 8, default: 2 },
   ],
   build: (s, { doors }) =>
-    cabinet(s, Number(doors), 1, { handle: 'upright', front: 'framed', base: 'plinth' }),
+    assemble(cabinet(s, Number(doors), 1, { handle: 'upright', front: 'framed', base: 'plinth' })),
 }
 
 const chest: GeneratedType = {
@@ -470,7 +470,7 @@ const chest: GeneratedType = {
     },
   ],
   build: (s, { drawers }) =>
-    cabinet(s, 1, Number(drawers), { handle: 'level', front: 'flat', base: 'legs' }),
+    assemble(cabinet(s, 1, Number(drawers), { handle: 'level', front: 'flat', base: 'legs' })),
 }
 
 const shelf: GeneratedType = {
