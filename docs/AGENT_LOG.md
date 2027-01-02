@@ -375,17 +375,17 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### F. detect
 
-**Status:** not started
+**Status:** implemented and tested (2027-01-02).
 
-**What works now:** -
+**What works now:** Dark, solid horizontal and vertical walls, including corners, T joints, transparent backgrounds and doorway gaps. Synthetic tests include grey noise, labels, a scratch and thin dimension lines. One local Chromium run found all 16 strokes on a 4096 by 4096 grid in 162 ms including worker startup and copying. In-flight cancellation also passed.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Pass the original straightened ImageData and optional AbortSignal to service('detect').detectWalls. The image stays usable. Ends and thickness are in image pixels, y down. Apply E's underlay transform to both ends and multiply thickness by mmPerPixel. Confidence ranks suggestions from 0 to 1 and is not a probability. Review and project edits belong to N.
 
-**Decisions and why:** -
+**Decisions and why:** A dedicated worker scans dark runs in both directions and joins adjacent runs into strips. This needs only a byte mask and a small worker (1.56 kB built), so we skipped the OpenCV.js download. Terminating the worker cancels even a long scan.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** A partition ending at a wall face leaves rooms open. Ends touching perpendicular walls snap to their centres. Single-pixel gaps are treated as scratches.
 
-**Not done or not tested:** -
+**Not done or not tested:** Expect misses on diagonals, pale or outlined walls, strokes under two pixels and short segments. Long dark furniture or lettering can look like walls. More than 2000 candidate strips gives an empty result. No accuracy measurements on real scans or photos, or tests in Firefox or Safari.
 
 ### G. models
 
