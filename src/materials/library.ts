@@ -80,6 +80,7 @@ const LIBRARY: Record<string, Entry> = {
   blackMetal: entry('metal', '#28292a', 0.45, 300, { metalness: 0.4 }),
   linen: entry('fabric', '#cdc3b1', 0, 320, { pattern: p.weave(128, 0.5), pixels: 640 }),
   canvas: entry('fabric', '#6d7f86', 0, 400, { pattern: p.weave(128, 0.9), pixels: 640 }),
+  tweed: entry('fabric', '#8f8a80', 0, 360, { pattern: p.tweed, pixels: 768 }),
   boucle: entry('fabric', '#e8e2d6', 0, 250, { pattern: p.loops(44, 3) }),
   clearGlass: entry('glass', '#dcebe8', 0.95, 1000, { opacity: 0.25 }),
   frostedGlass: entry('glass', '#eef4f3', 0.3, 1000, { opacity: 0.75 }),

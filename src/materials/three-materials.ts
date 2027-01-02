@@ -146,6 +146,11 @@ export const forSurface: MaterialsService['forSurface'] = (use) => {
         texture.colorSpace = SRGBColorSpace
         material.map = position(texture, use, size, image.height / image.width)
         material.needsUpdate = true
+        const dark = shaded.get(material)
+        if (dark instanceof MeshStandardMaterial) {
+          dark.map = material.map
+          dark.needsUpdate = true
+        }
         invalidate()
       })
       .catch(() => {
@@ -154,6 +159,21 @@ export const forSurface: MaterialsService['forSurface'] = (use) => {
       })
   }
   return remember(cache, key, material, 256)
+}
+
+const shaded = new WeakMap<Material, Material>()
+export const withShade: MaterialsService['withShade'] = (material) => {
+  const found = shaded.get(material)
+  if (found) return found
+  const dark = material.clone()
+  dark.vertexColors = true
+  // It uses the same textures, so it goes when they go.
+  material.addEventListener('dispose', () => {
+    dark.dispose()
+    shaded.delete(material)
+  })
+  shaded.set(material, dark)
+  return dark
 }
 
 export const forPart: MaterialsService['forPart'] = (finish, original) => {

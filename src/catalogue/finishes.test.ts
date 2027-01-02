@@ -1,11 +1,11 @@
 import { expect, it } from 'vitest'
 import { paint, paintedPart } from '@/core'
-import { CANVAS, currentFinish, startUse } from './finishes'
+import { currentFinish, startUse, TWEED } from './finishes'
 
-const part = { id: 'body', label: '', color: '#8b9a8c', finish: CANVAS }
+const part = { id: 'body', label: '', color: '#8b9a8c', finish: TWEED }
 
 it('gives old untouched parts the new material in the same colour', () => {
-  expect(startUse(part)).toEqual({ materialId: 'materials.canvas', tint: '#8b9a8c' })
+  expect(startUse(part)).toEqual({ materialId: 'materials.tweed', tint: '#8b9a8c' })
   expect(currentFinish(paintedPart('#8B9A8C'), part)).toEqual({
     kind: 'replace',
     use: startUse(part),

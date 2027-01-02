@@ -149,6 +149,8 @@ export type MaterialsService = {
   forSurface(use: MaterialUse): Material
   /** Same, for an item part. `original` is the part's own material, if it has one. */
   forPart(finish: PartFinish | undefined, original?: Material): Material
+  /** The same material for a geometry with a `color` attribute, which darkens it. Shared too. */
+  withShade(material: Material): Material
   /** Picker for one finish. `onChange` fires continuously while dragging. */
   FinishEditor: ComponentType<{
     value: PartFinish | undefined

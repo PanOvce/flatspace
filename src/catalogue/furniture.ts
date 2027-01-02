@@ -1,8 +1,9 @@
 /** The seven adjustable items. Only lengths follow the size; boards, legs and edges keep theirs. */
 import { CylinderGeometry } from 'three'
 import type { Vec3 } from '@/contracts'
-import { CANVAS, CARPET, LACQUER, LINEN, METAL, WOOD } from './finishes'
-import { board, cushion, merge, projectUv, rod } from './shapes'
+import { type At, assemble, bar, inlay, type Piece, panel, piping, stuffed } from './detail'
+import { CARPET, LACQUER, LINEN, METAL, TWEED, WOOD } from './finishes'
+import { board, cushion, merge, projectUv } from './shapes'
 import type { Finish, GeneratedType, Part } from './starter-type'
 import { BedSymbol, RugSymbol, SofaSymbol } from './symbols'
 
@@ -120,89 +121,201 @@ const sofa: GeneratedType = {
   category: 'furniture',
   mount: 'floor',
   size: size(2100, 820, 900),
-  parts: [{ ...part('body', '#8b9a8c', CANVAS), label: 'catalogue:parts.fabric' }, wooden('legs')],
+  parts: [{ ...part('body', '#8b9a8c', TWEED), label: 'catalogue:parts.fabric' }, wooden('legs')],
   Symbol: SofaSymbol,
+  /** A wider sofa gets more cushions. They keep their shape, as do the arms and the legs. */
   build(s) {
-    const leg = Math.min(0.1, s.y / 6)
-    const seat = Math.min(0.42, s.y * 0.55)
-    const arm = Math.min(0.16, s.x / 6)
-    const back = Math.min(0.18, s.z / 5)
-    const thickness = Math.min(0.16, (seat - leg) * 0.5)
+    const leg = Math.min(0.13, s.y / 6)
+    const seat = Math.min(0.45, s.y * 0.57)
+    const arm = Math.min(0.18, s.x / 6)
+    const back = Math.min(0.14, s.z / 5)
+    const thickness = Math.min(0.18, (seat - leg) * 0.6)
     const inner = s.x - 2 * arm
-    const seats = Math.max(1, Math.round(inner / 0.75))
+    const seats = Math.max(1, Math.round(inner / 0.8))
     const width = inner / seats
     const depth = s.z - back
-    const lean = Math.min(0.16, depth / 4)
+    const pad = Math.min(0.23, depth / 3.2)
+    const armTop = Math.min(s.y * 0.95, seat + 0.16)
+    const rail = seat - thickness - leg
+    const cord = Math.min(0.0035, thickness / 20)
     const at = (i: number) => (i - (seats - 1) / 2) * width
-    return {
-      body: merge([
-        cushion(s.x, s.y - leg, back, [0, leg, -s.z / 2 + back / 2], 0.05),
-        board(inner, seat - thickness - leg, depth - 0.03, [0, leg, back / 2 - 0.015]),
+    return assemble({
+      body: [
+        stuffed(s.x - 0.03, s.y * 0.92 - leg, back, [0, leg, -s.z / 2 + back / 2], {
+          round: 0.05,
+          bulge: [0, 0.004, 0.006],
+          detail: [8, 4, 2],
+        }),
+        stuffed(inner + 0.02, rail, depth - 0.05, [0, leg, back / 2 - 0.025], {
+          round: 0.012,
+          detail: [4 * seats, 1, 4],
+        }),
         ...[-1, 1].map((sign) =>
-          cushion(arm, Math.min(s.y, seat + 0.18) - leg, s.z, [sign * (s.x / 2 - arm / 2), leg, 0]),
+          stuffed(arm, armTop - leg, s.z, [sign * (s.x / 2 - arm / 2), leg, 0], {
+            round: 0.055,
+            bulge: [0.008, 0.012, 0.006],
+            folds: 0.0015,
+            seed: 11 + sign,
+            detail: [2, 5, 8],
+          }),
         ),
-        ...range(seats).flatMap((i) => [
-          cushion(width - 0.008, thickness, depth, [at(i), seat - thickness, back / 2], 0.045),
-          cushion(
-            width - 0.02,
-            (s.y - seat) * 0.92,
-            lean,
-            [at(i), seat, -s.z / 2 + back + lean / 2],
-            0.06,
-          ),
-        ]),
-      ]),
-      legs: merge(
-        CORNERS.map(([sx, sz]) =>
-          rod(0.022, 0.016, leg, [sx * (s.x / 2 - 0.07), 0, sz * (s.z / 2 - 0.07)], 12),
-        ),
+        ...range(seats).flatMap((i) => {
+          const y = seat - thickness
+          const wide = width - 0.008
+          return [
+            stuffed(wide, thickness + 0.02, depth - 0.004, [at(i), y + 0.002, back / 2], {
+              round: 0.05,
+              bulge: [0.004, 0.03, 0.014],
+              folds: 0.0035,
+              seed: 21 + i,
+              detail: [12, 1, 10],
+            }),
+            piping(
+              wide - 0.012,
+              depth - 0.018,
+              [at(i), y + thickness * 0.8, back / 2 + 0.002],
+              0.04,
+              cord,
+            ),
+            stuffed(
+              width - 0.014,
+              s.y - seat + 0.01,
+              pad,
+              [at(i), seat - 0.01, -s.z / 2 + back + pad / 2 - 0.02],
+              {
+                round: 0.085,
+                bulge: [0.004, 0.02, 0.05],
+                folds: 0.006,
+                lean: Math.min(0.2, pad),
+                seed: 41 + i,
+                detail: [12, 8, 1],
+              },
+            ),
+          ]
+        }),
+      ],
+      legs: CORNERS.map(([sx, sz]) =>
+        bar(leg, 0.021, 1, [sx * (s.x / 2 - 0.09), leg / 2, sz * (s.z / 2 - 0.09)], 0.013),
       ),
-    }
+    })
   },
 }
 
-/** A closed box on a plinth, with doors or drawers of equal size in front of it. */
-function cabinet(s: Vec3, columns: number, rows: number, handle: 'upright' | 'level') {
-  const gap = 0.003
-  const grip = Math.min(0.025, s.z / 8)
-  const front = Math.min(0.019, s.z / 8)
-  const top = Math.min(0.02, s.y / 10)
-  const plinth = Math.min(0.06, s.y / 8)
+type Style = {
+  handle: 'upright' | 'level'
+  /** Flat fronts, or a frame around a deeper panel. */
+  front: 'flat' | 'framed'
+  base: 'legs' | 'plinth'
+}
+
+/** A bar on two posts that ends at `z`. */
+function handleBar(length: number, grip: number, [x, y, z]: At, axis: 0 | 1): Piece[] {
+  const thick = Math.min(0.0055, grip / 4)
+  const reach = length / 2 - Math.min(0.02, length / 6)
+  const post = grip - thick
+  return [
+    bar(length, thick, axis, [x, y, z - thick]),
+    ...[-reach, reach].map((by) =>
+      bar(post, thick * 0.8, 2, [
+        x + (axis === 0 ? by : 0),
+        y + (axis === 1 ? by : 0),
+        z - thick - post / 2,
+      ]),
+    ),
+  ]
+}
+
+/** One door or drawer front. */
+function frontPanel(w: number, h: number, d: number, at: At, framed: boolean, shift: number) {
+  if (!framed) return [panel(w, h, d, at, { shift })]
+  const [x, y, z] = at
+  const rim = Math.min(0.075, w / 4, h / 4)
+  return [
+    ...[-1, 1].map((sign) => panel(rim, h, d, [x + sign * (w / 2 - rim / 2), y, z], { shift })),
+    ...[0, h - rim].map((up) => panel(w - 2 * rim, rim, d, [x, y + up, z], { shift })),
+    inlay(w - 2 * rim, h - 2 * rim, d * 0.4, [x, y + rim, z - d * 0.3]),
+  ]
+}
+
+/** A closed box with doors or drawers of equal size between its sides, below a wider top. */
+function cabinet(s: Vec3, columns: number, rows: number, style: Style) {
+  const gap = 0.004
+  const grip = Math.min(0.03, s.z / 8)
+  const front = Math.min(0.02, s.z / 8)
+  const top = Math.min(0.025, s.y / 10)
+  const over = Math.min(0.006, s.x / 60)
+  const base = Math.min(style.base === 'legs' ? 0.13 : 0.07, s.y / 7)
+  const side = Math.min(0.019, s.x / 20)
   const depth = s.z - grip - front
   const face = s.z / 2 - grip
-  const width = s.x / columns
-  const height = (s.y - plinth - top) / rows
-  const fronts = []
-  const handles = []
+  const wide = s.x - 2 * over
+  const width = (wide - 2 * side - gap) / columns
+  const height = (s.y - base - top - gap) / rows
+  const fronts: Piece[] = []
+  const handles: Piece[] = []
   for (const column of range(columns)) {
     for (const row of range(rows)) {
       const x = (column - (columns - 1) / 2) * width
-      const y = plinth + row * height
-      fronts.push(board(width - gap, height - gap, front, [x, y + gap / 2, face - front / 2]))
-      if (handle === 'level') {
-        const length = Math.min(0.16, width / 2)
-        handles.push(board(length, 0.012, grip, [x, y + height * 0.6, face + grip / 2]))
+      const y = base + gap / 2 + row * height
+      const at: At = [x, y + gap / 2, face - front / 2 - 0.002]
+      fronts.push(
+        ...frontPanel(
+          width - gap,
+          height - gap,
+          front,
+          at,
+          style.front === 'framed',
+          1 + row + column * rows,
+        ),
+      )
+      if (style.handle === 'level') {
+        const length = Math.min(0.2, width / 2)
+        handles.push(...handleBar(length, grip, [x, y + height * 0.6, s.z / 2], 0))
       } else {
         // Doors open in pairs, so neighbouring handles meet. The last one of an odd number is alone.
         const sign = column % 2 === 0 && columns > 1 ? 1 : -1
-        const length = Math.min(0.2, height / 3)
-        const from = Math.min(1, height * 0.5)
-        const edge = Math.min(0.04, width / 4)
-        handles.push(
-          board(0.012, length, grip, [x + sign * (width / 2 - edge), y + from, face + grip / 2]),
-        )
+        const length = Math.min(0.24, height / 3)
+        const from = Math.min(1, height * 0.5) + length / 2
+        const edge = Math.min(0.0375, width / 8)
+        const across = x + sign * (width / 2 - edge)
+        handles.push(...handleBar(length, grip, [across, y + from, s.z / 2], 1))
       }
     }
   }
-  return {
-    body: merge([
-      board(s.x, s.y - plinth - top, depth, [0, plinth, -s.z / 2 + depth / 2]),
-      board(s.x, top, s.z - grip, [0, s.y - top, -grip / 2]),
-      board(s.x, plinth, depth * 0.95, [0, 0, -s.z / 2 + (depth * 0.95) / 2]),
-    ]),
-    fronts: merge(fronts),
-    handles: merge(handles),
-  }
+  const box = s.y - base - top
+  const thick = Math.min(0.04, s.x / 8, s.z / 8)
+  const foot = (across: number, size: number) =>
+    across / 2 - size / 2 - Math.min(0.012, across / 20)
+  return assemble({
+    body: [
+      // The sides reach as far as the fronts, which lie between them.
+      ...[-1, 1].map((sign) =>
+        panel(
+          side,
+          box,
+          depth + front,
+          [sign * (wide / 2 - side / 2), base, -s.z / 2 + (depth + front) / 2],
+          { grain: 1, shift: 20 + sign },
+        ),
+      ),
+      panel(wide - 2 * side, box, depth - 0.006, [0, base, -s.z / 2 + (depth - 0.006) / 2]),
+      panel(s.x, top, s.z - grip + over, [0, s.y - top, (over - grip) / 2], { round: 0.003 }),
+      ...(style.base === 'legs'
+        ? [
+            ...CORNERS.map(([sx, sz]) =>
+              panel(thick, base, thick, [
+                sx * foot(wide, thick),
+                0,
+                -grip / 2 + sz * foot(s.z - grip, thick),
+              ]),
+            ),
+            panel(wide - 2 * thick, base * 0.3, 0.018, [0, base * 0.7, face - 0.021]),
+          ]
+        : [panel(wide, base, depth - 0.03, [0, 0, -s.z / 2 + (depth - 0.03) / 2])]),
+    ],
+    fronts,
+    handles,
+  })
 }
 
 const cabinetParts = (color: string, finish: Finish) => [
@@ -221,7 +334,8 @@ const wardrobe: GeneratedType = {
   options: [
     { id: 'doors', label: 'catalogue:options.doors', kind: 'number', min: 1, max: 8, default: 2 },
   ],
-  build: (s, { doors }) => cabinet(s, Number(doors), 1, 'upright'),
+  build: (s, { doors }) =>
+    cabinet(s, Number(doors), 1, { handle: 'upright', front: 'framed', base: 'plinth' }),
 }
 
 const chest: GeneratedType = {
@@ -241,7 +355,8 @@ const chest: GeneratedType = {
       default: 4,
     },
   ],
-  build: (s, { drawers }) => cabinet(s, 1, Number(drawers), 'level'),
+  build: (s, { drawers }) =>
+    cabinet(s, 1, Number(drawers), { handle: 'level', front: 'flat', base: 'legs' }),
 }
 
 const shelf: GeneratedType = {

@@ -32,9 +32,11 @@ function Piece({ id, geometry, material, part }: PieceProps & { material: Materi
 /** A part made of one material from the library. */
 function PlainPiece(props: PieceProps) {
   const { part, item, id } = props
-  const { forPart, forSurface } = service('materials')
+  const { forPart, forSurface, withShade } = service('materials')
   const original = forSurface(startUse(part ?? { id, label: '' }))
-  return <Piece {...props} material={forPart(currentFinish(item.parts[id], part), original)} />
+  const material = forPart(currentFinish(item.parts[id], part), original)
+  const shade = props.geometry.hasAttribute('color')
+  return <Piece {...props} material={shade ? withShade(material) : material} />
 }
 
 /** A part with a look of its own, such as leaves or a picture. Only real parts can be coloured. */

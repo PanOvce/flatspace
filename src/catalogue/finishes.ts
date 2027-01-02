@@ -8,7 +8,7 @@ export const WOOD = of('oak')
 export const PINE = of('pine')
 export const DARK_WOOD = of('ash')
 export const LINEN = of('linen')
-export const CANVAS = of('canvas')
+export const TWEED = of('tweed')
 export const CARPET = of('loopCarpet')
 export const METAL = of('blackMetal')
 /** Doors and drawers have a slight shine, unlike walls. */

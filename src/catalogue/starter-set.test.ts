@@ -87,7 +87,7 @@ describe.each(generated.map((type) => [type.id, type] as const))('%s', (_, type)
         type.parts.some((part) => part.id === id && part.color) || type.materials?.[id],
       ).toBeTruthy()
     }
-    expect(triangles(first)).toBeLessThan(8000)
+    expect(triangles(first)).toBeLessThan(16000)
   })
 })
 
