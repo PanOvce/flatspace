@@ -42,6 +42,15 @@ export const HURRY: QualitySettings = {
   aoSamples: 4,
 }
 
+/** Whether the processor draws the picture, because there is no usable graphics card. */
+export function isSoftwareRenderer(
+  gl: Pick<WebGLRenderingContext, 'getExtension' | 'getParameter'>,
+): boolean {
+  const info = gl.getExtension('WEBGL_debug_renderer_info')
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : 0x1f01))
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name)
+}
+
 /** Size of the drawn picture for a canvas. */
 export function pictureSize(width: number, height: number, pixels: number): [number, number] {
   const scale = Math.min(1, Math.sqrt(pixels / Math.max(1, width * height)))

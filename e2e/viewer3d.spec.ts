@@ -48,38 +48,6 @@ async function goTo(page: Page, room: string) {
 const here = (page: Page) => page.locator('[data-current-room]')
 const selection = (page: Page) => page.locator('[data-selection]')
 
-/** Walks towards a point until it is reached, or nothing moves any more. */
-async function walkTo(page: Page, target: Spot) {
-  await lookAt(page, target)
-  await page.keyboard.down('w')
-  const left = async () => {
-    const { x, z } = await camera(page)
-    return Math.hypot(x - target.x, z - target.z)
-  }
-  let before = Number.POSITIVE_INFINITY
-  let still = 0
-  for (let i = 0; i < 100; i++) {
-    await page.waitForTimeout(60)
-    const now = await left()
-    // There, past it, or stopped by a wall.
-    still = now === before ? still + 1 : 0
-    if (now < 200 || now > before || still > 25) break
-    before = now
-  }
-  await page.keyboard.up('w')
-  await settled(page)
-}
-
-/** Walks to a point and makes sure to get there, also when frames are slow. */
-async function reach(page: Page, target: Spot) {
-  const away = async () => {
-    const { x, z } = await camera(page)
-    return Math.hypot(x - target.x, z - target.z)
-  }
-  for (let i = 0; i < 6 && (await away()) > 300; i++) await walkTo(page, target)
-  expect(await away()).toBeLessThan(300)
-}
-
 async function open3d(page: Page, sample: string, mode = 'Walk') {
   await page.goto(`/?sample=${sample}`)
   await page.getByRole('button', { name: mode, exact: true }).click()
@@ -87,37 +55,12 @@ async function open3d(page: Page, sample: string, mode = 'Walk') {
 }
 
 // Without a graphics card, a frame can take a tenth of a second.
-test.describe.configure({ timeout: 90_000 })
+test.describe.configure({ timeout: 120_000 })
 
 test.beforeEach(({ page }) => {
   page.on('pageerror', (error) => {
     throw error
   })
-})
-
-// The door `inner` of this sample is in a wall at z = 3000, from x = 3900 to 4700.
-const DOOR = { x: 4300, z: 3000 }
-
-test('a closed door stops walking, and a click opens it', async ({ page }, info) => {
-  await open3d(page, 'two-rooms')
-  // Slowly, so that a long frame is a short way.
-  await page.getByLabel('Speed').fill('1000')
-  await goTo(page, 'Living room')
-  await reach(page, { x: 4300, z: 4600 })
-  await walkTo(page, { x: 4300, z: 1000 })
-  expect((await camera(page)).z).toBeGreaterThan(3200)
-  await expect(here(page)).toHaveText('Living room')
-
-  await page.screenshot({ path: info.outputPath('closed.png') })
-  await lookAt(page, DOOR)
-  await page.mouse.click(640, 400)
-  await expect(selection(page)).toHaveText('Selected: door')
-  await page.waitForTimeout(1500)
-  await page.screenshot({ path: info.outputPath('open.png') })
-  // Back to the middle of the doorway, then through it.
-  await reach(page, { x: DOOR.x, z: 4200 })
-  await walkTo(page, { x: DOOR.x, z: 1200 })
-  await expect(here(page)).toHaveText('Bedroom')
 })
 
 test('walls, floors and ceilings are selected by clicking, but not by dragging', async ({

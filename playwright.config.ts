@@ -12,8 +12,11 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  // Two browsers per checkout keeps six checkouts within the machine's memory.
-  workers: 2,
+  // Two browsers per checkout keeps six checkouts within the machine's memory. On GitHub the
+  // processor draws the 3D view, so there every test gets the whole machine and more time.
+  workers: process.env.CI ? 1 : 2,
+  timeout: process.env.CI ? 120_000 : 30_000,
+  expect: { timeout: process.env.CI ? 20_000 : 5000 },
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,

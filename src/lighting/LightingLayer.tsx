@@ -4,7 +4,7 @@ import { type Matrix4, PCFShadowMap } from 'three'
 import { editorStore, projectStore, useEditor, useProject } from '@/core'
 import { Pipeline } from './pipeline'
 import { LightRig } from './rig'
-import { HURRY, QUALITY } from './settings'
+import { HURRY, isSoftwareRenderer, QUALITY } from './settings'
 import { type Signature, signature } from './signature'
 
 type Drawn = {
@@ -32,6 +32,9 @@ const REST_MS = 500
 /** Pictures further apart than this don't belong to one movement. */
 const PAUSE_MS = 2000
 
+/** Chosen once, so that it never undoes what the user picks later. */
+let qualityChosen = false
+
 export function LightingLayer() {
   const gl = useThree((state) => state.gl)
   const scene = useThree((state) => state.scene)
@@ -44,6 +47,10 @@ export function LightingLayer() {
   useLayoutEffect(() => {
     // React Three Fiber asks for a kind that three.js removed.
     gl.shadowMap.type = PCFShadowMap
+    if (!qualityChosen && isSoftwareRenderer(gl.getContext())) {
+      editorStore.setState({ quality: 'low' })
+    }
+    qualityChosen = true
     const rig = new LightRig(gl)
     const pipeline = new Pipeline(gl)
     const mine: Drawn = { rig, pipeline, passes: 0, request: 0, frameAt: 0, slow: 0 }
