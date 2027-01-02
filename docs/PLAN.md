@@ -1,6 +1,6 @@
 # Flatspace: product and technical plan
 
-**2027-01-02** · Foundation, all 13 Wave 1 packages and all 6 Wave 2 packages merged. Wave 2b is next, see the [milestones](#58-milestones). Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
+**2027-01-02** · Foundation, all 13 Wave 1 packages and all 6 Wave 2 packages and Wave 2b merged. Wave 3a is next, see the [milestones](#58-milestones). Section 2 describes the target for v1. See the [README](../README.md) for available features and the [agent log](AGENT_LOG.md) for test coverage and limitations.
 
 ## 1. What we are building
 
@@ -320,7 +320,7 @@ public/assets/  bundled CC0 models, textures, lighting
 
 ## 5. Build plan: parallel by default
 
-The foundation, Wave 1 and Wave 2 are complete. Wave 2b adds the last v1 features, Wave 3 tests and polishes, Wave 4 releases.
+The foundation, Wave 1, Wave 2 and Wave 2b are complete. Wave 3 tests and polishes, Wave 4 releases.
 
 ```
 Done            Wave 2b        Wave 3a            Wave 3b       Wave 4
@@ -434,7 +434,7 @@ To keep the load down, full browser tests run in GitHub Actions; agents run type
 | 1. Foundation (done) | Wave 0 | Merged | Draw a room, see it in 3D, add and colour a box |
 | 2. Modules (done) | Wave 1: A to L | Merged | Trace an image or PDF, explore in 3D, import a model, back up a project |
 | 3. Joined features (done) | Wave 2: M to R | Merged | Review suggested walls, furnish, restyle, build a kitchen |
-| **4. v1 features complete** | Wave 2b: Y, Z | Both merged | Group and align items, set north and the time of day |
+| 4. v1 features complete (done) | Wave 2b: Y, Z | Merged | Group and align items, set north and the time of day |
 | **5. Tested and fixed** | Wave 3a: S, T, V, W | No serious problems left | Complete a whole flat in any supported browser |
 | **6. Polished** | Wave 3b: U, X | Main tasks work by keyboard, help is complete | Use the app without instructions |
 | **7. v1 released** | Wave 4 | All checks pass and the owner approves the live site | Share it with others |

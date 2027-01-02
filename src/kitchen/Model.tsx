@@ -96,8 +96,11 @@ export function SymbolView({ item }: ItemViewProps) {
   const kind = item.source.kind === 'catalogue' ? (item.source.typeId.slice(8) as Kind) : 'base'
   const upper = kind === 'wall'
   return (
-    <g stroke="#354642" strokeWidth={8} fill="none">
+    // The colour and width come from the plan, which also shows a selection that way.
+    <g fill="none">
       <rect
+        // With no fill at all, only the lines would react to a click.
+        fill="transparent"
         x={-w / 2}
         y={-d / 2}
         width={w}

@@ -10,7 +10,7 @@ Read these before you start:
 
 ## Current work
 
-All Wave 1 and Wave 2 packages are merged. Wave 2b adds the last v1 features (Y and Z). [Wave 3](docs/PLAN.md#54-waves-2b-3-and-4) covers checks and polish. Reuse the existing panels and services described in the agent log.
+All packages of Waves 1, 2 and 2b are merged. [Wave 3](docs/PLAN.md#54-waves-2b-3-and-4) covers checks and polish. Reuse the existing panels and services described in the agent log.
 
 ## Rules
 

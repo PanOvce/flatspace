@@ -22,14 +22,14 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**Waves 1 and 2 are complete.** All 19 packages are on main as of #25 (a16ce53). [Open the app](https://panovce.github.io/flatspace/). Wave 2b (Y and Z) is in progress. Wave 3 has not started. See the [milestones](PLAN.md#58-milestones).
+**Waves 1 and 2 are complete.** All 19 packages are on main as of #25 (a16ce53). [Open the app](https://panovce.github.io/flatspace/). Wave 2b (Y and Z) is merged too. Wave 3 is next. See the [milestones](PLAN.md#58-milestones).
 
 The combined main passed lint, type checking, 493 unit tests, the production build, 74 browser tests and 2 model import tests. The first load is about 578 kB of compressed JavaScript and CSS. Only Chromium was tested. Labels can still crowd small plans. Physical phones and screen readers remain unverified.
 
 **v1 features in PLAN.md section 2 that no earlier package built:**
 
-- Y: grouping and aligning. Several items can already be selected in the plan, with Shift-click or a box, and dragged together. Only the kitchen builder creates groups.
-- Z: the flat's orientation and the time of day. `northAngle` is saved but nothing edits it. The Light panel sets the sun's height and direction directly.
+- Y: grouping and aligning. Merged.
+- Z: the flat's orientation and the time of day. Merged.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
@@ -612,7 +612,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Decisions and why:** The preview uses actual returned footprints. The placement service checks each piece against existing objects and warns about overlaps.
 
-**Surprises and dead ends:** The end of the first span and start of the second must reach the shared corner. Wall coordinates run from the left as seen facing the wall.
+**Surprises and dead ends:** Kitchen symbols have no fill, so the plan only caught clicks on their lines until the outline got a transparent fill. `pointerEvents` would break dragging, which switches it off. The end of the first span and start of the second must reach the shared corner. Wall coordinates run from the left as seen facing the wall.
 
 **Not done or not tested:** Check door swings and clearances manually. Touch and other browsers remain untested.
 
@@ -634,7 +634,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### Y. Group and align
 
-**Status:** ready for review (2027-01-02)
+**Status:** merged in #35 (2027-01-02)
 
 **What works now:** Shift-click items in the plan. Group with Ctrl/Cmd+G, ungroup with Ctrl/Cmd+Shift+G. Picking one member lets you pick the whole group or ungroup it, including a kitchen. Align edges or centres along either plan axis. Undo reverses each change in one step.
 
@@ -642,7 +642,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Decisions and why:** Measure rotated footprints together for each group. Locked groups supply the reference bounds. Wall pieces are excluded from the bounds and keep their groups fixed. A locked vase also holds its table still, because placement.follow would move it.
 
-**Surprises and dead ends:** place can snap away from an obstruction. A temporary project store runs the normalizers at the exact intended positions. Check those footprints against solid wall blocks and columns before editing the live store. Furniture overlaps only raise a warning.
+**Surprises and dead ends:** place can snap away from an obstruction. A temporary project store runs the normalizers at the exact intended positions. Check those footprints against solid wall blocks and columns before editing the live store. Furniture overlaps only raise a warning, except between parts of one group. Saved positions are rounded, so items flush with an angled wall reach slightly into it; the check allows 0.5 mm.
 
 **Not done or not tested:** Group and undo tests cover all four samples. The browser flow uses Chromium and a mouse on rectangle. Touch, other browsers and a full kitchen builder session were not tried.
 

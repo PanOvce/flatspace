@@ -12,6 +12,12 @@ test('preview, validate and undo a kitchen as one edit', async ({ page }) => {
   await place.click()
   const items = page.locator('[data-kind=item]')
   expect(await items.count()).toBeGreaterThan(3)
+  // Clicking inside a cabinet, not only on its lines, picks the kitchen.
+  const cabinet = await items.first().boundingBox()
+  if (!cabinet) throw new Error('No kitchen in the plan')
+  await page.keyboard.press('Escape')
+  await page.mouse.click(cabinet.x + cabinet.width * 0.3, cabinet.y + cabinet.height * 0.3)
+  await expect(page.getByText(/^Group of \d+ items$/)).toBeVisible()
   await page.keyboard.press('ControlOrMeta+z')
   await expect(items).toHaveCount(0)
   await page.getByText('Design kitchen').click()
