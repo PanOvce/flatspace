@@ -14,6 +14,11 @@ const materials: MaterialsService = {
     finish?.kind === 'replace'
       ? materials.forSurface(finish.use)
       : (original ?? materials.forSurface({ materialId: '' })),
+  withShade: (material) => {
+    const dark = material.clone()
+    dark.vertexColors = true
+    return dark
+  },
   FinishEditor: () => null,
 }
 moduleContext.provide('materials', materials)

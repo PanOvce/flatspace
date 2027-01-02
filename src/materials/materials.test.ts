@@ -4,7 +4,7 @@ import { registries } from '@/core'
 import { CATEGORIES, definitions, looks } from './library'
 import en from './locales/en.json'
 import { render } from './patterns'
-import { forPart, forSurface } from './three-materials'
+import { forPart, forSurface, withShade } from './three-materials'
 
 for (const definition of definitions) registries.materials.add(definition)
 
@@ -50,4 +50,15 @@ test('tint multiplies original colour and preserves its map, replacement ignores
   const glass = forPart({ kind: 'replace', use: { materialId: 'materials.clearGlass' } }, original)
   expect(glass.transparent).toBe(true)
   expect(glass.opacity).toBeLessThan(1)
+})
+
+test('the shaded version of a material is shared and goes when its material goes', () => {
+  const plain = forSurface({ materialId: 'materials.oak', tint: '#123456' })
+  const dark = withShade(plain) as MeshStandardMaterial
+  expect(withShade(plain)).toBe(dark)
+  expect(dark.vertexColors).toBe(true)
+  expect((plain as MeshStandardMaterial).vertexColors).toBe(false)
+  expect(dark.map).toBe((plain as MeshStandardMaterial).map)
+  plain.dispose()
+  expect(withShade(plain)).not.toBe(dark)
 })

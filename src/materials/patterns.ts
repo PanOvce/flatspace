@@ -261,6 +261,26 @@ export const weave =
     }
   }
 
+/** Thick wool yarn for sofas. Every thread is spun from lighter and darker fibres. */
+export const tweed: Pattern = (u, v) => {
+  const count = 150
+  const x = u * count + (noise(u * 30, v * 30, 30, 30, 105) - 0.5) * 0.5
+  const y = v * count + (noise(u * 30, v * 30, 30, 30, 106) - 0.5) * 0.5
+  const [i, j] = [Math.floor(x), Math.floor(y)]
+  const over = mod(i + j, 2) === 0
+  const ridge = (t: number) => Math.sin(mod(t, 1) * Math.PI)
+  const height = over ? ridge(y) * (0.5 + 0.5 * ridge(x)) : ridge(x) * (0.5 + 0.5 * ridge(y))
+  // One stitch is lighter or darker than the next, and a few stand out.
+  const stitch = hash(mod(i, count), mod(j, count), 107)
+  const fleck = stitch > 0.985 ? 0.1 : 0
+  const fibre = noise(u * 300, v * 300, 300, 300, 108)
+  const worn = cloud(u, v, 4, 4, 3, 109)
+  return {
+    tone: 0.5 + height * 0.36 + stitch * 0.2 + fibre * 0.1 + worn * 0.08 + fleck,
+    height: height * 1.1 + fibre * 0.25,
+  }
+}
+
 /** Loops of yarn: carpets, wool and bouclé. */
 export const loops =
   (count: number, depth: number): Pattern =>

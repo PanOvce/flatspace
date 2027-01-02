@@ -102,7 +102,7 @@ Read from its source, not run. (2027-01-01)
 - **v1 has straight walls, flat ceilings and one floor, decided by the owner.** Sloped ceilings, curved walls and more floors come later; don't make choices that block them. (2027-01-01)
 - **The goal is a generic website that can design any flat, stated by the owner.** Never hard-code anything about one flat. (2027-01-01)
 - **Out of scope, decided by the owner:** shopping list and prices, dimensioned PDF floor plan, snapping to lines inside PDFs, DXF import. Don't build or prepare for these. (2027-01-01)
-- **Keep built-in furniture minimal, decided by the owner.** Build only the starter set in PLAN.md 2.4. Don't add items or spend time on fine detail. (2027-01-01)
+- **Keep built-in furniture minimal, decided by the owner.** Build only the starter set in PLAN.md 2.4 and don't add items. What is there should look realistic and stay freely adjustable in size (2027-01-02).
 - **Believable, not photorealistic, decided by the owner.** Follow *Visual target* in PLAN.md 2.3. No path tracing or similar. (2027-01-01)
 - **Wall detection uses classic image processing, decided by the owner.** No trained models. (2027-01-02)
 - **The interface is grey, with sage only for what is active, decided by the owner.** One palette that can't be switched, and a plain plan background. See [DESIGN.md](DESIGN.md). (2027-01-02)
@@ -451,7 +451,14 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **What works now:** the starter set (7 adjustable items, 4 models, 11 accessories, size placeholder), the item list, and a properties panel for the selected item. Every type can be added in all four samples.
 
-**UX step 5 (2027-01-02):** a part of our own furniture can have a `finish` (`finishes.ts`): oak, pine, linen, canvas, carpet, metal or lacquer. `createItem` saves it with the starting colour. Older projects that still have plain paint in exactly the starting colour are shown with the new finish; anything chosen differently stays. Their restyling panel still says paint. Shapes and thumbnails are unchanged.
+**UX step 5 (2027-01-02):** a part of our own furniture can have a `finish` (`finishes.ts`): oak, pine, linen, canvas, carpet, metal or lacquer. `createItem` saves it with the starting colour. Older projects that still have plain paint in exactly the starting colour are shown with the new finish; anything chosen differently stays. Their restyling panel still says paint.
+
+**Model trial, UX step 6 (2027-01-02):** the sofa, the wardrobe and the chest of drawers are made with `detail.ts`: stuffed cushions with seams, boards with slightly round edges, framed doors and real handles. Lengths follow the size, details don't, and a wider sofa gets more cushions.
+
+- `assemble` also works out how much light reaches every point between the pieces and saves it as a `color` attribute. Without that, gaps between drawers or cushions hardly show in our soft light. `withShade` in the materials service gives the matching material.
+- Mark thin things such as handles and cords `thin`, because shade treats every piece as a box.
+- A sofa has about 15,000 triangles instead of about 2,300 and takes about 15 ms to build, 40 the first time. That happens at every step while it is resized.
+- The other furniture still has the old shapes. They can move to `detail.ts` one by one.
 
 **How to use it from other modules:**
 
