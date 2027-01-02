@@ -17,8 +17,14 @@ export const isEnabled = (action: Action) =>
   action.enabled?.(editorStore.getState(), projectStore.getState().project) ?? true
 
 export function handleShortcut(event: KeyboardEvent) {
-  if (event.defaultPrevented) return
-  if (event.target instanceof Element && event.target.closest('input, textarea, select')) return
+  if (event.defaultPrevented || event.isComposing) return
+  if (
+    event.target instanceof Element &&
+    event.target.closest(
+      'input, textarea, select, [contenteditable], dialog, [role=dialog], [role=alertdialog], [role=menu], [role=listbox]',
+    )
+  )
+    return
   const action = registries.actions
     .list()
     .find(({ shortcut }) => shortcut && matches(shortcut, event))
@@ -29,5 +35,8 @@ export function handleShortcut(event: KeyboardEvent) {
   }
   if (editorStore.getState().mode !== 'plan') return
   const tool = registries.tools.list().find(({ shortcut }) => shortcut && matches(shortcut, event))
-  if (tool) editorStore.setState({ toolId: tool.id })
+  if (tool) {
+    event.preventDefault()
+    editorStore.setState({ toolId: tool.id })
+  }
 }

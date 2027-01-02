@@ -519,17 +519,17 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### L. ui
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** Plan, Walk and Fly share one header. Drawing tools scroll horizontally on narrow screens. Jump to panel lists the visible registry entries, moves keyboard focus to the chosen section and keeps the picker in view. The question mark opens keyboard help.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Import Button and Dialog from `@/ui/controls`. Dialog takes a translated title, one trigger element that forwards props and a ref, optional description, and children. Supply open and onOpenChange together for controlled use. Add shortcuts through the tool and action registries so help stays current.
 
-**Decisions and why:** -
+**Decisions and why:** Keep the full-size view and align the drawer breakpoint with editor2d's 170 + 400 + 310 px fit calculation. Panels stay mounted when folded to preserve edits and imports. Focusing a folded panel reopens it. Keyboard handlers run after the plan tool's capture listener and skip editing fields and dialogs.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** A fieldset used directly as the scrolling flex child let the picker scroll out of sight in Chromium. A separate scroll container fixes this. Running software-rendered browser tests alongside unit tests pushed the geometry timing check over its limit. Run them separately.
 
-**Not done or not tested:** -
+**Not done or not tested:** Chromium viewport checks only, no physical phone or screen reader. At 360 by 240 the plan's fixed top margin and minimum fitted height can put walls under zoom controls. Reported to the coordinator. Dimension text can crowd on the awkward sample at phone width.
 
 ## Wave 2: joined features
 

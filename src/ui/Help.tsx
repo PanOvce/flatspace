@@ -1,0 +1,39 @@
+﻿import { useTranslation } from 'react-i18next'
+import { useRegistry } from '@/core'
+import { Button, Dialog } from './controls'
+
+export function Help() {
+  const { t } = useTranslation()
+  const actions = useRegistry('actions')
+  const tools = useRegistry('tools')
+  return (
+    <Dialog
+      title={t('ui:help')}
+      trigger={
+        <Button aria-label={t('ui:help')} title={t('ui:help')}>
+          ?
+        </Button>
+      }
+    >
+      <dl>
+        {[...actions, ...tools].map(
+          ({ id, label, shortcut }) =>
+            shortcut && (
+              <div key={id} className="flex justify-between border-black/10 border-b py-1.5">
+                <dt>{t(label)}</dt>
+                <dd>
+                  <kbd>{shortcut.replace('mod', t('ui:modifier')).toUpperCase()}</kbd>
+                </dd>
+              </div>
+            ),
+        )}
+      </dl>
+      {(['plan', 'walk', 'fly'] as const).map((mode) => (
+        <p key={mode} className="mt-3">
+          <strong>{t(`ui:modes.${mode}`)} </strong>
+          {t(`ui:hints.${mode}`)}
+        </p>
+      ))}
+    </Dialog>
+  )
+}
