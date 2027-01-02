@@ -404,17 +404,17 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### H. materials
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** 33 finishes across 12 categories, visual and hex colour input, recent colours, project palette, browser eyedropper where available, tint and replacement modes, glossiness, repeat width, rotation, offsets and project photo uploads.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Use `service('materials').FinishEditor` with a part finish and a continuous change callback. Key it by target and merge consecutive edits. For a surface, wrap its use in a replacement and translate a tint into the current use's tint. O owns target selection, zones and removing overrides to restore the original. Supply UVs in metres to `forSurface`. Pass the original material to `forPart` for multiplicative tint. Leave shared materials untouched.
 
-**Decisions and why:** -
+**Decisions and why:** Original procedural colour and normal maps are generated on demand. No external assets. Repeat width covers the entire pattern. Photos retain their proportions and are stored as JPEG up to 2048 pixels on the longest edge, with transparency flattened onto white. Recent colours last for the session. Saved palette colours belong to the project.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** Photo loads invalidate the on-demand canvas. A missing photo falls back to the finish colour.
 
-**Not done or not tested:** -
+**Not done or not tested:** Wave 2 O integration and manual eyedropper testing. Checked the full unit suite and the materials and tiny-app Chromium tests.
 
 ### I. catalogue
 
