@@ -23,6 +23,14 @@ const CELL = 0.1
 const LATTICE = 0.4
 const LAYER = 0.45
 const MARGIN = 0.6
+/**
+ * Layers by which the grid reaches past the floor and the highest ceiling. three.js looks up the
+ * light half a layer off a surface, in the direction of its bumps. Without this, bumps that face up
+ * near a ceiling got the light from above the flat. Less than half, so the tops of walls do get it.
+ */
+const SPARE = 0.45
+/** How far from the floor and ceiling the light is calculated at least. */
+const CLEAR = 0.2
 const MAX_CELLS = 150_000
 /** Coefficients are packed in groups of four into this many blocks along the third axis. */
 const BLOCKS = 7
@@ -299,10 +307,11 @@ export function mapCells(space: Space, maxTextureSize = 2048): CellMap | null {
       }
     }
   }
+  const layer = space.height / (ny - 2 * SPARE)
   return {
-    min: [minX, 0, minZ],
+    min: [minX, -SPARE * layer, minZ],
     cell,
-    layer: space.height / ny,
+    layer,
     nx,
     ny,
     nz,
@@ -312,8 +321,12 @@ export function mapCells(space: Space, maxTextureSize = 2048): CellMap | null {
   }
 }
 
-const heightsOf = ({ ny, layer }: CellMap) =>
-  Array.from({ length: ny }, (_, y) => (y + 0.5) * layer)
+const heightsOf = ({ min, ny, layer }: CellMap) => {
+  const top = (ny - 2 * SPARE) * layer
+  return Array.from({ length: ny }, (_, y) =>
+    Math.max(CLEAR, Math.min(top - CLEAR, min[1] + (y + 0.5) * layer)),
+  )
+}
 
 function boxOf(spots: Lattice['spots']) {
   const box = { from: { x: Infinity, z: Infinity }, to: { x: -Infinity, z: -Infinity } }

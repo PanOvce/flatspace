@@ -240,7 +240,7 @@ export class LightRig {
     inside.write(map, rest.values, outdoors, touched)
     const { nx, ny, nz, cell, layer, min } = map
     inside.boundingBox.min.set(...min)
-    inside.boundingBox.max.set(min[0] + nx * cell, ny * layer, min[2] + nz * cell)
+    inside.boundingBox.max.set(min[0] + nx * cell, min[1] + ny * layer, min[2] + nz * cell)
   }
 
   private drawLamps(lamps: Lamp[], mapSize: number) {

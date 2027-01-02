@@ -1,9 +1,6 @@
 ﻿import { invalidate } from '@react-three/fiber'
 import {
   Color,
-  DataTexture,
-  LinearFilter,
-  LinearMipmapLinearFilter,
   type Material,
   Matrix3,
   MeshStandardMaterial,
@@ -13,39 +10,13 @@ import {
 } from 'three'
 import { type MaterialsService, type MaterialUse, toMetres, toRadians } from '@/contracts'
 import { PAINT, projectStore, registries } from '@/core'
-import { type Look, looks } from './library'
-import { type Pattern, render } from './patterns'
+import { looks } from './library'
+import { copyOf, mapsOf } from './maps'
+import { DULL } from './patterns'
 import { photo } from './photo'
 
 const cache = new Map<string, MeshStandardMaterial>()
 const tinted = new WeakMap<Material, Map<string, Material>>()
-/** Keeps floors sharp where they are seen at a low angle. Graphics cards use less if they must. */
-const ANISOTROPY = 8
-
-function maps(pattern: Pattern, aspect: number, size: number, across = 256) {
-  const pixels = render(pattern, across, Math.round(across * aspect), size)
-  const make = (bytes: typeof pixels.color) => {
-    const texture = new DataTexture(bytes, pixels.width, pixels.height)
-    texture.magFilter = LinearFilter
-    texture.minFilter = LinearMipmapLinearFilter
-    texture.generateMipmaps = true
-    texture.anisotropy = ANISOTROPY
-    return texture
-  }
-  return {
-    map: make(pixels.color),
-    normalMap: make(pixels.normal),
-    gain: new Color(...pixels.gain),
-  }
-}
-const generated = new Map<Pattern, ReturnType<typeof maps>>()
-
-function mapsOf(pattern: Pattern, look: Look, size: number) {
-  const data = generated.get(pattern) ?? maps(pattern, look.aspect ?? 1, size, look.pixels)
-  generated.set(pattern, data)
-  return data
-}
-
 /** Calculates textures that most flats need while the page has nothing to do, one at a time. */
 export function prepare(names: string[]) {
   // Without it, they are made when they are first shown.
@@ -55,7 +26,7 @@ export function prepare(names: string[]) {
   requestIdleCallback(() => {
     const look = looks.get(name)
     const size = registries.materials.get(name)?.tileSize ?? 1000
-    if (look?.pattern) mapsOf(look.pattern, look, size)
+    if (look?.pattern) mapsOf(name, look.pattern, look, size)
     prepare(rest)
   })
 }
@@ -89,6 +60,7 @@ function remember<T extends Material>(store: Map<string, T>, key: string, value:
       if (Object.is(store, cache) && oldest[1] instanceof MeshStandardMaterial) {
         oldest[1].map?.dispose()
         oldest[1].normalMap?.dispose()
+        oldest[1].roughnessMap?.dispose()
       }
     }
   }
@@ -133,11 +105,18 @@ export const forSurface: MaterialsService['forSurface'] = (use) => {
   })
   if (look?.pattern) {
     const aspect = look.aspect ?? 1
-    const data = mapsOf(look.pattern, look, source?.tileSize ?? size)
-    material.color.multiply(data.gain)
-    material.map = position(data.map.clone(), use, size, aspect)
-    material.map.colorSpace = SRGBColorSpace
-    material.normalMap = position(data.normalMap.clone(), use, size, aspect)
+    const maps = mapsOf(use.materialId, look.pattern, look, source?.tileSize ?? size)
+    const placed = (kind: 'color' | 'normal' | 'rough') => {
+      const texture = copyOf(maps, kind)
+      return texture ? position(texture, use, size, aspect) : null
+    }
+    material.color.multiply(maps.gain)
+    material.map = placed('color')
+    if (material.map) material.map.colorSpace = SRGBColorSpace
+    material.normalMap = placed('normal')
+    material.roughnessMap = placed('rough')
+    // The map divides by this again where the surface isn't dull. The result is limited to 1.
+    if (material.roughnessMap) material.roughness *= DULL
   } else if (own?.assetId) {
     const id = own.assetId
     void load(id)
