@@ -24,12 +24,12 @@ jobs:
         with: { path: dist }
   e2e:
     runs-on: ubuntu-latest
-    # GitHub's machines have no graphics card, so 3D is slow there. Five of them share the
+    # GitHub's machines have no graphics card, so 3D is slow there. Six of them share the
     # tests, in the groups listed in playwright.config.ts.
     timeout-minutes: 12
     strategy:
       fail-fast: false
-      matrix: { group: [view, light, samples, items, rest] }
+      matrix: { group: [picking, moving, light, samples, items, rest] }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6

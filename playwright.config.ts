@@ -10,20 +10,25 @@ const baseURL = `http://localhost:${port}`
 
 // On GitHub each machine runs one group, and the groups should take about equally long. A file that
 // is in no group runs in `rest`. The names must match the list in .github/workflows/ci.yml.
-const groups: Record<string, string[]> = {
-  view: ['viewer3d'],
-  light: ['lighting', 'doors', 'templates', 'sun', 'lamps'],
-  samples: ['journey-samples'],
-  items: ['journey-flat', 'catalogue', 'item-placement', 'placement'],
+// `viewer3d` is too slow for one machine, so a part of its tests runs on another.
+const clicking = /are selected by clicking/
+const groups: Record<string, { files: string[]; grep?: RegExp; grepInvert?: RegExp }> = {
+  picking: { files: ['viewer3d'], grep: clicking },
+  moving: { files: ['viewer3d'], grepInvert: clicking },
+  light: { files: ['lighting', 'doors', 'templates', 'sun', 'lamps'] },
+  samples: { files: ['journey-samples', 'catalogue'] },
+  items: { files: ['journey-flat', 'item-placement', 'placement'] },
 }
-const files = (names: string[]) => names.map((name) => `**/${name}.spec.ts`)
+const paths = (files: string[]) => files.map((file) => `**/${file}.spec.ts`)
 
-function selectGroup(group: string | undefined) {
-  if (!group) return {}
-  if (group === 'rest') return { testIgnore: files(Object.values(groups).flat()) }
-  const names = groups[group]
-  if (!names) throw new Error(`Unknown E2E_GROUP: ${group}`)
-  return { testMatch: files(names) }
+function selectGroup(name: string | undefined) {
+  if (!name) return {}
+  if (name === 'rest')
+    return { testIgnore: paths(Object.values(groups).flatMap(({ files }) => files)) }
+  const group = groups[name]
+  if (!group) throw new Error(`Unknown E2E_GROUP: ${name}`)
+  const { files, ...filter } = group
+  return { testMatch: paths(files), ...filter }
 }
 
 export default defineConfig({
