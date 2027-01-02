@@ -51,7 +51,7 @@ export function FileStep({ busy, onFile }: { busy: boolean; onFile: (file: File)
       event.preventDefault()
       setOver(event.type === 'dragover')
       const file = event.type === 'drop' && event.dataTransfer?.files[0]
-      if (file) choose.current(file)
+      if (file && !/\.glb$/i.test(file.name)) choose.current(file)
     }
     const types = ['dragover', 'dragleave', 'drop'] as const
     for (const type of types) window.addEventListener(type, drag)

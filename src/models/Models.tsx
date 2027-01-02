@@ -1,4 +1,4 @@
-﻿import { liveQuery } from 'dexie'
+import { liveQuery } from 'dexie'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ModelInfo, Mount } from '@/contracts'
@@ -227,10 +227,10 @@ export function Models() {
       }
     }
     window.addEventListener('dragover', drag)
-    window.addEventListener('drop', drop)
+    window.addEventListener('drop', drop, true)
     return () => {
       window.removeEventListener('dragover', drag)
-      window.removeEventListener('drop', drop)
+      window.removeEventListener('drop', drop, true)
     }
   }, [])
   useEffect(() => {

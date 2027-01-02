@@ -1,4 +1,5 @@
 /** What the project list can do. Without interface, so that another one can use it too. */
+
 import type { Id, Project } from '@/contracts'
 import { editorStore, emptyProject, projectStore, SELECT_TOOL } from '@/core'
 import { hasMissingAssets } from './assets'
@@ -6,6 +7,7 @@ import { autosaveState, discardChanges, saveNow, startAutosave } from './autosav
 import { askToKeepData } from './backup'
 import { copyOf, freeName, markOpened, rememberCurrent, writeProject } from './records'
 import { storage } from './service'
+import { starter, type Template } from './templates'
 
 const openProject = () => projectStore.getState().project
 
@@ -46,10 +48,11 @@ export async function switchTo(id: Id) {
   show(project)
 }
 
-export async function createProject(name: string) {
+export async function createProject(name: string, template?: Template) {
   await keepOpenProject()
   const names = (await storage.listProjects()).map((project) => project.name)
-  const project = emptyProject(freeName(name, names))
+  const title = freeName(name, names)
+  const project = template ? starter(title, template) : emptyProject(title)
   await writeProject(project)
   show(project)
 }

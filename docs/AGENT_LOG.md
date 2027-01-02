@@ -614,17 +614,17 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### R. Templates, project screen, PNG export
 
-**Status:** not started
+**Status:** Implemented. Lint, types, 491 unit tests, 15 Chromium tests for storage, templates and plan import, and both standalone model tests passed.
 
-**What works now:** -
+**What works now:** Create an empty rectangle, studio or two-room flat from Projects. Search and sort saved projects. Export the current Walk or Fly view as PNG. Dropped GLBs go to model review.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Template creation uses the same save and switch path as New. PNG export uses the viewer capture service.
 
-**Decisions and why:** -
+**Decisions and why:** Build templates in a separate project store so normalizers resolve rooms before saving and the open project keeps its own history.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** Search appears with multiple projects. Keep it visible while filtering even when only one project remains. The plan picker also listens for window drops and must ignore GLBs.
 
-**Not done or not tested:** -
+**Not done or not tested:** PNG capture covers the 3D view only. Other browsers and touch remain untested.
 
 ## Wave 3: checks and polish
 

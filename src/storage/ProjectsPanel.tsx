@@ -1,9 +1,8 @@
-/** A simple project list. Package L and the project screen of Wave 2 design the final one. */
 import { AlertDialog, DropdownMenu } from 'radix-ui'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
-import { editorStore, registries, useProject } from '@/core'
+import { editorStore, registries, service, useEditor, useProject } from '@/core'
 import { Button } from '@/ui/controls'
 import { autosaveState, saveNow } from './autosave'
 import { isKept, REMIND_AFTER_CHANGES } from './backup'
@@ -20,6 +19,7 @@ import {
 } from './project-actions'
 import { onStored, type StoredSummary } from './records'
 import { storage } from './service'
+import { templates } from './templates'
 
 /** Below this the button would cover the buttons for the plan and 3D. */
 const ROOM_FOR_BUTTON = '(min-width: 720px)'
@@ -289,6 +289,21 @@ const Message = ({ children }: { children: ReactNode }) => (
 function ProjectsPanel() {
   const { t } = useTranslation('storage')
   const projects = useStoredProjects()
+  const mode = useEditor((s) => s.mode)
+  const [query, filter] = useState('')
+  const [alphabetical, sort] = useState(false)
+  const shown = projects.filter((p) =>
+    p.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  )
+  if (alphabetical) shown.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+  async function screenshot() {
+    const blob = await service('viewer').capturePng()
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = 'flatspace.png'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
+  }
   const openId = useProject((project) => project.id)
   const { running, problem } = useStore(autosaveState)
   const [busy, setBusy] = useState(false)
@@ -325,8 +340,24 @@ function ProjectsPanel() {
         </Message>
       )}
       {running && !open && !problem && <p className="text-black/60">{t('notStored')}</p>}
+      {(projects.length > 1 || query) && (
+        <div className="flex gap-2">
+          <input
+            type="search"
+            className="min-w-0 flex-1 rounded-lg bg-black/5 p-2"
+            placeholder={t('search')}
+            aria-label={t('search')}
+            value={query}
+            onChange={(e) => filter(e.target.value)}
+          />
+          <Button active={alphabetical} onClick={() => sort(!alphabetical)}>
+            {t('sort')}
+          </Button>
+        </div>
+      )}
+      {!shown.length && query && <p>{t('noneFound')}</p>}
       <ul className="-mx-1 flex max-h-72 flex-col gap-1 overflow-y-auto">
-        {projects.map((project) => (
+        {shown.map((project) => (
           <ProjectRow key={project.id} project={project} open={project.id === openId} run={run} />
         ))}
       </ul>
@@ -344,6 +375,21 @@ function ProjectsPanel() {
           </Button>
         )}
       </div>
+      <details>
+        <summary className="cursor-pointer font-medium">{t('template')}</summary>
+        <div className="mt-2 grid gap-2">
+          {templates.map((key) => (
+            <Button key={key} disabled={busy} onClick={() => run(() => createProject(t(key), key))}>
+              {t(key)}
+            </Button>
+          ))}
+        </div>
+      </details>
+      {mode !== 'plan' && (
+        <Button disabled={busy} onClick={() => run(screenshot)}>
+          {t('png')}
+        </Button>
+      )}
       <input
         ref={picker}
         type="file"
