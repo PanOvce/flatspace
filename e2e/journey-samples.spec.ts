@@ -3,7 +3,7 @@
 import { samples } from '@fixtures'
 import { expect, type Page, test } from '@playwright/test'
 import type { Item, Level, Point, Project } from '@/contracts'
-import { material, show3d, showFurnish, showPlan, showProjects, showScene } from './layout'
+import { material, show3d, showFurnish, showPlan, showProjects, showSunDetails } from './layout'
 
 test.describe.configure({ timeout: 120_000 })
 
@@ -128,7 +128,7 @@ for (const name of Object.keys(samples)) {
     await expect(page.getByText('Group of 2 items')).toBeVisible()
 
     await show3d(page)
-    await showScene(page, 'Light')
+    await showSunDetails(page)
     await region(page, 'Light').getByLabel('North', { exact: true }).press('End')
     const furnished = await project(page)
     expect(furnished.northAngle).toBe(359)

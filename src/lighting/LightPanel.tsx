@@ -13,7 +13,22 @@ import {
 import { Button, Select } from '@/ui/controls'
 import { saveQuality } from './quality'
 import { QUALITY } from './settings'
-import { clockTime, daylightRange, type Season, seasons, solarPosition, solarTime } from './solar'
+import {
+  clockTime,
+  DEFAULT_SEASON,
+  dayTimeOf,
+  dayTimes,
+  inSeason,
+  LAST_MINUTE,
+  type Season,
+  seasons,
+  solarPosition,
+  solarTime,
+  sunAt,
+} from './solar'
+
+/** As low as it gets at midnight in winter. */
+const LOWEST_SUN = -65
 
 type Key = keyof Project['sun'] | 'north' | 'time'
 
@@ -25,7 +40,6 @@ function SunSlider({
   value,
   set,
   shown,
-  disabled,
 }: {
   name: Key
   min?: number
@@ -34,7 +48,6 @@ function SunSlider({
   value: number
   set: (project: Project, value: number) => void
   shown?: string
-  disabled?: boolean
 }) {
   const { t } = useTranslation()
   const gesture = useRef<Gesture>(null)
@@ -66,7 +79,6 @@ function SunSlider({
         max={max}
         step={step}
         value={value}
-        disabled={disabled}
         aria-label={t(`lighting:${name}`)}
         aria-valuetext={name === 'north' ? t('lighting:northValue', { value }) : display}
         // A drag is one undo step, however long it takes. Keys are merged when pressed quickly.
@@ -89,11 +101,50 @@ function SunSlider({
   )
 }
 
+/** One click for the whole look, then the exact time. */
+function TimeControls() {
+  const { t } = useTranslation()
+  const sun = useProject((p) => p.sun)
+  const { season = DEFAULT_SEASON, minute } = solarTime(sun)
+  const active = dayTimeOf(sun)
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-1">
+        {dayTimes.map((time) => (
+          <Button
+            key={time}
+            active={time === active}
+            onClick={() => {
+              // Otherwise a second click would add an undo step that does nothing.
+              if (time === active) return
+              projectStore.edit('lighting:edit', (_, p) => {
+                p.sun = sunAt(time, season)
+              })
+            }}
+          >
+            {t(`lighting:${time}`)}
+          </Button>
+        ))}
+      </div>
+      <SunSlider
+        name="time"
+        max={LAST_MINUTE}
+        value={minute}
+        shown={clockTime(minute)}
+        set={(p, v) => {
+          Object.assign(p.sun, solarPosition(season, v))
+        }}
+      />
+    </>
+  )
+}
+
+/** North and the details of the sun. */
 function SunControls() {
   const { t } = useTranslation()
   const north = useProject((p) => p.northAngle)
   const sun = useProject((p) => p.sun)
-  const solar = solarTime(sun)
+  const { season } = solarTime(sun)
   return (
     <>
       <div className="flex items-center gap-2">
@@ -125,15 +176,15 @@ function SunControls() {
       <label className="flex items-center justify-between gap-2">
         {t('lighting:season')}
         <Select
-          value={solar?.season ?? ''}
+          value={season ?? ''}
           onChange={(event) => {
-            const season = event.target.value as Season
+            const next = event.target.value as Season
             projectStore.edit('lighting:edit', (_, p) => {
-              Object.assign(p.sun, solarPosition(season, solar?.minute ?? 720))
+              p.sun = inSeason(p.sun, next)
             })
           }}
         >
-          {!solar && (
+          {!season && (
             <option disabled value="">
               {t('lighting:manual')}
             </option>
@@ -145,23 +196,13 @@ function SunControls() {
           ))}
         </Select>
       </label>
-      {/* Stays when the sun is set by hand, so that the sliders below don't move during a drag. */}
-      <SunSlider
-        name="time"
-        {...daylightRange(solar?.season ?? 'equinox')}
-        value={solar?.minute ?? 720}
-        shown={solar ? clockTime(solar.minute) : '–'}
-        disabled={!solar}
-        set={(p, v) => {
-          if (solar) Object.assign(p.sun, solarPosition(solar.season, v))
-        }}
-      />
       <p className="text-xs text-dim">{t('lighting:hint')}</p>
       {(['elevation', 'direction', 'strength'] as const).map((name) => (
         <SunSlider
           key={name}
           name={name}
           value={sun[name]}
+          min={name === 'elevation' ? LOWEST_SUN : 0}
           max={{ elevation: 85, direction: 359, strength: 2 }[name]}
           step={name === 'strength' ? 0.05 : 1}
           set={(p, v) => {
@@ -204,7 +245,7 @@ export function LightPanel() {
   )
   return (
     <div className="flex flex-col gap-3">
-      <SunControls />
+      <TimeControls />
       {lamps.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {[true, false].map((on) => (
@@ -225,6 +266,12 @@ export function LightPanel() {
           ))}
         </div>
       )}
+      <details>
+        <summary className="cursor-pointer">{t('lighting:more')}</summary>
+        <div className="mt-2 flex flex-col gap-3">
+          <SunControls />
+        </div>
+      </details>
     </div>
   )
 }
