@@ -1,6 +1,7 @@
 import { Tabs } from 'radix-ui'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { create } from 'zustand'
 import { SHELVES, type Shelf } from '@/contracts'
 import { activeLevel, editorStore, projectStore, SELECT_TOOL, useEditor, useRegistry } from '@/core'
 import { Button, Icon } from './controls'
@@ -73,6 +74,9 @@ const TABS = [
 ] as const
 type Tab = (typeof TABS)[number][0]
 
+const useTab = create<{ tab?: Tab }>(() => ({}))
+export const showTab = (tab: Tab) => useTab.setState({ tab })
+
 type Props = { hidden: boolean; open: boolean; onOpenChange: (open: boolean) => void }
 
 /** What can be added to the flat. */
@@ -83,15 +87,16 @@ export function Library({ hidden, open, onOpenChange }: Props) {
   const drawing = useEditor(({ toolId }) => toolId !== SELECT_TOOL)
   const build = usePanels('build')
   // Someone whose walls stand already has come to furnish.
-  const [tab, setTab] = useState<Tab>(() =>
+  const [first] = useState<Tab>(() =>
     Object.keys(activeLevel(projectStore.getState().project).walls).length ? 'furnish' : 'build',
   )
+  const tab = useTab((state) => state.tab) ?? first
   // A tool can also be chosen with a key.
   useEffect(() => {
-    if (drawing) setTab('build')
+    if (drawing) showTab('build')
   }, [drawing])
   function show(next: Tab) {
-    setTab(next)
+    showTab(next)
     if (next === 'furnish') editorStore.setState({ toolId: SELECT_TOOL })
   }
   return (

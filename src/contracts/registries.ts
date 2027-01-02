@@ -77,6 +77,19 @@ export type Panel = Entry & {
 /** Lies over the page in every mode, such as a message during a drag. Places itself. */
 export type Overlay = Entry & { Overlay: ComponentType }
 
+/** A way to begin, offered while the flat is empty. */
+export type Start = Entry & {
+  label: string
+  /** A short explanation below the label. */
+  text?: string
+  /** A name from `src/ui/controls/Icon.tsx`. */
+  icon?: string
+  /** A small drawing instead of the icon. */
+  Picture?: ComponentType
+  /** The plan is shown before this runs. `title` is the translated label. */
+  run(title: string): void
+}
+
 export type Action = Entry & {
   label: string
   /** Such as `mod+z`, where mod is Ctrl, or Cmd on a Mac. */
@@ -133,6 +146,7 @@ export type RegistryTypes = {
   views: View
   panels: Panel
   overlays: Overlay
+  starts: Start
   actions: Action
   itemTypes: ItemType
   materials: MaterialDefinition

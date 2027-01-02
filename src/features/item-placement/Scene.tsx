@@ -80,9 +80,9 @@ export function Scene() {
       const id = hit.id
       const item = activeLevel(projectStore.getState().project).items[id]
       if (!item || item.locked) return
-      // A finger looks around more often than it edits, and most of the picture is furniture.
-      // Like in the plan, it moves only what was tapped before.
-      if (e.pointerType === 'touch' && !isSelected(id)) return
+      // People look around more often than they move things, and most of the picture is furniture.
+      // So a drag moves only what was clicked before, and otherwise turns the camera.
+      if (!isSelected(id)) return
       if (e.shiftKey && mountOf(item) !== 'wall') {
         select({ kind: 'item', id })
         cancel = turnDrag(e, id, (event) => item.rotationY + (e.clientX - event.clientX) / 2)
@@ -104,10 +104,23 @@ export function Scene() {
         (commit) => (commit ? drag?.finish() : drag?.cancel()),
       )
     }
+    /** Shows where a drag would move the item instead of the camera. */
+    const hover = (e: PointerEvent) => {
+      if (e.buttons || e.pointerType === 'touch') return
+      const level = activeLevel(projectStore.getState().project)
+      const movable = editorStore
+        .getState()
+        .selection.some(({ kind, id }) => kind === 'item' && !level.items[id]?.locked)
+      const id = movable && !document.pointerLockElement ? cast(e)?.id : undefined
+      canvas.style.cursor = id && isSelected(id) && !level.items[id]?.locked ? 'move' : ''
+    }
     canvas.addEventListener('pointerdown', down)
+    canvas.addEventListener('pointermove', hover)
     return () => {
       cleanup()
       cancel?.()
+      canvas.style.cursor = ''
+      canvas.removeEventListener('pointermove', hover)
       canvas.removeEventListener('pointerdown', down)
     }
   }, [get])

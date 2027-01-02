@@ -551,7 +551,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Status:** merged in #28 (2027-01-02)
 
-**What works now:** Drag from Items or My models into the plan or 3D. Click a tile for automatic placement. Drag an item to move it. Use the plan handle or Shift-drag in 3D to turn it in 15° steps (Alt for 1°). R turns right. The panel also has both directions. Escape cancels a pointer drag and undo reverses one gesture.
+**What works now:** Drag from Items or My models into the plan or 3D. Click a tile for automatic placement. Drag an item to move it; in 3D it has to be selected first. Use the plan handle or Shift-drag in 3D to turn it in 15° steps (Alt for 1°). R turns right. The panel also has both directions. Escape cancels a pointer drag and undo reverses one gesture.
 
 **How to use it from other modules:** Use the placement service for snaps, clearance and attachment rules. Keep the saved mount on imported items even when they are standing on the floor. The viewer identifies an item by the outer group's userData.itemId, leaving mesh material names to the finish picker.
 
@@ -813,11 +813,11 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### X. Help texts
 
-**Status:** not started
+**Status:** mostly done with steps 3 and 4 of the user experience plan (2027-01-02)
 
-**What works now:** -
+**What works now:** A choice of ways to start in an empty plan or 3D view, and a bar that says how to go on with a picture that has no walls yet. See [DESIGN.md](DESIGN.md#starting-and-moving).
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Add a way to start with `registries.starts.add(...)`.
 
 **Decisions and why:** -
 

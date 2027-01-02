@@ -1,12 +1,21 @@
 import { defineModule } from '@/contracts'
 import { AdjustLayer } from './AdjustLayer'
+import { dialogs } from './dialogs'
 import { PicturePanel } from './PicturePanel'
 import { planImport } from './service'
 
 export default defineModule({
   name: 'plan-import',
-  setup({ provide, registries: { panels, planLayers } }) {
+  setup({ provide, registries: { panels, planLayers, starts } }) {
     provide('planImport', planImport)
+    starts.add({
+      id: 'plan-import.trace',
+      order: 20,
+      label: 'plan-import:start.label',
+      text: 'plan-import:start.text',
+      icon: 'picture',
+      run: () => void dialogs.getState().show('import'),
+    })
     panels.add({
       id: 'plan-import.picture',
       order: 25,

@@ -1,42 +1,18 @@
-import { type ComponentType, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { editorStore, projectStore, SELECT_TOOL, select, useLevel } from '@/core'
 import { Button, Icon, Select } from '@/ui/controls'
+import { dialogs } from './dialogs'
 import { AngleInput } from './NumberInput'
 import { adjusting, usePictureSize } from './picture-size'
 import { changedAround } from './underlay'
-
-type Dialogs = typeof import('./ImportDialog')
-
-/** Opens the dialogs, which are loaded when they are first needed. */
-function useDialogs() {
-  const [dialogs, setDialogs] = useState<Dialogs>()
-  const [open, setOpen] = useState<'import' | 'rescale'>()
-  return {
-    dialogs,
-    open,
-    close: () => setOpen(undefined),
-    async show(which: 'import' | 'rescale') {
-      adjusting.setState({ on: false })
-      try {
-        setDialogs(await import('./ImportDialog'))
-        setOpen(which)
-      } catch (error) {
-        console.error(error)
-        editorStore.setState({ notice: 'plan-import:problems.offline' })
-      }
-    },
-  }
-}
 
 export function PicturePanel() {
   const { t } = useTranslation()
   const { underlay } = useLevel()
   const { on } = useStore(adjusting)
   const size = usePictureSize(underlay?.assetId)
-  const { dialogs, open, show, close } = useDialogs()
-  const Import: ComponentType<{ onClose: () => void }> | undefined = dialogs?.ImportDialog
+  const { loaded, open, show, close } = useStore(dialogs)
 
   const turn = (rotation: number) =>
     size &&
@@ -137,9 +113,9 @@ export function PicturePanel() {
           <Button onClick={() => show('import')}>{t('plan-import:panel.import')}</Button>
         </>
       )}
-      {open === 'import' && Import && <Import onClose={close} />}
-      {open === 'rescale' && dialogs && underlay && (
-        <dialogs.RescaleDialog assetId={underlay.assetId} onClose={close} />
+      {open === 'import' && loaded && <loaded.ImportDialog onClose={close} />}
+      {open === 'rescale' && loaded && underlay && (
+        <loaded.RescaleDialog assetId={underlay.assetId} onClose={close} />
       )}
     </div>
   )

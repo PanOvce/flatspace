@@ -30,6 +30,7 @@ const PATHS = {
   camera: 'M4 7h4l2-3h4l2 3h4v12H4zM12 10a3 3 0 1 0 .010 0',
   quality: 'M4 5h16v11H4zM9 20h6M12 16v4',
   sofa: 'M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 11h3v4h12v-4h3v7H3zM5 18v2M19 18v2',
+  picture: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 4M15 9h.010',
   edit: 'M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4',
   more: 'M6 12h.010M12 12h.010M18 12h.010',
 } as const
