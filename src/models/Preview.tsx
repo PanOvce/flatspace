@@ -17,7 +17,7 @@ export default function Preview({ root, turn }: { root: Object3D; turn: number }
     // A canvas of its own every time, because the old one can't be used again once it is freed.
     const renderer = new WebGLRenderer({ alpha: true, antialias: true })
     renderer.setSize(600, 400, false)
-    renderer.domElement.className = 'w-full rounded-xl bg-stone-100'
+    renderer.domElement.className = 'w-full rounded-xl bg-fill'
     ref.current.append(renderer.domElement)
     const scene = new Scene()
     const light = new DirectionalLight(0xffffff, 2)

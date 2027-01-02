@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test'
+import { show3d } from '../e2e/layout'
 
 test('F looks around with the mouse, and F again lets go of it', async ({ page }) => {
   page.on('pageerror', (error) => {
     throw error
   })
   await page.goto('/?sample=two-rooms')
-  await page.getByRole('button', { name: 'Walk', exact: true }).click()
+  await show3d(page)
   const marker = page.locator('[data-marker][transform]')
   await expect(marker).toHaveCount(1)
   // Browsers want a click in the page first.

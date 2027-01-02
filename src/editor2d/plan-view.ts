@@ -31,8 +31,11 @@ const EMPTY = [
   { x: 0, y: 0 },
   { x: 8000, y: 6000 },
 ]
-/** Space for the toolbars and panels around the plan, and its dimension lines, in pixels. */
-const MARGIN = { left: 170, right: 310, top: 100, bottom: 150 }
+/**
+ * Space for the panels around the plan, and its dimension lines, in pixels. Always the same, so that
+ * the plan never moves when something is selected and the right panel opens. See src/ui/shell.css.
+ */
+const MARGIN = { left: 264, right: 296, top: 100, bottom: 150 }
 /** On small screens the plan goes below the panels instead. */
 const LEAST_SPACE = 400
 

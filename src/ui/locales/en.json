@@ -4,6 +4,7 @@
   "redo": "Redo",
   "modes": {
     "plan": "Plan",
+    "scene": "3D",
     "walk": "Walk",
     "fly": "Fly"
   },
@@ -13,7 +14,7 @@
     "error": "Not saved"
   },
   "hints": {
-    "plan": "Scroll to zoom · Drag with the right button to move the plan · Esc ends a wall",
+    "plan": "Scroll to zoom · Drag with the right button to move the plan · Esc ends a wall · Shift-click several items to align or group them",
     "walk": "W A S D to move · Drag to look around",
     "fly": "W A S D to move · Q E for height · Drag to look around",
     "touch": "Drag with one finger to move the plan or to look around · Spread two fingers to zoom · Tap something in the plan before you drag it"
@@ -23,9 +24,36 @@
   "close": "Close",
   "modifier": "Ctrl / Cmd",
   "tools": "Drawing tools",
-  "panels": "Panels",
-  "jump": "Jump to panel",
   "views": "View",
-  "hide": "Hide panels",
-  "show": "Show panels"
+  "move": "Ways to move",
+  "projects": "Projects, open: {{name}}",
+  "unnamed": "Unnamed",
+  "library": "Build and furnish",
+  "tabs": {
+    "build": "Build",
+    "furnish": "Furnish"
+  },
+  "shelf": "Kind of furniture",
+  "shelves": {
+    "furniture": "Furniture",
+    "kitchen": "Kitchen",
+    "lamps": "Lamps",
+    "decor": "Decor",
+    "models": "My models"
+  },
+  "hide": "Hide panel",
+  "details": "Selected",
+  "selected": {
+    "several": "{{count}} selected",
+    "item": "Item",
+    "room": "Room",
+    "wall": "Wall",
+    "column": "Column",
+    "door": "Door",
+    "window": "Window",
+    "opening": "Opening"
+  },
+  "deselect": "Deselect",
+  "edit": "Edit",
+  "fold": "Fold"
 }

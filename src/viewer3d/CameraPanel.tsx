@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { editorStore, useEditor } from '@/core'
+import { Button } from '@/ui/controls'
+import { capturePng } from './camera'
 import { viewSettings } from './view-settings'
 
 type SliderProps = {
@@ -15,7 +17,7 @@ const Slider = ({ label, text, value, range: [min, max, step], onChange }: Slide
   <label className="flex flex-col gap-1">
     <span className="flex justify-between">
       {label}
-      <span aria-hidden="true" className="text-black/60 tabular-nums">
+      <span aria-hidden="true" className="text-dim tabular-nums">
         {text}
       </span>
     </span>
@@ -28,10 +30,26 @@ const Slider = ({ label, text, value, range: [min, max, step], onChange }: Slide
       step={step}
       value={value}
       onChange={(event) => onChange(event.target.valueAsNumber)}
-      className="accent-[#25342f]"
     />
   </label>
 )
+
+async function savePicture() {
+  let picture: Blob
+  try {
+    picture = await capturePng()
+  } catch (error) {
+    // The button is there before the 3D view has loaded.
+    console.error(error)
+    editorStore.setState({ notice: 'viewer3d:pictureFailed' })
+    return
+  }
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(picture)
+  link.download = 'flatspace.png'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+}
 
 export function CameraPanel() {
   const { t } = useTranslation()
@@ -53,7 +71,8 @@ export function CameraPanel() {
         range={[500, 5000, 100]}
         onChange={(value) => viewSettings.setState({ speed: value })}
       />
-      <p className="text-black/60 text-xs">{t('viewer3d:help')}</p>
+      <Button onClick={savePicture}>{t('viewer3d:savePicture')}</Button>
+      <p className="text-dim text-xs">{t('viewer3d:help')}</p>
     </div>
   )
 }

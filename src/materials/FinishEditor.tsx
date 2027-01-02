@@ -3,6 +3,7 @@ import { HexColorInput, HexColorPicker } from 'react-colorful'
 import { useTranslation } from 'react-i18next'
 import type { MaterialsService, MaterialUse } from '@/contracts'
 import { PAINT, projectStore, registries, useProject } from '@/core'
+import { Button, Input, Select } from '@/ui/controls'
 import { CATEGORIES } from './library'
 import { upload } from './photo'
 
@@ -82,8 +83,8 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
   const field = (label: string, n: number, update: (next: number) => void, min?: number) => (
     <label className="flex items-center justify-between gap-1">
       {t(`materials:${label}`)}
-      <input
-        className="w-20 rounded bg-black/5 p-1"
+      <Input
+        className="w-20"
         type="number"
         step="any"
         min={min}
@@ -102,7 +103,7 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
         {list.map((c) => (
           <button
             type="button"
-            className="size-6 rounded-full border border-black/20"
+            className="size-6 rounded-full border border-line"
             key={c}
             aria-label={c}
             title={c}
@@ -114,9 +115,9 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
     )
   return (
     <div className="flex min-w-0 flex-col gap-3 text-sm">
-      <select
+      <Select
         aria-label={t('materials:finish')}
-        className="w-full rounded-lg bg-black/5 p-2"
+        className="w-full"
         value={tint ? '' : use.materialId}
         onChange={(e) =>
           e.target.value
@@ -146,7 +147,7 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
             ))}
           </optgroup>
         )}
-      </select>
+      </Select>
       <HexColorPicker color={color} onChange={change} style={{ width: '100%', height: 150 }} />
       <div className="flex gap-2">
         <HexColorInput
@@ -154,11 +155,10 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
           onChange={change}
           prefixed
           aria-label={t('materials:hex')}
-          className="min-w-0 flex-1 rounded-lg bg-black/5 px-3 py-2 font-mono uppercase"
+          className="min-w-0 flex-1 rounded-lg bg-fill px-2 py-1.5 font-mono uppercase outline-offset-1 focus-visible:outline-2 focus-visible:outline-accent"
         />
         {dropper && (
-          <button
-            type="button"
+          <Button
             onClick={async () => {
               try {
                 const result = await new dropper().open()
@@ -169,14 +169,12 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
             }}
           >
             {t('materials:sample')}
-          </button>
+          </Button>
         )}
       </div>
       {swatches('recent', colors)}
       {swatches('palette', palette)}
-      <button
-        type="button"
-        className="rounded-lg border p-1"
+      <Button
         onClick={() =>
           projectStore.edit('materials:palette', (_, project) => {
             const index = project.palette.indexOf(color)
@@ -186,7 +184,7 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
         }
       >
         {t(palette.includes(color) ? 'materials:remove' : 'materials:save')}
-      </button>
+      </Button>
       {!tint && (
         <details>
           <summary className="cursor-pointer">{t('materials:settings')}</summary>
@@ -216,9 +214,9 @@ export const FinishEditor: MaterialsService['FinishEditor'] = ({ value, onChange
             {field('y', use.offset?.y ?? 0, (y) =>
               replace({ ...use, offset: { x: use.offset?.x ?? 0, y } }),
             )}
-            <button type="button" onClick={() => replace({ materialId: use.materialId })}>
+            <Button onClick={() => replace({ materialId: use.materialId })}>
               {t('materials:reset')}
-            </button>
+            </Button>
           </div>
         </details>
       )}

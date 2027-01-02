@@ -64,6 +64,7 @@ async function camera(page: Page) {
 
 async function open3d(page: Page, mode: 'Walk' | 'Fly', sample = 'furnished') {
   await page.goto(`/?sample=${sample}`)
+  await page.getByRole('button', { name: '3D', exact: true }).tap()
   await page.getByRole('button', { name: mode, exact: true }).tap()
   await expect(page.locator('[data-marker][transform]')).toHaveCount(1)
 }
@@ -121,7 +122,7 @@ test('a tapped item can be dragged, and a tap elsewhere lets go of it', async ({
   await gesture(page, slide(at, { x: at.x + 30, y: at.y + 20 }))
   await expect(undo(page)).toBeEnabled()
   expect(await shown(page)).toEqual(view)
-  await page.touchscreen.tap(195, 560)
+  await page.touchscreen.tap(195, 490)
   await expect(page.locator('[data-rotate]')).toHaveCount(0)
 })
 
@@ -266,7 +267,7 @@ test('a finger on furniture leaves it alone while something else is selected', a
   // Something in the other room.
   const bed = plan(page).locator('[data-kind=item]').first()
   await bed.tap()
-  await page.getByRole('button', { name: 'Walk', exact: true }).tap()
+  await page.getByRole('button', { name: '3D', exact: true }).tap()
   await expect(page.locator('[data-marker][transform]')).toHaveCount(1)
   await page.waitForTimeout(1000)
   const before = await camera(page)
@@ -302,12 +303,13 @@ for (const [device, width, height] of [
     await expectStill(page)
     await page.screenshot({ path: info.outputPath('plan.png') })
 
-    const hide = page.getByRole('button', { name: 'Hide panels' })
-    const show = page.getByRole('button', { name: 'Show panels' })
-    if (await show.isVisible()) await show.tap()
+    const hide = page.getByRole('button', { name: 'Hide panel', exact: true })
+    const show = page.getByRole('tab', { name: 'Build' })
+    await show.tap()
     await expect(hide).toBeInViewport({ ratio: 1 })
-    await page.getByLabel('Jump to panel').selectOption({ label: 'Rooms' })
-    await expect(page.getByRole('region', { name: 'Rooms' })).toBeInViewport()
+    const rooms = page.getByRole('region', { name: 'Rooms' })
+    await rooms.scrollIntoViewIfNeeded()
+    await expect(rooms).toBeInViewport()
     // An iPhone zooms into the page for anything smaller.
     const sizes = await page
       .locator('input[type=text], input[type=number], select')
@@ -317,6 +319,7 @@ for (const [device, width, height] of [
     await expectStill(page)
     await hide.tap()
 
+    await page.getByRole('button', { name: '3D', exact: true }).tap()
     for (const mode of ['Walk', 'Fly']) {
       await page.getByRole('button', { name: mode, exact: true }).tap()
       await expect(page.locator('[data-marker][transform]')).toHaveCount(1)

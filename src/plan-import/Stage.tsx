@@ -1,8 +1,15 @@
 /** The picture in the dialog: fitted, zoomable, with a magnifier and things drawn on top. */
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Point } from '@/contracts'
-import { Button } from '@/ui/controls'
+import { Button, Icon } from '@/ui/controls'
 import type { Rect, Size } from './preparation'
 import { clamp, combine, type Matrix } from './transform'
 
@@ -72,12 +79,12 @@ function Loupe({
   return (
     <div
       data-testid="loupe"
-      className={`pointer-events-none absolute top-3 overflow-hidden rounded-full border-4 border-white bg-[#d8d5cb] shadow-black/30 shadow-lg ${left ? 'left-3' : 'right-3'}`}
+      className={`pointer-events-none absolute top-3 overflow-hidden rounded-full border-4 border-white bg-grid-strong shadow-black/30 shadow-lg ${left ? 'left-3' : 'right-3'}`}
       style={{ width: LOUPE + 8, height: LOUPE + 8 }}
     >
       <canvas ref={canvas} style={{ width: LOUPE, height: LOUPE }} />
       <svg aria-hidden="true" className="absolute inset-0" viewBox="-84 -84 168 168">
-        <path d="M-84 0H-6M6 0H84M0 -84V-6M0 6V84" stroke="#dc5327" strokeWidth="1.5" />
+        <path d="M-84 0H-6M6 0H84M0 -84V-6M0 6V84" stroke="var(--color-accent)" strokeWidth="1.5" />
       </svg>
     </div>
   )
@@ -192,19 +199,20 @@ export function Stage({
     return () => element?.removeEventListener('wheel', listen)
   }, [])
 
-  const zoomButton = (name: string, text: string, run: () => void) => (
+  const zoomButton = (name: string, icon: ComponentProps<typeof Icon>['name'], run: () => void) => (
     <Button
       aria-label={t(`plan-import:zoom.${name}`)}
       title={t(`plan-import:zoom.${name}`)}
+      className="px-2!"
       onClick={run}
     >
-      {text}
+      <Icon name={icon} />
     </Button>
   )
   const middle = { x: (size?.width ?? 0) / 2, y: (size?.height ?? 0) / 2 }
   const loupeAt = loupe && toScreen(view, loupe)
   return (
-    <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-[#d8d5cb]">
+    <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-grid-strong">
       <div
         ref={box}
         role="application"
@@ -248,10 +256,10 @@ export function Stage({
       {loupe && loupeAt && size && (
         <Loupe shown={shown} point={loupe} view={view} left={loupeAt.x > size.width / 2} />
       )}
-      <div className="absolute bottom-3 left-3 flex gap-1 rounded-xl bg-[#fffef9]/95 p-1 shadow-black/10 shadow-lg">
-        {zoomButton('out', '−', () => zoomAt(middle, 1 / 1.5))}
-        {zoomButton('in', '+', () => zoomAt(middle, 1.5))}
-        {zoomButton('fit', '⤢', () => zoomAt(middle, 0))}
+      <div className="absolute bottom-3 left-3 flex gap-1 rounded-xl bg-panel p-1 shadow-black/10 shadow-lg">
+        {zoomButton('out', 'minus', () => zoomAt(middle, 1 / 1.5))}
+        {zoomButton('in', 'plus', () => zoomAt(middle, 1.5))}
+        {zoomButton('fit', 'fit', () => zoomAt(middle, 0))}
       </div>
     </div>
   )
@@ -292,7 +300,7 @@ export function Handle({
     <button
       type="button"
       aria-label={label}
-      className={`-translate-x-1/2 -translate-y-1/2 absolute border-2 border-white shadow outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#25342f] ${round ? 'size-4 rounded-full bg-[#dc5327]/60' : 'size-3.5 bg-[#dc5327]'}`}
+      className={`-translate-x-1/2 -translate-y-1/2 absolute border-2 border-white shadow outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent ${round ? 'size-4 rounded-full bg-accent/60' : 'size-3.5 bg-accent'}`}
       style={{ left: at.x, top: at.y, cursor: 'inherit' }}
       onFocus={onFocus}
       onBlur={onBlur}

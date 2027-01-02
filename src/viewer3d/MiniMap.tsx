@@ -64,8 +64,8 @@ function Marker({ scale }: { scale: number }) {
   }, [scale])
   return (
     <g ref={ref} data-marker="">
-      <path d="M0 0L-19 -28A34 34 0 0 1 19 -28Z" fill="#ea5a24" opacity="0.3" />
-      <circle r="6" fill="#ea5a24" stroke="#fff" strokeWidth="2" />
+      <path d="M0 0L-19 -28A34 34 0 0 1 19 -28Z" fill="var(--color-accent)" opacity="0.3" />
+      <circle r="6" fill="var(--color-accent)" stroke="#fff" strokeWidth="2" />
     </g>
   )
 }
@@ -92,16 +92,21 @@ function FlatMap() {
       className="mx-auto block"
     >
       {Object.values(geometry.roomShapes(level)).map(({ roomId, outline, holes }) => (
-        <path key={roomId} d={path(outline, ...holes)} fillRule="evenodd" fill="#e7e5dc" />
+        <path
+          key={roomId}
+          d={path(outline, ...holes)}
+          fillRule="evenodd"
+          fill="var(--color-fill-strong)"
+        />
       ))}
       {Object.entries(level.items).map(([id, item]) => {
         const { source } = item
         const flat =
           source.kind === 'catalogue' && registries.itemTypes.get(source.typeId)?.solid === false
-        return !flat && <path key={id} d={path(footprint(item))} fill="#c3c4b8" />
+        return !flat && <path key={id} d={path(footprint(item))} fill="var(--color-low-wall)" />
       })}
       {walls.map(({ wallId, outline }) => (
-        <path key={wallId} d={path(outline)} fill="#38453e" />
+        <path key={wallId} d={path(outline)} fill="var(--color-wall)" />
       ))}
       {Object.entries(level.openings).map(([id, { wallId, offset, width: wide, kind }]) => {
         const wall = level.walls[wallId]
@@ -114,7 +119,7 @@ function FlatMap() {
           <path
             key={id}
             d={`M${a.x} ${a.y}L${b.x} ${b.y}`}
-            stroke={kind === 'window' ? '#a9cbd8' : '#e7e5dc'}
+            stroke={kind === 'window' ? 'var(--color-glass)' : 'var(--color-fill-strong)'}
             strokeWidth={wall.thickness + 10}
           />
         )
@@ -127,7 +132,7 @@ function FlatMap() {
           width={size.x}
           height={size.z}
           transform={`translate(${position.x} ${position.y}) rotate(${-rotation})`}
-          fill="#38453e"
+          fill="var(--color-wall)"
         />
       ))}
       <Marker scale={mmPerPixel} />
@@ -146,7 +151,7 @@ function RoomMenu() {
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         aria-label={t('viewer3d:goToRoom')}
-        className="flex w-full items-center justify-between gap-3 rounded-lg bg-black/5 px-3 py-2 font-medium outline-offset-2 hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-[#dc5327]"
+        className="flex w-full items-center justify-between gap-3 rounded-lg bg-fill px-3 py-2 font-medium outline-offset-2 hover:bg-fill-strong focus-visible:outline-2 focus-visible:outline-accent"
       >
         <span data-current-room="" className="truncate">
           {here ? name(level, here) : t('viewer3d:noRoom')}
@@ -162,13 +167,13 @@ function RoomMenu() {
           sideOffset={6}
           // Otherwise the arrow keys would open the menu again instead of walking.
           onCloseAutoFocus={(event) => event.preventDefault()}
-          className="z-10 max-h-80 min-w-48 overflow-y-auto rounded-xl bg-[#fffef9] p-1.5 text-[#242b28] text-sm shadow-black/15 shadow-lg"
+          className="z-10 max-h-80 min-w-48 overflow-y-auto rounded-xl bg-panel p-1.5 text-ink text-sm shadow-black/15 shadow-lg"
         >
           {rooms.map((id) => (
             <DropdownMenu.Item
               key={id}
               onSelect={() => goToRoom(id)}
-              className="cursor-pointer rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-black/10"
+              className="cursor-pointer rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-fill"
             >
               {name(level, id)}
             </DropdownMenu.Item>
@@ -220,7 +225,7 @@ export function SelectionStatus() {
 
 export function MiniMap() {
   return (
-    <div className="absolute bottom-4 left-4 flex flex-col gap-2 rounded-2xl bg-[#fffef9]/95 p-2 shadow-black/10 shadow-lg">
+    <div className="absolute bottom-4 left-(--view-left) flex flex-col gap-2 rounded-2xl bg-panel p-2 shadow-black/10 shadow-lg">
       <FlatMap />
       <RoomMenu />
     </div>

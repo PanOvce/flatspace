@@ -400,6 +400,19 @@ Y and Z cover v1 features from section 2 that no earlier package built. Fixes go
 
 Wave 4 is the release: fix what was found, run everything again, and the owner approves the live site.
 
+### 5.4a User experience first
+
+The owner decided on 2027-01-02 that the interface comes before the remaining fixes, the combined test and wave 3b. The look and the new layout are in [DESIGN.md](DESIGN.md). One step at a time, because steps 1 and 2 touch almost every feature.
+
+1. **Design foundation:** one palette, shared fields and icons, new app icon. Built.
+2. **New layout:** Build and Furnish on the left, the selection on the right, view controls in 3D. Built together with step 1.
+3. **Safe dragging in 3D:** looking around never moves an item that wasn't selected before.
+4. **Start and hints:** a start screen, and a way out of an empty 3D view. Covers most of X.
+5. **Light and materials:** warmer light, a better first viewpoint, real wood and fabric on our furniture.
+6. **Model trial:** one sofa and one cabinet in the target quality, before any other model changes.
+
+Keyboard use and contrast are part of steps 1 and 2, with a final check in U. Performance work waits until there is a measured problem.
+
 ### 5.5 Longest chain
 
 **Y → V → fixes → U → X → release.** Y and U both change how items are handled in the plan, so they don't run together.

@@ -134,7 +134,7 @@ function Adjust({
     onPointerCancel: end(false),
   })
   const points = outline.map(({ x, y }) => `${x},${y}`).join(' ')
-  const line = { stroke: '#dc5327', strokeWidth: 2 * mmPerPixel }
+  const line = { stroke: 'var(--color-accent)', strokeWidth: 2 * mmPerPixel }
   return (
     <>
       {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: a drag area, like the plan itself */}
@@ -161,7 +161,13 @@ function Adjust({
         {...handlers('turn')}
       >
         <line x1={top.x} y1={top.y} x2={handle.x} y2={handle.y} {...line} />
-        <circle cx={handle.x} cy={handle.y} r={9 * mmPerPixel} fill="#fffef9" {...line} />
+        <circle
+          cx={handle.x}
+          cy={handle.y}
+          r={9 * mmPerPixel}
+          fill="var(--color-panel)"
+          {...line}
+        />
       </g>
     </>
   )

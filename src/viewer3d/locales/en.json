@@ -1,5 +1,7 @@
 {
   "camera": "Camera",
+  "savePicture": "Save a picture",
+  "pictureFailed": "The 3D view isn't ready for a picture yet. Try again in a moment.",
   "eyeHeight": "Eye height",
   "speed": "Speed",
   "centimetres": "{{value}} cm",

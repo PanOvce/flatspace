@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { show3d, showFurnish } from './layout'
 
 const plan = (page: Page) => page.getByRole('application', { name: 'Floor plan' })
 const walls = (page: Page) => plan(page).locator('[data-kind=wall]')
@@ -6,7 +7,7 @@ const items = (page: Page) => plan(page).locator('[data-kind=item]')
 
 /** Draws a closed room with four clicks and a fifth on the first corner. */
 async function drawRoom(page: Page) {
-  await page.getByRole('button', { name: 'Wall' }).click()
+  await page.getByRole('button', { name: 'Wall', exact: true }).click()
   for (const [x, y] of [
     [350, 200],
     [350, 600],
@@ -55,27 +56,28 @@ test('draw a room, add and colour a box, see it in 3D, and find it after a reloa
   await expect(plan(page).getByText('Room 1')).toBeVisible()
   await expect(plan(page).getByText(/^\d+\.\d m²$/)).toBeVisible()
 
+  await showFurnish(page)
   await page.getByRole('button', { name: 'Add box' }).click()
   await expect(items(page)).toHaveCount(1)
   await page.getByLabel('Colour code').fill('#ff0000')
   await expect(items(page).locator('rect')).toHaveAttribute('fill', /#ff0000/i)
 
-  await page.getByRole('button', { name: 'Walk' }).click()
+  await show3d(page)
   await expect.poll(() => redShare(page), { timeout: 20_000 }).toBeGreaterThan(0.005)
 
   await expect(page.getByText('Saved', { exact: true })).toBeVisible()
   await page.reload()
   await expect(walls(page)).toHaveCount(4)
   await expect(items(page).locator('rect')).toHaveAttribute('fill', /#ff0000/i)
-  await page.getByRole('button', { name: 'Walk' }).click()
+  await show3d(page)
   await expect.poll(() => redShare(page), { timeout: 20_000 }).toBeGreaterThan(0.005)
 })
 
 test('undo takes back one step at a time, and a drag is one step', async ({ page }) => {
   await page.goto('/')
   await drawRoom(page)
+  await showFurnish(page)
   await page.getByRole('button', { name: 'Add box' }).click()
-  await page.getByRole('button', { name: 'Select' }).click()
   const box = items(page)
   const before = await box.getAttribute('transform')
   const bounds = await box.boundingBox()
@@ -100,8 +102,8 @@ for (const sample of ['rectangle', 'two-rooms', 'furnished', 'awkward']) {
     await page.goto(`/?sample=${sample}`)
     await expect(walls(page).first()).toBeVisible()
     await page.screenshot({ path: info.outputPath('plan.png') })
-    for (const mode of ['Walk', 'Fly']) {
-      await page.getByRole('button', { name: mode }).click()
+    for (const mode of ['Walk', 'Fly'] as const) {
+      await show3d(page, mode)
       await expect(page.locator('canvas')).toBeVisible()
       await page.waitForTimeout(700)
       await page.screenshot({ path: info.outputPath(`${mode}.png`) })

@@ -4,10 +4,11 @@ import { leftNormal, type Opening, type Point } from '@/contracts'
 import { formatLength } from './lengths'
 import { add, distance, middle, screenAngle, uprightAngle } from './math'
 
-export const INK = '#38453e'
-export const HIGHLIGHT = '#dc5327'
-export const PAPER = '#f3f1eb'
-export const MEASURE = '#56717f'
+export const INK = 'var(--color-wall)'
+export const HIGHLIGHT = 'var(--color-accent)'
+export const WARNING = 'var(--color-danger)'
+export const PAPER = 'var(--color-canvas)'
+export const MEASURE = 'var(--color-measure)'
 
 export const toPath = (...polygons: (readonly Point[])[]) =>
   polygons.map((points) => `M${points.map((p) => `${p.x} ${p.y}`).join('L')}Z`).join('')
@@ -40,7 +41,7 @@ export const Label = ({
     fontSize={size}
     fontWeight={weight}
     fill={color}
-    stroke="#fffef9"
+    stroke="var(--color-panel)"
     strokeOpacity={0.9}
     strokeWidth={4}
     strokeLinejoin="round"
@@ -152,7 +153,7 @@ export function OpeningSymbol({
         y={-half - 0.75 * mmPerPixel}
         width={width}
         height={thickness + 1.5 * mmPerPixel}
-        fill={kind === 'window' ? '#d8ebf1' : '#fffef9'}
+        fill={kind === 'window' ? 'var(--color-glass)' : 'var(--color-panel)'}
         stroke="none"
       />
       <path d={`M${offset} ${-half}V${half}M${end} ${-half}V${half}`} />

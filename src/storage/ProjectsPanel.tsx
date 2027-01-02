@@ -2,11 +2,11 @@ import { AlertDialog, DropdownMenu } from 'radix-ui'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
-import { editorStore, registries, service, useEditor, useProject } from '@/core'
-import { Button } from '@/ui/controls'
+import { editorStore, useProject } from '@/core'
+import { Button, Icon, Input } from '@/ui/controls'
 import { autosaveState, saveNow } from './autosave'
 import { isKept, REMIND_AFTER_CHANGES } from './backup'
-import { explain, PictureError } from './errors'
+import { explain } from './errors'
 import {
   createProject,
   deleteProject,
@@ -20,47 +20,6 @@ import {
 import { onStored, type StoredSummary } from './records'
 import { storage } from './service'
 import { templates } from './templates'
-
-/** Below this the button would cover the buttons for the plan and 3D. */
-const ROOM_FOR_BUTTON = '(min-width: 720px)'
-
-const addPanel = (order: number) =>
-  registries.panels.add({
-    id: 'storage.projects',
-    order,
-    label: 'storage:projects',
-    Panel: ProjectsPanel,
-  })
-
-/** A button in the top bar that opens the list, or on narrow screens the list as the last panel. */
-export function addProjects() {
-  const wide = globalThis.matchMedia?.(ROOM_FOR_BUTTON)
-  let closePanel: (() => void) | undefined
-  let removeButton: (() => void) | undefined
-  const toggle = () => {
-    if (closePanel) {
-      closePanel()
-      closePanel = undefined
-    } else closePanel = addPanel(-10)
-  }
-  const arrange = () => {
-    closePanel?.()
-    removeButton?.()
-    closePanel = removeButton = undefined
-    if (wide && !wide.matches) closePanel = addPanel(100)
-    else {
-      removeButton = registries.actions.add({
-        id: 'storage.projects',
-        order: 5,
-        label: 'storage:projects',
-        bar: 'top',
-        run: toggle,
-      })
-    }
-  }
-  arrange()
-  wide?.addEventListener('change', arrange)
-}
 
 const notifyError = (error: unknown) => {
   console.error(error)
@@ -98,7 +57,7 @@ function Thumbnail({ file }: { file?: Blob }) {
       setUrl(undefined)
     }
   }, [file])
-  const look = 'h-12 w-16 shrink-0 rounded-lg bg-black/5'
+  const look = 'h-12 w-16 shrink-0 rounded-lg bg-fill'
   return url ? <img src={url} alt="" className={look} /> : <span className={look} />
 }
 
@@ -111,7 +70,7 @@ function BackupStatus({ backup }: { backup: StoredSummary['backup'] }) {
     exportedAt && new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(exportedAt)
   const status = !date ? 'none' : changes > 0 ? 'outdated' : 'current'
   return (
-    <p className="text-black/60 text-xs">
+    <p className="text-dim text-xs">
       {t(`backup.${status}`, { date })}
       {changes >= REMIND_AFTER_CHANGES && ` ${t('backup.advice')}`}
       {!kept && status !== 'current' && ` ${t('backup.notKept')}`}
@@ -132,12 +91,12 @@ function DeleteDialog({
   return (
     <AlertDialog.Root open onOpenChange={(open) => !open && onClose()}>
       <AlertDialog.Portal>
-        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-black/30" />
-        <AlertDialog.Content className="-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 w-80 rounded-2xl bg-[#fffef9] p-5 text-[#242b28] text-sm shadow-xl">
+        <AlertDialog.Overlay className="fixed inset-0 z-40 bg-ink/40" />
+        <AlertDialog.Content className="-translate-x-1/2 -translate-y-1/2 fixed top-1/2 left-1/2 z-50 w-80 rounded-2xl bg-panel p-5 text-ink text-sm shadow-xl">
           <AlertDialog.Title className="font-semibold text-base">
             {t('deleteTitle', { name })}
           </AlertDialog.Title>
-          <AlertDialog.Description className="my-3 text-black/70">
+          <AlertDialog.Description className="my-3 text-dim">
             {t('deleteText')}
           </AlertDialog.Description>
           <div className="flex justify-end gap-2">
@@ -145,13 +104,9 @@ function DeleteDialog({
               <Button>{t('cancel')}</Button>
             </AlertDialog.Cancel>
             <AlertDialog.Action asChild>
-              <button
-                type="button"
-                className="rounded-lg bg-[#b93c14] px-3 py-2 font-medium text-white outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#dc5327]"
-                onClick={onDelete}
-              >
+              <Button look="danger" onClick={onDelete}>
                 {t('delete')}
-              </button>
+              </Button>
             </AlertDialog.Action>
           </div>
         </AlertDialog.Content>
@@ -180,12 +135,12 @@ function NameField({
     onDone(value?.trim() || undefined)
   }
   return (
-    <input
+    <Input
       ref={field}
       aria-label={label}
       defaultValue={name}
       maxLength={100}
-      className="w-full rounded-lg border border-black/20 bg-white px-2 py-1"
+      className="w-full"
       onBlur={(event) => finish(event.target.value)}
       onKeyDown={(event) => {
         if (event.key === 'Enter') finish(event.currentTarget.value)
@@ -208,7 +163,7 @@ function ProjectRow({ project, open, run }: { project: StoredSummary; open: bool
   }).format(updatedAt)
   const entry = (label: string, action: () => void) => (
     <DropdownMenu.Item
-      className="cursor-default rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-black/10"
+      className="cursor-default rounded-lg px-3 py-2 outline-none data-[highlighted]:bg-fill"
       onSelect={action}
     >
       {t(label)}
@@ -217,13 +172,13 @@ function ProjectRow({ project, open, run }: { project: StoredSummary; open: bool
   const text = (
     <span className="min-w-0 flex-1">
       <span className="block truncate font-medium">{name}</span>
-      <span className="block text-black/60 text-xs">{date}</span>
+      <span className="block text-dim text-xs">{date}</span>
     </span>
   )
   return (
     <li
       aria-current={open || undefined}
-      className={`flex items-center gap-1 rounded-xl p-1 ${open ? 'bg-[#25342f]/10' : ''}`}
+      className={`flex items-center gap-1 rounded-xl p-1 ${open ? 'bg-soft' : ''}`}
     >
       {doing === 'rename' ? (
         <NameField
@@ -243,7 +198,7 @@ function ProjectRow({ project, open, run }: { project: StoredSummary; open: bool
         <button
           type="button"
           title={t('open')}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left hover:bg-black/5"
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left hover:bg-fill"
           onClick={() => run(() => switchTo(id))}
         >
           <Thumbnail file={thumbnail} />
@@ -252,8 +207,8 @@ function ProjectRow({ project, open, run }: { project: StoredSummary; open: bool
       )}
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger asChild>
-          <Button aria-label={t('more', { name })} className="px-2">
-            ⋯
+          <Button aria-label={t('more', { name })} className="px-2!">
+            <Icon name="more" />
           </Button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
@@ -262,7 +217,7 @@ function ProjectRow({ project, open, run }: { project: StoredSummary; open: bool
             sideOffset={4}
             // The name field or the dialog takes the focus instead of the menu's button.
             onCloseAutoFocus={(event) => doing && event.preventDefault()}
-            className="z-30 min-w-36 rounded-xl bg-[#fffef9] p-1 text-[#242b28] text-sm shadow-black/20 shadow-lg"
+            className="z-30 min-w-36 rounded-xl bg-panel p-1 text-ink text-sm shadow-black/20 shadow-lg"
           >
             {entry('rename', () => setDoing('rename'))}
             {entry('duplicate', () => run(() => duplicateProject(id)))}
@@ -283,32 +238,18 @@ function ProjectRow({ project, open, run }: { project: StoredSummary; open: bool
 }
 
 const Message = ({ children }: { children: ReactNode }) => (
-  <div className="flex flex-col items-start gap-2 rounded-xl bg-[#dc5327]/10 p-3">{children}</div>
+  <div className="flex flex-col items-start gap-2 rounded-xl bg-danger-soft p-3">{children}</div>
 )
 
-function ProjectsPanel() {
+export function ProjectsPanel() {
   const { t } = useTranslation('storage')
   const projects = useStoredProjects()
-  const mode = useEditor((s) => s.mode)
   const [query, filter] = useState('')
   const [alphabetical, sort] = useState(false)
   const shown = projects.filter((p) =>
     p.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
   )
   if (alphabetical) shown.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-  async function screenshot() {
-    // The button is there before the 3D view has loaded.
-    const blob = await service('viewer')
-      .capturePng()
-      .catch((error) => {
-        throw new PictureError(error)
-      })
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download = 'flatspace.png'
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000)
-  }
   const openId = useProject((project) => project.id)
   const { running, problem } = useStore(autosaveState)
   const [busy, setBusy] = useState(false)
@@ -344,12 +285,12 @@ function ProjectsPanel() {
           <Button onClick={() => run(keepSample)}>{t('keepSample')}</Button>
         </Message>
       )}
-      {running && !open && !problem && <p className="text-black/60">{t('notStored')}</p>}
+      {running && !open && !problem && <p className="text-dim">{t('notStored')}</p>}
       {(projects.length > 1 || query) && (
         <div className="flex gap-2">
-          <input
+          <Input
             type="search"
-            className="min-w-0 flex-1 rounded-lg bg-black/5 p-2"
+            className="min-w-0 flex-1"
             placeholder={t('search')}
             aria-label={t('search')}
             value={query}
@@ -390,11 +331,6 @@ function ProjectsPanel() {
           ))}
         </div>
       </details>
-      {mode !== 'plan' && (
-        <Button disabled={busy} onClick={() => run(screenshot)}>
-          {t('png')}
-        </Button>
-      )}
       <input
         ref={picker}
         type="file"

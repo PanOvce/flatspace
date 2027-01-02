@@ -8,9 +8,9 @@ export default defineModule({
     panels.add({
       id: 'wall-review.panel',
       order: 26,
+      place: 'build',
       label: 'wall-review:title',
-      visible: ({ mode, selection }, project) =>
-        mode === 'plan' && !selection.length && !!activeLevel(project).underlay,
+      visible: ({ mode }, project) => mode === 'plan' && !!activeLevel(project).underlay,
       Panel: ReviewPanel,
     })
     planLayers.add({ id: 'wall-review.overlay', order: 80, Layer: ReviewLayer })

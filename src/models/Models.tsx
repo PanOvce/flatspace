@@ -1,14 +1,14 @@
 import { liveQuery } from 'dexie'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { ModelInfo, Mount } from '@/contracts'
 import { activeLevel, newId, projectStore, select, service } from '@/core'
+import { Button, Icon, Input, Select } from '@/ui/controls'
 import type { Draft } from './glb'
 import { models, preview, warnings } from './service'
 
 const Preview = lazy(() => import('./Preview'))
-const button = 'rounded-lg bg-stone-100 px-3 py-2 hover:bg-stone-200 cursor-pointer'
-const primary = 'rounded-lg bg-teal-800 text-white px-3 py-2 cursor-pointer disabled:opacity-50'
 function place(model: ModelInfo, label: string) {
   const { project } = projectStore.getState()
   const level = activeLevel(project)
@@ -91,7 +91,7 @@ function Review({ file, count, done }: { file: File; count: number; done: () => 
         e.preventDefault()
         if (!busy) done()
       }}
-      className="m-auto w-96 max-w-[95vw] rounded-2xl p-5 shadow-xl backdrop:bg-black/40"
+      className="m-auto w-96 max-w-[95vw] rounded-2xl bg-panel p-5 text-sm shadow-xl backdrop:bg-ink/40"
     >
       <div className="grid gap-3">
         <strong className="break-all">
@@ -103,9 +103,7 @@ function Review({ file, count, done }: { file: File; count: number; done: () => 
             <Suspense fallback={t('loading')}>
               <Preview root={result.root} turn={draft.frontRotation} />
             </Suspense>
-            <button
-              type="button"
-              className={button}
+            <Button
               onClick={() =>
                 setDraft({
                   ...draft,
@@ -115,15 +113,15 @@ function Review({ file, count, done }: { file: File; count: number; done: () => 
               }
             >
               {t('rotate')} ({draft.frontRotation}°)
-            </button>
+            </Button>
             <p>{t('dimension')}</p>
             <div className="flex gap-2">
               {(['x', 'y', 'z'] as const).map((axis) => (
                 <label key={axis} className="min-w-0">
                   {t(axis)}
-                  <input
+                  <Input
                     key={draft.size[axis]}
-                    className="w-full rounded border p-1"
+                    className="w-full"
                     type="number"
                     min="0.01"
                     step="any"
@@ -148,15 +146,15 @@ function Review({ file, count, done }: { file: File; count: number; done: () => 
             </div>
             {result.resized.size > 0 && <p>{t('resized')}</p>}
             {warnings(draft).map((message) => (
-              <p key={message} className="text-amber-800">
+              <p key={message} className="text-danger">
                 {message}
               </p>
             ))}
             {(['name', 'category'] as const).map((key) => (
               <label key={key}>
                 {t(key)}
-                <input
-                  className="w-full rounded border p-1"
+                <Input
+                  className="w-full"
                   value={draft[key]}
                   onChange={(e) => setDraft({ ...draft, [key]: e.target.value })}
                 />
@@ -164,8 +162,7 @@ function Review({ file, count, done }: { file: File; count: number; done: () => 
             ))}
             <label>
               {t('mount')}{' '}
-              <select
-                className="rounded border p-1"
+              <Select
                 value={draft.mount}
                 onChange={(e) => setDraft({ ...draft, mount: e.target.value as Mount })}
               >
@@ -174,20 +171,19 @@ function Review({ file, count, done }: { file: File; count: number; done: () => 
                     {t(m)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </>
         )}
         {error && <p role="alert">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button className={button} type="button" disabled={busy} onClick={done}>
+          <Button disabled={busy} onClick={done}>
             {t('skip')}
-          </button>
+          </Button>
           {draft && (
-            <button
-              type="button"
+            <Button
+              look="main"
               disabled={busy || !draft.name.trim()}
-              className={primary}
               onClick={async () => {
                 setBusy(true)
                 try {
@@ -200,7 +196,7 @@ function Review({ file, count, done }: { file: File; count: number; done: () => 
               }}
             >
               {t('save')}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -254,37 +250,41 @@ export function Models() {
           e.target.value = ''
         }}
       />
-      <button className={primary} type="button" onClick={() => input.current?.click()}>
+      <Button look="main" onClick={() => input.current?.click()}>
         {t('import')}
-      </button>
-      {queue[0] && (
-        <Review
-          key={index}
-          file={queue[0]}
-          count={queue.length}
-          done={() => {
-            setQueue((old) => old.slice(1))
-            setIndex((n) => n + 1)
-          }}
-        />
-      )}
+      </Button>
+      {queue[0] &&
+        // Files can be dropped while this panel is hidden, which would hide the dialog with it.
+        createPortal(
+          <Review
+            key={index}
+            file={queue[0]}
+            count={queue.length}
+            done={() => {
+              setQueue((old) => old.slice(1))
+              setIndex((n) => n + 1)
+            }}
+          />,
+          document.body,
+        )}
       {items.map((item) => (
         <div key={item.assetId} className="flex items-center gap-1">
-          <button
-            type="button"
-            className={`${button} min-w-0 flex-1 break-words text-left`}
+          <Button
+            className="min-w-0 flex-1 justify-start! text-left"
             draggable
             data-placement-model={JSON.stringify(item)}
             onClick={() => setMessage(place(item, t('place')) ? '' : t('space'))}
           >
-            + {item.name}
-            <small className="block">
-              {item.category} · {t(item.mount)}
-            </small>
-          </button>
-          <button
-            type="button"
-            className={button}
+            <Icon name="plus" />
+            <span className="min-w-0 break-words">
+              <span className="block">{item.name}</span>
+              <small className="block font-normal text-dim">
+                {item.category} · {t(item.mount)}
+              </small>
+            </span>
+          </Button>
+          <Button
+            className="px-2!"
             aria-label={t('remove', { name: item.name })}
             onClick={() =>
               models
@@ -293,8 +293,8 @@ export function Models() {
                 .catch(() => setMessage(t('saveError')))
             }
           >
-            ×
-          </button>
+            <Icon name="close" />
+          </Button>
         </div>
       ))}
       {message && <p role="status">{message}</p>}

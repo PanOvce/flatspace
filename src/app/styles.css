@@ -1,5 +1,70 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Figtree";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./fonts/figtree-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Figtree";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./fonts/figtree-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The one palette of the interface. It is grey, so that it never competes with the colours people
+   choose for their flat; sage only marks what is active. Nothing else in `src` writes interface colours as numbers:
+   classes use them as `bg-fill`, drawings in the plan as `var(--color-accent)`. See docs/DESIGN.md. */
+@theme static {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  /* Text */
+  --color-ink: #2a2a2a;
+  --color-dim: #616161;
+  /* Surfaces */
+  --color-panel: #ffffff;
+  --color-fill: #f3f3f3;
+  --color-fill-strong: #e7e7e7;
+  --color-fill-active: #dedede;
+  --color-line: #e0e0e0;
+  /* The only colour: what is active, selected or the one thing to do next */
+  --color-accent: #52705a;
+  --color-accent-strong: #3d5a45;
+  --color-soft: #e4ece5;
+  /* Only for mistakes, warnings and deleting */
+  --color-danger: #a1452f;
+  --color-danger-soft: #f7e6e0;
+  /* The plan. Its background is plain grey, so that it doesn't tint the flat. */
+  --color-canvas: #f4f4f4;
+  --color-grid: #ededed;
+  --color-grid-strong: #e0e0e0;
+  --color-wall: #3c3c3c;
+  --color-low-wall: #b8b8b8;
+  --color-measure: #6b6b6b;
+  --color-glass: #d3e6ee;
+  /* Found walls that are not chosen, and help lines over a picture. */
+  --color-suggestion: #3f6f9f;
+}
+
+body {
+  color: var(--color-ink);
+  accent-color: var(--color-accent);
+}
 button {
   cursor: pointer;
+}
+input[type="range"] {
+  accent-color: var(--color-dim);
+}
+input:is([type="checkbox"], [type="radio"]) {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
 }

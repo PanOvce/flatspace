@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { projectStore, select, service, useIsSelected, useLevel } from '@/core'
+import { Input } from '@/ui/controls'
 
 function RoomRow({ id, number }: { id: string; number: number }) {
   const { t, i18n } = useTranslation()
@@ -9,11 +10,11 @@ function RoomRow({ id, number }: { id: string; number: number }) {
   const placeholder = t('room-list:unnamed', { number })
   return (
     <li className="flex items-center gap-2">
-      <input
+      <Input
         value={level.rooms[id]?.name ?? ''}
         placeholder={placeholder}
         aria-label={t('room-list:name', { room: placeholder })}
-        className={`min-w-0 flex-1 rounded-lg px-2 py-1 ${selected ? 'bg-[#f8dccf]' : 'bg-black/5'}`}
+        className={`min-w-0 flex-1 ${selected ? 'bg-soft!' : ''}`}
         onFocus={() => select({ kind: 'room', id })}
         onChange={(event) => {
           const name = event.target.value
@@ -27,7 +28,7 @@ function RoomRow({ id, number }: { id: string; number: number }) {
           )
         }}
       />
-      <span className="text-black/60 tabular-nums">
+      <span className="text-dim tabular-nums">
         {t('room-list:area', {
           area: area.toLocaleString(i18n.language, {
             minimumFractionDigits: 1,

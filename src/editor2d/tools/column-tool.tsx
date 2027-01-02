@@ -73,6 +73,7 @@ export const columnTool: Tool = {
   id: 'editor2d.column',
   order: 30,
   label: 'editor2d:tools.column',
+  icon: 'column',
   shortcut: 'c',
   cursor: 'crosshair',
   Overlay,

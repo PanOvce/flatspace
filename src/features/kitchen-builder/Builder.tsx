@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KitchenRequest } from '@/contracts'
 import { activeLevel, newId, projectStore, select, service, useProject } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Input, Select } from '@/ui/controls'
 
 type Run = KitchenRequest['runs'][number]
 /** A wall that stands free in the room has both its sides in the list. */
@@ -19,18 +19,13 @@ export function Builder() {
   if (!open) return <Button onClick={() => setOpen(true)}>{t('start')}</Button>
   return (
     <div className="grid gap-3">
-      <select
-        className="rounded-lg bg-black/5 p-2"
-        aria-label={t('room')}
-        value={room[0]}
-        onChange={(e) => choose(e.target.value)}
-      >
+      <Select aria-label={t('room')} value={room[0]} onChange={(e) => choose(e.target.value)}>
         {rooms.map(([key, r], i) => (
           <option key={key} value={key}>
             {r.name || t('room-list:unnamed', { number: i + 1 })}
           </option>
         ))}
-      </select>
+      </Select>
       <Runs
         key={JSON.stringify([project.id, room[0], room[1].wallSides])}
         sides={room[1].wallSides}
@@ -104,8 +99,8 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
             y={-item.size.z / 2}
             width={item.size.x}
             height={item.size.z}
-            fill="#b9d6c9"
-            stroke="#286451"
+            fill="var(--color-soft)"
+            stroke="var(--color-accent)"
             strokeWidth={unit / 16}
           />
         ))}
@@ -120,7 +115,11 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke={runs.some((r) => keyOf(r) === keyOf(s)) ? '#dc5327' : '#565f59'}
+                stroke={
+                  runs.some((r) => keyOf(r) === keyOf(s))
+                    ? 'var(--color-accent)'
+                    : 'var(--color-low-wall)'
+                }
                 strokeWidth={unit / 4}
               />
               <text
@@ -148,9 +147,9 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
         return (
           <fieldset key={i ? 'b' : 'a'} className="grid grid-cols-2 gap-2">
             <legend>{t(i ? 'b' : 'a')}</legend>
-            <select
+            <Select
               aria-label={t(i ? 'b' : 'a')}
-              className="col-span-2 rounded-lg bg-black/5 p-2"
+              className="col-span-2"
               value={keyOf(run)}
               onChange={(e) => change(spans.find((s) => keyOf(s) === e.target.value))}
             >
@@ -159,12 +158,12 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
                   {t('wall', { n: n + 1, length: Math.round(s.end) })}
                 </option>
               ))}
-            </select>
+            </Select>
             {(['start', 'end'] as const).map((k) => (
               <label key={k}>
                 {t(k === 'start' ? 'from' : 'to')}
-                <input
-                  className="w-full rounded-lg bg-black/5 p-2"
+                <Input
+                  className="w-full"
                   type="number"
                   min="0"
                   value={Number.isFinite(run[k]) ? run[k] : ''}
@@ -193,9 +192,9 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
         <input type="checkbox" checked={upper} onChange={(e) => setUpper(e.target.checked)} />{' '}
         {t('units')}
       </label>
-      <p className="text-xs text-stone-600">{t('note')}</p>
+      <p className="text-xs text-dim">{t('note')}</p>
       {conflict && (
-        <p role="alert" className="text-amber-900">
+        <p role="alert" className="text-danger">
           {t('conflict')}
         </p>
       )}
@@ -204,7 +203,7 @@ function Runs({ sides, close }: { sides: Pick<Run, 'wallId' | 'side'>[]; close: 
           ? result.problems.map((p) => t(p)).join(' ')
           : t('count', { count: result.items.length })}
       </p>
-      <Button disabled={!result.items.length} onClick={place}>
+      <Button look="main" disabled={!result.items.length} onClick={place}>
         {t('place')}
       </Button>
     </>

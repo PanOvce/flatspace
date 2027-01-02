@@ -1,8 +1,7 @@
-﻿import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { activeLevel, editorStore, projectStore, useEditor, useHistory, useLevel } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Icon } from '@/ui/controls'
 import { feedback, turn } from './placement'
 
 function selected() {
@@ -20,24 +19,19 @@ export function rotate(degrees: number) {
   })
 }
 
-export function Rotation() {
+/** Says during a drag how much room is left. Nothing has to be selected for that. */
+export function Feedback() {
   const { t } = useTranslation('item-placement')
   const { warning, gap } = useStore(feedback)
+  if (!warning && !Number.isFinite(gap)) return null
   return (
-    <>
-      <Controls />
-      {(warning || Number.isFinite(gap)) &&
-        createPortal(
-          <div className="pointer-events-none fixed bottom-16 left-1/2 -translate-x-1/2 rounded-xl bg-[#202520] px-4 py-2 text-sm text-white shadow-lg">
-            {warning ? t(warning) : t('gap', { mm: Math.round(gap) })}
-          </div>,
-          document.body,
-        )}
-    </>
+    <div className="pointer-events-none fixed bottom-20 left-1/2 z-20 -translate-x-1/2 rounded-xl bg-ink px-4 py-2 text-sm text-white shadow-lg">
+      {warning ? t(warning) : t('gap', { mm: Math.round(gap) })}
+    </div>
   )
 }
 
-function Controls() {
+export function Rotation() {
   const { t } = useTranslation('item-placement')
   const id = useEditor(({ selection }) =>
     selection.length === 1 && selection[0]?.kind === 'item' ? selection[0].id : undefined,
@@ -45,21 +39,21 @@ function Controls() {
   const { items } = useLevel()
   const busy = useHistory((state) => state.busy)
   const item = id && items[id]
-  if (!item || item.locked)
-    return <p className="text-xs text-stone-600">{t(item ? 'locked' : 'intro')}</p>
+  if (!item) return null
+  if (item.locked) return <p className="text-xs text-dim">{t('locked')}</p>
   if (item.attachedTo?.kind === 'wall') return <p>{t('wall')}</p>
   return (
     <div className="grid gap-2">
       <div className="flex items-center justify-between">
         <Button disabled={busy} onClick={() => rotate(15)} aria-label={t('left')}>
-          ↶ 15°
+          <Icon name="turn-left" /> 15°
         </Button>
         <output>{Math.round(item.rotationY * 10) / 10}°</output>
         <Button disabled={busy} onClick={() => rotate(-15)} aria-label={t('right')}>
-          ↷ 15°
+          <Icon name="turn-right" /> 15°
         </Button>
       </div>
-      <p className="text-xs text-stone-600">{t('hint')}</p>
+      <p className="text-xs text-dim">{t('hint')}</p>
     </div>
   )
 }

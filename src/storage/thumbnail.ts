@@ -43,7 +43,7 @@ export function drawThumbnail(data: unknown): string | undefined {
       return `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" transform="${turn}" fill="#d9c7ae"/>`
     })
     for (const { from, to, thickness } of walls) {
-      shapes.push(line(from, to, '#25342f', Math.max(thickness * scale, 2.5)))
+      shapes.push(line(from, to, '#3c3c3c', Math.max(thickness * scale, 2.5)))
     }
     for (const opening of Object.values(level.openings)) {
       const wall = walls.find(({ id }) => id === opening.wallId)
@@ -55,10 +55,10 @@ export function drawThumbnail(data: unknown): string | undefined {
         y: from.y + ((to.y - from.y) * distance) / length,
       })
       const [start, end] = [number(opening.offset), number(opening.offset + opening.width)]
-      const color = opening.kind === 'window' ? '#9cc3d5' : '#f6f3ea'
+      const color = opening.kind === 'window' ? '#9cc3d5' : '#f4f4f4'
       shapes.push(line(at(start), at(end), color, Math.max(thickness * scale, 2.5)))
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}"><rect width="100%" height="100%" fill="#f6f3ea"/><g>${shapes.join('')}</g></svg>`
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" width="${WIDTH}" height="${HEIGHT}"><rect width="100%" height="100%" fill="#f4f4f4"/><g>${shapes.join('')}</g></svg>`
   } catch {
     return undefined
   }

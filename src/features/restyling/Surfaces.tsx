@@ -10,7 +10,7 @@ import {
   useLevel,
   useProject,
 } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Input, Select } from '@/ui/controls'
 
 type WallTarget = Extract<Selection, { kind: 'wall' }> & { zone?: number }
 type Target = WallTarget | Extract<Selection, { kind: 'room' | 'column' }>
@@ -49,9 +49,9 @@ function Bounds({
   ) => (
     <label>
       {t(`restyling:${name}`)}
-      <input
+      <Input
         key={value}
-        className="block w-full rounded bg-black/5 p-2"
+        className="block w-full"
         type="number"
         step="any"
         min={min}
@@ -158,8 +158,8 @@ export function Surfaces({ target }: { target: Target }) {
       {kind === 'column' ? (
         <strong>{t('restyling:column')}</strong>
       ) : (
-        <select
-          className="w-full rounded-lg bg-black/5 p-2"
+        <Select
+          className="w-full"
           aria-label={t('restyling:surface')}
           value={face ?? side}
           onChange={(e) => {
@@ -174,13 +174,12 @@ export function Surfaces({ target }: { target: Target }) {
               {t(`restyling:${name}`)}
             </option>
           ))}
-        </select>
+        </Select>
       )}
       {wall && shape && (
         <>
           {current.zones.length > 0 && (
-            <select
-              className="rounded-lg bg-black/5 p-2"
+            <Select
               aria-label={t('restyling:area')}
               value={zone ? index : -1}
               onChange={(e) =>
@@ -193,7 +192,7 @@ export function Surfaces({ target }: { target: Target }) {
                   {t('restyling:zone', { number: i + 1 })}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
           {zone && (
             <>

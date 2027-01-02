@@ -1,11 +1,16 @@
 import { defineModule } from '@/contracts'
-import { addProjects } from './ProjectsPanel'
+import { ProjectsPanel } from './ProjectsPanel'
 import { storage } from './service'
 
 export default defineModule({
   name: 'storage',
-  setup({ provide }) {
+  setup({ provide, registries }) {
     provide('storage', storage)
-    addProjects()
+    registries.panels.add({
+      id: 'storage.projects',
+      place: 'project',
+      label: 'storage:projects',
+      Panel: ProjectsPanel,
+    })
   },
 })

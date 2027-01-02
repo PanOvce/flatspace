@@ -3,6 +3,7 @@
 import { samples } from '@fixtures'
 import { expect, type Page, test } from '@playwright/test'
 import type { Item, Level, Point, Project } from '@/contracts'
+import { show3d, showFurnish, showPlan, showProjects, showScene } from './layout'
 
 test.describe.configure({ timeout: 120_000 })
 
@@ -56,6 +57,7 @@ function newest(before: Level, after: Level): [string, Item] {
 
 /** The first wall in any room that can take the kitchen without covering anything. */
 async function placeKitchen(page: Page) {
+  await showFurnish(page, 'Kitchen')
   await button(page, 'Design kitchen').click()
   const builder = region(page, 'Kitchen builder')
   const room = builder.getByLabel('Room', { exact: true })
@@ -81,14 +83,15 @@ for (const name of Object.keys(samples)) {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`/?sample=${name}`)
-    await button(page, 'Projects').click()
+    await showProjects(page)
     await button(page, 'Save as my project').click()
-    await button(page, 'Design kitchen').waitFor()
+    await expect(region(page, 'Projects').locator('li[aria-current]')).toHaveCount(1)
     await expect(button(page, 'Undo')).toBeDisabled()
 
     await placeKitchen(page)
     const withKitchen = await level(page)
     await page.keyboard.press('Escape')
+    await showFurnish(page)
     await button(page, 'Add sofa').click()
     const [sofa] = newest(withKitchen, await level(page))
     await page.getByLabel('Colour code').fill('#2255cc')
@@ -97,6 +100,7 @@ for (const name of Object.keys(samples)) {
     await button(page, 'Add armchair').click()
     const withChair = await level(page)
     const [chair] = newest(withSofa, withChair)
+    await showFurnish(page, 'Lamps')
     await button(page, 'Add ceiling lamp').click()
     const [lamp] = newest(withChair, await level(page))
 
@@ -123,12 +127,13 @@ for (const name of Object.keys(samples)) {
     await button(page, 'Group').click()
     await expect(page.getByText('Group of 2 items')).toBeVisible()
 
-    await button(page, 'Walk').click()
+    await show3d(page)
+    await showScene(page, 'Light')
     await region(page, 'Light').getByLabel('North', { exact: true }).press('End')
     const furnished = await project(page)
     expect(furnished.northAngle).toBe(359)
     // Drawing every step in 3D would be slow.
-    await button(page, 'Plan').click()
+    await showPlan(page)
     const { items } = furnished.levels[0] as Level
     expect(items[sofa]?.groupId).toBe(items[chair]?.groupId)
     expect(items[lamp]?.attachedTo?.kind).toBe('ceiling')
@@ -147,6 +152,7 @@ for (const name of Object.keys(samples)) {
     await expect.poll(() => project(page)).toEqual(furnished)
 
     const download = page.waitForEvent('download')
+    await showProjects(page)
     await region(page, 'Projects').getByRole('button', { name: 'Export', exact: true }).click()
     const path = info.outputPath('flat.flatspace')
     await (await download).saveAs(path)
@@ -154,10 +160,11 @@ for (const name of Object.keys(samples)) {
     const other = await context.newPage()
     other.on('pageerror', (error) => errors.push(String(error)))
     await other.goto('/')
-    await button(other, 'Projects').click()
+    await showProjects(other)
     await other.getByLabel('Flatspace file').setInputFiles(path)
     await expect(other.locator('[data-kind=item]')).toHaveCount(Object.keys(items).length)
     // An edit that is taken back stores the project as this computer understood it.
+    await showFurnish(other)
     await button(other, 'Add rug').click()
     await project(other)
     await button(other, 'Undo').click()
@@ -169,6 +176,7 @@ for (const name of Object.keys(samples)) {
 
 test('a kitchen can go on either side of a wall that stands in the room', async ({ page }) => {
   await page.goto('/?sample=awkward')
+  await showFurnish(page, 'Kitchen')
   await button(page, 'Design kitchen').click()
   await page.getByLabel('Room', { exact: true }).selectOption('North')
   await page.getByLabel('Upper cabinets').uncheck()

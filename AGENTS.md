@@ -17,6 +17,7 @@ All packages of Waves 1, 2 and 2b are merged. [Wave 3](docs/PLAN.md#54-waves-2b-
 - One package, one branch, one checkout, one pull request. Only the owner merges to `main`.
 - Change only your own folders. `contracts/`, `core/`, `app/`, `fixtures/`, `package.json` and the config files belong to the coordinator: ask for changes.
 - Import other modules only through `@/contracts` and `@/core`, plus `@/ui/controls` for shared controls. A test checks this.
+- Follow the [interface design](docs/DESIGN.md): a grey interface, sage only for what is active, no colours of your own. A test checks the colours.
 - The repository is public: no personal data, private floor plans or branded models.
 - Nothing may assume a particular flat. Every module must work on all sample flats in `fixtures/`.
 - Fill in your section of the agent log before opening the pull request.
@@ -42,6 +43,7 @@ A folder in `src/` or `src/features/` with a `module.ts` is part of the app; not
 
 - `module.ts` exports `defineModule({ name, setup })`. In `setup`, only add to registries and provide services.
 - Texts are in `locales/en.json` and used as `t('<last folder name>:<key>')`.
+- A panel needs a `place`: Build, Furnish, the selection, the 3D bar or the project menu. See [DESIGN.md](docs/DESIGN.md#layout).
 - **Registries** hold tools, plan layers, 3D layers, views, panels, actions, item types, materials and normalizers. See `src/contracts/registries.ts`.
 - **Services** are what modules offer each other: `service('geometry')`. See `src/contracts/services.ts`.
 - Coordinate changes to existing modules with the coordinator.

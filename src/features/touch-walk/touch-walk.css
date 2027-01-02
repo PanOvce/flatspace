@@ -1,4 +1,4 @@
-/* Right of the map and above the button that opens the panels. */
+/* Right of the map and above the buttons that open the panels. */
 .fs-touch {
   --pad: clamp(84px, 100vw - 234px, 124px);
   position: absolute;
@@ -12,11 +12,9 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-/* Here the panels hang on the right side, over the whole height. */
-@media (width >= 880px) {
+/* Here nothing lies below it. */
+@media (width >= 960px) {
   .fs-touch {
-    right: auto;
-    left: 234px;
     bottom: 16px;
   }
 }
@@ -24,9 +22,9 @@
 .fs-touch-button {
   pointer-events: auto;
   touch-action: none;
-  color: #20372f;
-  background: #fffef9d9;
-  box-shadow: 0 2px 10px #24372f33;
+  color: var(--color-ink);
+  background: #ffffffd9;
+  box-shadow: 0 2px 10px #00000033;
 }
 .fs-touch-pad {
   position: relative;
@@ -64,7 +62,7 @@
   right: auto;
 }
 .fs-touch-pad button[data-held="true"] {
-  background: #164f42;
+  background: var(--color-accent);
   color: white;
 }
 .fs-touch-height {
@@ -78,6 +76,6 @@
   font-size: 20px;
 }
 .fs-touch-button:active {
-  background: #164f42;
+  background: var(--color-accent);
   color: white;
 }

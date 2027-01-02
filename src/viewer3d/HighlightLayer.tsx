@@ -6,7 +6,8 @@ import { view } from './camera'
 import { useFlat } from './FlatLayer'
 import { highlightLines } from './highlight'
 
-const COLOR = '#ea5a24'
+/** `--color-accent`, which three.js can't read. */
+const COLOR = '#52705a'
 
 function Lines() {
   const selection = useEditor((state) => state.selection)

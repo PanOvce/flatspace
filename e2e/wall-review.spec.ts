@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { showBuild } from './layout'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 function roomPdf() {
@@ -70,6 +71,7 @@ test('a PDF forms a closed room and recalibration clears pending suggestions', a
 for (const sample of ['rectangle', 'two-rooms', 'furnished', 'awkward']) {
   test(`review and undo on ${sample}`, async ({ page }) => {
     await page.goto(`/?sample=${sample}`)
+    await showBuild(page)
     const walls = page.locator('[data-kind=wall]')
     await expect(walls.first()).toBeVisible()
     const ids = () =>

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { show3d, showScene } from './layout'
 
 type Spot = { x: number; z: number }
 
@@ -50,9 +51,9 @@ async function goTo(page: Page, room: string) {
 const here = (page: Page) => page.locator('[data-current-room]')
 const selection = (page: Page) => page.locator('[data-selection]')
 
-async function open3d(page: Page, sample: string, mode = 'Walk') {
+async function open3d(page: Page, sample: string, mode: 'Walk' | 'Fly' = 'Walk') {
   await page.goto(`/?sample=${sample}`)
-  await page.getByRole('button', { name: mode, exact: true }).click()
+  await show3d(page, mode)
   await expect(page.locator('[data-marker][transform]')).toHaveCount(1)
 }
 
@@ -133,7 +134,7 @@ test('flying changes the height and passes walls, and walking comes back inside'
   await page.keyboard.up('e')
   await page.keyboard.up('Shift')
   await page.screenshot({ path: info.outputPath('outside.png') })
-  await page.getByRole('button', { name: 'Walk', exact: true }).click()
+  await show3d(page)
   await expect(here(page)).toHaveText('Bedroom')
 })
 
@@ -165,6 +166,7 @@ test('frames are drawn only when something changes', async ({ page }) => {
 
 test('eye height and speed can be changed', async ({ page }) => {
   await open3d(page, 'rectangle')
+  await showScene(page, 'Camera')
   const eyes = page.getByLabel('Eye height')
   await eyes.focus()
   await page.keyboard.press('ArrowRight')

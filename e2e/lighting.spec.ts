@@ -4,6 +4,7 @@
  */
 import { expect, type Page, test } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
+import { show3d, showScene } from './layout'
 
 test.describe.configure({ mode: 'default', timeout: 120_000 })
 test.use({ viewport: { width: 360, height: 240 } })
@@ -22,7 +23,7 @@ test.beforeAll(async ({ browser }) => {
   // The first visit makes the server prepare packages, which can reload the page.
   const page = await browser.newPage()
   await page.goto(`${address}?sample=rectangle`)
-  await page.getByRole('button', { name: 'Walk' }).click()
+  await show3d(page)
   await page.locator('canvas').waitFor({ timeout: 60_000 })
   await page.waitForTimeout(3000)
   await page.close()
@@ -50,7 +51,7 @@ async function open(page: Page, sample: string, pose: Pose) {
     }
   })
   await page.goto(`${address}?sample=${sample}`)
-  await page.getByRole('button', { name: 'Walk' }).click()
+  await show3d(page)
   await page.locator('canvas').waitFor()
   // Opening the view places the camera, which would undo a pose set before.
   await settled(page)
@@ -306,15 +307,16 @@ test('quality and sun can be changed in the panel, and a drag is one undo step',
 }) => {
   await page.setViewportSize({ width: 900, height: 900 })
   await open(page, 'two-rooms', WEST_WALL)
-  const panel = page.getByRole('region', { name: 'Light' })
-  await panel.getByRole('button', { name: 'Low' }).click()
+  await showScene(page, 'Quality')
+  await page.getByRole('button', { name: 'Low' }).click()
   await settled(page)
   const low = light(await colour(page, MIDDLE))
-  await panel.getByRole('button', { name: 'Standard' }).click()
+  await page.getByRole('button', { name: 'Standard' }).click()
   await settled(page)
   expect(Math.abs(light(await colour(page, MIDDLE)) - low)).toBeLessThan(6)
 
-  const slider = panel.getByLabel('Sun height')
+  await showScene(page, 'Light')
+  const slider = page.getByLabel('Sun height')
   await slider.scrollIntoViewIfNeeded()
   const value = await slider.inputValue()
   const box = await slider.boundingBox()

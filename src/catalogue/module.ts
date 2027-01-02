@@ -1,6 +1,6 @@
-import { type CatalogueService, defineModule } from '@/contracts'
+import { type CatalogueService, defineModule, SHELVES } from '@/contracts'
 import { registries as allRegistries, paintedPart } from '@/core'
-import { ItemsPanel } from './ItemsPanel'
+import { itemsPanelOf } from './ItemsPanel'
 import { PropertiesPanel } from './PropertiesPanel'
 import { itemTypes, startColors } from './starter-set'
 
@@ -26,15 +26,22 @@ export default defineModule({
   setup({ provide, registries }) {
     provide('catalogue', catalogue)
     for (const type of itemTypes) registries.itemTypes.add(type)
-    registries.panels.add({
-      id: 'catalogue.items',
-      order: 10,
-      label: 'catalogue:title',
-      Panel: ItemsPanel,
-    })
+    for (const shelf of SHELVES) {
+      // People's own models are not in the catalogue.
+      if (shelf === 'models') continue
+      registries.panels.add({
+        id: `catalogue.${shelf}`,
+        order: 10,
+        place: 'furnish',
+        shelf,
+        label: 'catalogue:title',
+        Panel: itemsPanelOf(shelf),
+      })
+    }
     registries.panels.add({
       id: 'catalogue.properties',
-      order: 15,
+      order: 10,
+      place: 'selection',
       label: 'catalogue:properties',
       visible: ({ selection }) => selection.length === 1 && selection[0]?.kind === 'item',
       Panel: PropertiesPanel,

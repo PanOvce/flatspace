@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Input } from '@/ui/controls'
 import { formatNumber, parseNumber } from './numbers'
 
 type Props = {
@@ -40,12 +41,12 @@ export function NumberField({ label, value, min = -1e5, max = 1e5, disabled, onC
   return (
     <label className="flex min-w-0 flex-col gap-1 text-xs">
       {label}
-      <input
+      <Input
         ref={input}
         value={text ?? shown}
         disabled={disabled}
         inputMode="decimal"
-        className="w-full rounded-lg bg-black/5 px-2 py-1 text-sm tabular-nums disabled:opacity-40"
+        className="w-full text-sm tabular-nums"
         onChange={(event) => setText(event.target.value)}
         onBlur={commit}
         onKeyDown={(event) => {

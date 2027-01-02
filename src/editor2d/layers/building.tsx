@@ -20,7 +20,7 @@ function RoomFloor({ id }: { id: Id }) {
       {...selectable('room', id)}
       d={toPath(shape.outline, ...shape.holes)}
       fillRule="evenodd"
-      fill={selected ? '#f8dccf' : '#ffffff'}
+      fill={selected ? 'var(--color-soft)' : 'var(--color-panel)'}
     />
   )
 }
@@ -95,7 +95,7 @@ export function WallsLayer({ mmPerPixel }: PlanLayerProps) {
     <>
       {/* One shape for all walls. Drawn one by one, the background shines through their joints. */}
       <g strokeWidth={mmPerPixel} strokeLinejoin="round" pointerEvents="none">
-        <path d={outlines(shapes.filter(isLow))} fill="#b4bcb5" stroke={INK} />
+        <path d={outlines(shapes.filter(isLow))} fill="var(--color-low-wall)" stroke={INK} />
         <path d={outlines(shapes.filter((shape) => !isLow(shape)))} fill={INK} stroke={INK} />
       </g>
       {shapes.map((shape) => (

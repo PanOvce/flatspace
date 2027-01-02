@@ -1,6 +1,7 @@
 import { type MouseEvent, type PointerEvent, type ReactNode, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEditor } from '@/core'
+import { Icon } from '@/ui/controls'
 import { keysFor } from './directions'
 import { hold, releaseAll } from './held-keys'
 import './touch-walk.css'
@@ -130,10 +131,10 @@ export function TouchControls() {
       {flying && (
         <div className="fs-touch-height">
           <HoldButton code="KeyQ" label={t('lower')}>
-            ↓
+            <Icon name="down" />
           </HoldButton>
           <HoldButton code="KeyE" label={t('higher')}>
-            ↑
+            <Icon name="up" />
           </HoldButton>
         </div>
       )}

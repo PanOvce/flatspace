@@ -46,13 +46,13 @@ export function Plan({ mmPerPixel }: PlanLayerProps) {
         <g
           transform={`translate(${item.position.x} ${item.position.z}) rotate(${-item.rotationY}) translate(0 ${-item.size.z / 2}) scale(${mmPerPixel})`}
         >
-          <path d="M0 0V-26" stroke="#164f42" strokeWidth="2" pointerEvents="none" />
+          <path d="M0 0V-26" stroke="var(--color-accent)" strokeWidth="2" pointerEvents="none" />
           <circle
             cy="-27"
             r="9"
             stroke="white"
             strokeWidth="2"
-            fill="#164f42"
+            fill="var(--color-accent)"
             cursor="grab"
             data-rotate={id}
             onPointerDown={(event) => {

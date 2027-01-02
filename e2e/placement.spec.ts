@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { show3d, showPlan } from './layout'
 
 const item = (page: Page, id: string) =>
   page.getByRole('application', { name: 'Floor plan' }).locator(`[data-kind=item][data-id=${id}]`)
@@ -19,7 +20,7 @@ test('furniture turns its back to a wall, and what stands on it comes along', as
   page,
 }, info) => {
   await page.goto('/?sample=furnished')
-  await page.getByRole('button', { name: 'Select' }).click()
+  await page.keyboard.press('v')
   const vaseBefore = await pose(page, 'vase')
   const table = await middle(page, 'table')
   const scale = table.width / 1600
@@ -41,10 +42,10 @@ test('furniture turns its back to a wall, and what stands on it comes along', as
   expect(vase[0]).toBeCloseTo(500, 0)
   expect(vase[1]).toBeCloseTo(3200, 0)
 
-  await page.getByRole('button', { name: 'Walk' }).click()
+  await show3d(page)
   await page.waitForTimeout(700)
   await page.screenshot({ path: info.outputPath('walk.png') })
-  await page.getByRole('button', { name: 'Plan' }).click()
+  await showPlan(page)
 
   await page.keyboard.press('ControlOrMeta+z')
   expect(await pose(page, 'vase')).toEqual(vaseBefore)
@@ -52,7 +53,7 @@ test('furniture turns its back to a wall, and what stands on it comes along', as
 
 test('deleting a table keeps what stood on it', async ({ page }, info) => {
   await page.goto('/?sample=furnished')
-  await page.getByRole('button', { name: 'Select' }).click()
+  await page.keyboard.press('v')
   const table = await middle(page, 'table')
   await page.mouse.click(table.x - table.width / 4, table.y + 5)
   await page.keyboard.press('Delete')

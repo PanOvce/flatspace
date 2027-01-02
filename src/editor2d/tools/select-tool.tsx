@@ -177,8 +177,8 @@ function Overlay({ mmPerPixel }: PlanLayerProps) {
               cx={node.x}
               cy={node.y}
               r={6 * mmPerPixel}
-              fill={filled ? HIGHLIGHT : '#fffef9'}
-              stroke={filled ? '#fffef9' : HIGHLIGHT}
+              fill={filled ? HIGHLIGHT : 'var(--color-panel)'}
+              stroke={filled ? 'var(--color-panel)' : HIGHLIGHT}
               strokeWidth={2 * mmPerPixel}
             />
           )
@@ -205,6 +205,7 @@ export const selectTool: Tool = {
   id: SELECT_TOOL,
   order: 0,
   label: 'editor2d:tools.select',
+  icon: 'select',
   shortcut: 'v',
   Overlay,
   onDown,
@@ -213,7 +214,9 @@ export const selectTool: Tool = {
   onKey({ key }) {
     if (key !== 'Escape') return false
     if (press) cancel()
-    else select()
+    else if (editorStore.getState().selection.length) select()
+    // Nothing to do here, so it may close a menu.
+    else return false
     return true
   },
   onCancel: cancel,

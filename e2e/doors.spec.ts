@@ -4,6 +4,7 @@
  */
 import { expect, type Page, test } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
+import { show3d } from './layout'
 
 test.describe.configure({ timeout: 120_000 })
 test.use({ viewport: { width: 640, height: 400 } })
@@ -43,7 +44,7 @@ test('a closed door stops walking, and a click opens it', async ({ page }, info)
     throw error
   })
   await page.goto(`${address}?sample=two-rooms`)
-  await page.getByRole('button', { name: 'Walk', exact: true }).click()
+  await show3d(page)
   await expect(page.locator('[data-marker][transform]')).toHaveCount(1, { timeout: 60_000 })
   const here = page.locator('[data-current-room]')
 

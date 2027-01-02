@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { type Material, Mesh } from 'three'
 import type { PartFinish, Selection } from '@/contracts'
 import { projectStore, registries, select, service, useEditor, useLevel, useProject } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Select } from '@/ui/controls'
 import { Surfaces } from './Surfaces'
 
 type PartTarget = Extract<Selection, { kind: 'item' | 'opening' }>
@@ -84,8 +84,8 @@ function Parts({ target }: { target: PartTarget }) {
   const { FinishEditor } = service('materials')
   return (
     <>
-      <select
-        className="w-full rounded-lg bg-black/5 p-2"
+      <Select
+        className="w-full"
         aria-label={t('restyling:part')}
         value={part}
         onChange={(e) => select({ ...target, part: e.target.value })}
@@ -95,7 +95,7 @@ function Parts({ target }: { target: PartTarget }) {
             {p.label}
           </option>
         ))}
-      </select>
+      </Select>
       {names?.length === 1 && <p>{t('restyling:single')}</p>}
       <FinishEditor key={key} value={(item ?? opening)?.parts[part]} onChange={update} />
       <Button onClick={() => update()}>{t('restyling:reset')}</Button>

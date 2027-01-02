@@ -2,7 +2,7 @@ import { type PointerEvent, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlanLayerProps, Point } from '@/contracts'
 import { editorStore, projectStore, SELECT_TOOL, useEditor, useLevel, useProject } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Icon, Input } from '@/ui/controls'
 import { addWalls, cancel, correct, detect, removeCurrent, useReview } from './session'
 
 export function ReviewPanel() {
@@ -45,7 +45,7 @@ export function ReviewPanel() {
                 useReview.setState({ index: (index + walls.length - 1) % walls.length })
               }
             >
-              ←
+              <Icon name="previous" />
             </Button>
             <span aria-live="polite">
               {t('wall-review:position', { current: index + 1, total: walls.length })}
@@ -54,18 +54,18 @@ export function ReviewPanel() {
               aria-label={t('wall-review:next')}
               onClick={() => useReview.setState({ index: (index + 1) % walls.length })}
             >
-              →
+              <Icon name="next" />
             </Button>
           </div>
-          <p className="text-black/60 text-xs">{t('wall-review:hint')}</p>
+          <p className="text-dim text-xs">{t('wall-review:hint')}</p>
           <label className="flex items-center justify-between">
             {t('wall-review:thickness')}
-            <input
+            <Input
               key={`${walls.length}-${index}`}
               type="number"
               min="1"
               step="any"
-              className="w-20 rounded-lg bg-black/5 px-2 py-1"
+              className="w-20"
               defaultValue={Number(current.thickness.toFixed(2))}
               onChange={(event) => {
                 const thickness = event.target.valueAsNumber
@@ -85,14 +85,14 @@ export function ReviewPanel() {
             </Button>
           </div>
           {walls.length > 1 && (
-            <Button active onClick={() => accept(true)}>
+            <Button look="main" onClick={() => accept(true)}>
               {t('wall-review:all', { count: walls.length })}
             </Button>
           )}
         </>
       ) : (
         <>
-          <p role="status" className="text-black/60 text-xs">
+          <p role="status" className="text-dim text-xs">
             {t(`wall-review:${status}`)}
           </p>
           {status !== 'busy' && (
@@ -145,7 +145,7 @@ export function ReviewLayer({ mmPerPixel: mm }: PlanLayerProps) {
     <g>
       {walls.map(({ id, from, to, thickness }, i) => {
         const coords = { x1: from.x, y1: from.y, x2: to.x, y2: to.y }
-        const color = i === index ? '#dc5327' : '#007b86'
+        const color = i === index ? 'var(--color-accent)' : 'var(--color-suggestion)'
         return (
           <g
             key={id}
@@ -177,7 +177,7 @@ export function ReviewLayer({ mmPerPixel: mm }: PlanLayerProps) {
           cy={current[end].y}
           r={7 * mm}
           fill="white"
-          stroke="#dc5327"
+          stroke="var(--color-accent)"
           strokeWidth={2 * mm}
           style={{ cursor: 'grab' }}
           onPointerDown={(event) => {

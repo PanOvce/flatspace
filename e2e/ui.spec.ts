@@ -1,10 +1,12 @@
-﻿import { expect, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { showBuild } from './layout'
 
 test('shortcuts respect the dialog, focused controls and the active drawing tool', async ({
   page,
 }) => {
   await page.goto('/?sample=rectangle')
   const help = page.getByRole('button', { name: 'Keyboard shortcuts' })
+  await showBuild(page)
   await help.click()
   const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
   await expect(dialog).toBeVisible()
@@ -13,7 +15,7 @@ test('shortcuts respect the dialog, focused controls and the active drawing tool
   await expect(help).toBeFocused()
   const wall = page.getByRole('button', { name: 'Wall', exact: true })
   await expect(wall).toHaveAttribute('aria-pressed', 'false')
-  await page.getByLabel('Jump to panel').focus()
+  await page.getByLabel('Name of Room 1').focus()
   await page.keyboard.press('w')
   await expect(wall).toHaveAttribute('aria-pressed', 'false')
   await help.focus()
@@ -40,7 +42,7 @@ for (const [width, height, sample] of [
     await page.goto(`/?sample=${sample}`)
     const plan = page.getByRole('application', { name: 'Floor plan' })
     await expect(plan.locator('[data-kind=wall]').first()).toBeVisible()
-    for (const name of ['Walk', 'Fly'])
+    for (const name of ['Plan', '3D'])
       await page.getByRole('button', { name, exact: true }).click({ trial: true })
     await page.keyboard.press('0')
     await expect
@@ -48,11 +50,11 @@ for (const [width, height, sample] of [
         plan.locator('[data-kind=wall]').evaluateAll((walls) =>
           walls.every((wall) => {
             const rect = wall.getBoundingClientRect()
-            const narrow = 880 > innerWidth
+            const narrow = 960 > innerWidth
             return (
               rect.top > (narrow ? 88 : 60) &&
               rect.bottom < innerHeight - 65 &&
-              rect.left > (narrow ? 0 : 158) &&
+              rect.left > (narrow ? 0 : 258) &&
               rect.right < innerWidth - (narrow ? 0 : 286)
             )
           }),
@@ -64,15 +66,49 @@ for (const [width, height, sample] of [
       await page.keyboard.press('m')
       await expect(page.getByRole('button', { name: 'Measure', exact: true })).toBeInViewport()
       await page.keyboard.press('Escape')
-      await page.getByRole('button', { name: 'Show panels' }).click()
     }
-    await page.getByLabel('Jump to panel').selectOption({ label: 'Rooms' })
-    await expect(page.getByRole('region', { name: 'Rooms' })).toBeInViewport()
-    await expect(page.getByRole('button', { name: 'Hide panels' })).toBeInViewport({ ratio: 1 })
-    await page.getByRole('button', { name: 'Hide panels' }).click()
-    await expect(page.getByRole('button', { name: 'Show panels' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    )
+    await showBuild(page)
+    const rooms = page.getByRole('region', { name: 'Rooms' })
+    await rooms.scrollIntoViewIfNeeded()
+    await expect(rooms).toBeInViewport()
+    const hide = page.getByRole('button', { name: 'Hide panel', exact: true })
+    await expect(hide).toBeInViewport({ ratio: 1 })
+    await hide.click()
+    await expect(rooms).toBeHidden()
   })
 }
+
+test('the right panel has only what belongs to the selection, and the plan stays where it is', async ({
+  page,
+}) => {
+  await page.goto('/?sample=furnished')
+  const plan = page.getByRole('application', { name: 'Floor plan' })
+  const panel = page.getByRole('complementary', { name: 'Selected' })
+  const items = plan.locator('[data-kind=item]')
+  await expect(items.first()).toBeVisible()
+  await expect(panel).toHaveCount(0)
+  const place = async () => [await plan.getAttribute('viewBox'), await plan.boundingBox()]
+  const before = await place()
+  const sections = () =>
+    panel.getByRole('region').evaluateAll((all) => all.map((one) => one.ariaLabel))
+
+  await items.first().click()
+  expect(await sections()).toEqual(['Properties', 'Turn', 'Colours and materials'])
+  expect(await place()).toEqual(before)
+  await items.nth(1).click({ modifiers: ['Shift'] })
+  expect(await sections()).toEqual(['Group and align'])
+  await page.getByRole('button', { name: 'Deselect' }).click()
+  await expect(panel).toHaveCount(0)
+  expect(await place()).toEqual(before)
+})
+
+test('the grid is there only while drawing', async ({ page }) => {
+  await page.goto('/?sample=rectangle')
+  const grid = page.locator('#plan-grid')
+  await expect(page.locator('[data-kind=wall]').first()).toBeVisible()
+  await expect(grid).toHaveCount(0)
+  await page.keyboard.press('w')
+  await expect(grid).toHaveCount(1)
+  await page.getByRole('tab', { name: 'Furnish' }).click()
+  await expect(grid).toHaveCount(0)
+})

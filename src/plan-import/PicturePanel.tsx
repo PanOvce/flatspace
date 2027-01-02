@@ -2,7 +2,7 @@ import { type ComponentType, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { editorStore, projectStore, SELECT_TOOL, select, useLevel } from '@/core'
-import { Button } from '@/ui/controls'
+import { Button, Icon, Select } from '@/ui/controls'
 import { AngleInput } from './NumberInput'
 import { adjusting, usePictureSize } from './picture-size'
 import { changedAround } from './underlay'
@@ -64,8 +64,7 @@ export function PicturePanel() {
           </label>
           <label className="flex items-center justify-between gap-2">
             {t('plan-import:panel.opacity')}
-            <select
-              className="rounded-lg bg-black/5 px-2 py-1"
+            <Select
               disabled={underlay.hidden}
               value={underlay.opacity ?? 0.6}
               onChange={(event) => {
@@ -80,7 +79,7 @@ export function PicturePanel() {
                   {percent}%
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <Button
             active={on}
@@ -93,7 +92,7 @@ export function PicturePanel() {
           >
             {t(on ? 'plan-import:panel.done' : 'plan-import:panel.move')}
           </Button>
-          {on && <p className="text-black/60 text-xs">{t('plan-import:panel.moveHint')}</p>}
+          {on && <p className="text-dim text-xs">{t('plan-import:panel.moveHint')}</p>}
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <AngleInput
@@ -112,7 +111,7 @@ export function PicturePanel() {
               title={t('plan-import:panel.quarter')}
               onClick={() => turn(underlay.rotation - 90)}
             >
-              ↻
+              <Icon name="turn-right" />
             </Button>
           </div>
           <Button onClick={() => show('rescale')}>{t('plan-import:panel.rescale')}</Button>
@@ -134,7 +133,7 @@ export function PicturePanel() {
         </>
       ) : (
         <>
-          <p className="text-black/60 text-xs">{t('plan-import:panel.hint')}</p>
+          <p className="text-dim text-xs">{t('plan-import:panel.hint')}</p>
           <Button onClick={() => show('import')}>{t('plan-import:panel.import')}</Button>
         </>
       )}

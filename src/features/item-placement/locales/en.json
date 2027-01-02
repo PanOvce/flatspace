@@ -1,7 +1,6 @@
-﻿{
-  "panel": "Item placement",
-  "intro": "Drag an item from Items or My models into the plan or 3D view. Click to place it automatically.",
-  "locked": "Unlock this item in Properties to move or turn it.",
+{
+  "panel": "Turn",
+  "locked": "Unlock this item to move or turn it.",
   "gap": "Nearest gap {{mm}} mm",
   "move": "Move item",
   "add": "Place item",

@@ -83,7 +83,7 @@ function Overlay({ mmPerPixel }: PlanLayerProps) {
 
 export function createOpeningTool(
   kind: Opening['kind'],
-  entry: Pick<Tool, 'id' | 'order' | 'label' | 'shortcut'>,
+  entry: Pick<Tool, 'id' | 'order' | 'label' | 'shortcut' | 'icon'>,
 ): Tool {
   return {
     ...entry,

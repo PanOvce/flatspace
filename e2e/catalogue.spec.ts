@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs'
 import { expect, type Page, test } from '@playwright/test'
+import { show3d, showFurnish, showPlan } from './layout'
 
 const items = (page: Page) =>
   page.getByRole('application', { name: 'Floor plan' }).locator('[data-kind=item]')
@@ -24,29 +25,36 @@ test('every type can be added and is shown in 3D without errors', async ({ page 
   const models: string[] = []
   page.on('request', (request) => request.url().endsWith('.glb') && models.push(request.url()))
   await page.goto('/?sample=awkward')
-  const buttons = list(page).getByRole('button')
-  const count = await buttons.count()
-  expect(count).toBeGreaterThanOrEqual(23)
-  for (let i = 0; i < count; i++) {
-    await buttons.nth(i).click()
-    await expect(items(page)).toHaveCount(i + 1)
+  let added = 0
+  for (const shelf of ['Furniture', 'Kitchen', 'Lamps', 'Decor'] as const) {
+    await showFurnish(page, shelf)
+    const buttons = list(page).getByRole('button')
+    const count = await buttons.count()
+    for (let i = 0; i < count; i++) {
+      await buttons.nth(i).click()
+      added++
+      await expect(items(page)).toHaveCount(added)
+    }
+    for (const picture of await list(page).locator('img').all()) {
+      await picture.scrollIntoViewIfNeeded()
+      await expect
+        .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+        .toBe(160)
+    }
   }
-  for (const picture of await list(page).locator('img').all()) {
-    await picture.scrollIntoViewIfNeeded()
-    await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(160)
-  }
+  expect(added).toBeGreaterThanOrEqual(23)
   await page.screenshot({ path: info.outputPath('plan.png') })
   // Models are loaded only when they are shown.
   expect(models).toEqual([])
-  await page.getByRole('button', { name: 'Fly' }).click()
+  await show3d(page, 'Fly')
   await expect(page.locator('canvas')).toBeVisible()
   const files = readdirSync('public/assets/catalogue').filter((name) => name.endsWith('.glb'))
   await expect.poll(() => new Set(models).size, { timeout: 20_000 }).toBe(files.length)
   await page.waitForTimeout(1500)
   await page.screenshot({ path: info.outputPath('fly.png') })
   // Leaving and coming back uses what was disposed again.
-  await page.getByRole('button', { name: 'Plan' }).click()
-  await page.getByRole('button', { name: 'Walk' }).click()
+  await showPlan(page)
+  await show3d(page)
   await page.waitForTimeout(1500)
   await page.screenshot({ path: info.outputPath('walk.png') })
   expect(problems).toEqual([])
@@ -66,17 +74,18 @@ test('a selected item can be changed, copied, undone and deleted', async ({ page
 
   // Leaving the field by selecting something else keeps the number.
   await panel.getByLabel('Depth').fill('50')
-  await page.mouse.click(40, 700)
+  await page.mouse.click(700, 770)
   await expect(items(page).locator('rect')).toHaveAttribute('height', '500')
   await items(page).click()
 
-  await panel.getByLabel('Locked').check()
+  const lock = panel.getByRole('button', { name: 'Lock size and position' })
+  await lock.click()
   await expect(width).toBeDisabled()
-  await panel.getByLabel('Locked').uncheck()
-  await page.getByRole('button', { name: 'Fly' }).click()
+  await lock.click()
+  await show3d(page, 'Fly')
   await page.waitForTimeout(1000)
   await page.screenshot({ path: info.outputPath('named-box.png') })
-  await page.getByRole('button', { name: 'Plan' }).click()
+  await showPlan(page)
 
   await panel.getByRole('button', { name: 'Duplicate' }).click()
   await expect(items(page)).toHaveCount(2)
@@ -98,7 +107,8 @@ test('options, lights and colours change an item in 3D', async ({ page }, info) 
   await expect(properties(page).getByLabel('Back panel')).toBeChecked()
   await expect(properties(page).getByLabel('Shelves')).toHaveValue('7')
 
-  await page.getByRole('button', { name: 'Fly' }).click()
+  await show3d(page, 'Fly')
+  await showFurnish(page, 'Lamps')
   await add(page, 'ceiling lamp')
   await page.waitForTimeout(1200)
   const picture = () => page.locator('canvas').screenshot()
@@ -106,6 +116,7 @@ test('options, lights and colours change an item in 3D', async ({ page }, info) 
   await properties(page).getByLabel('Light on').uncheck()
   await expect.poll(async () => lit.equals(await picture())).toBe(false)
 
+  await showFurnish(page)
   await add(page, 'armchair')
   await page.waitForTimeout(1200)
   const original = await picture()

@@ -1,24 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#1e1b4b"/>
-      <stop offset="1" stop-color="#090914"/>
-    </linearGradient>
-    <linearGradient id="top" x1="0" y1="1" x2="1" y2="0">
-      <stop stop-color="#22d3ee"/>
-      <stop offset="1" stop-color="#a5f3fc"/>
-    </linearGradient>
-    <linearGradient id="mid" x1="0" y1="1" x2="1" y2="0">
-      <stop stop-color="#8b5cf6"/>
-      <stop offset="1" stop-color="#e879f9"/>
-    </linearGradient>
-    <linearGradient id="stem" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#0ea5e9"/>
-      <stop offset="1" stop-color="#6d28d9"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
-  <path d="M16 24H27V45L16 54Z" fill="url(#stem)"/>
-  <path d="M16 24L28 12H51L39 24Z" fill="url(#top)"/>
-  <path d="M27 40L37 30H48L38 40Z" fill="url(#mid)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.5 1.5 19 21">
+  <style>
+    .line { fill: none; stroke: #52705a; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round }
+    /* In a browser tab. */
+    @media (max-width: 20px) { .line { stroke-width: 1.9 } }
+  </style>
+  <path fill="#eef3ef" d="M12 3l8 4.5l-8 4.5l-8-4.5z"/>
+  <path fill="#cfddd1" d="M4 7.5l8 4.5v9l-8-4.5z"/>
+  <path fill="#b3c6b8" d="M20 7.5l-8 4.5v9l8-4.5z"/>
+  <path class="line" d="M12 3l8 4.5v9l-8 4.5l-8-4.5v-9zM4 7.5l8 4.5l8-4.5M12 12v9M16 5.25l-8 4.5v9"/>
 </svg>
