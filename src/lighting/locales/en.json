@@ -1,4 +1,7 @@
 {
+  "on": "All lamps on",
+  "off": "All lamps off",
+  "lamps": "Switch lamps",
   "title": "Light",
   "quality": "Quality",
   "standard": "Standard",

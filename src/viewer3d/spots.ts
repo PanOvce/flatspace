@@ -42,6 +42,18 @@ function spaceOf(level: Level, roomId: Id, eyeHeight: number): Space | undefined
   const room = service('geometry').roomShapes(level)[roomId]
   if (!room || room.outline.length < 3) return undefined
   const walls = [room.outline, ...room.holes].flatMap(edges)
+  const { around, columns } = solids(level, eyeHeight)
+  const tall = around.filter(({ position, size }) => position.y + size.y > eyeHeight - 200)
+  return {
+    outline: room.outline,
+    holes: room.holes,
+    walls,
+    items: outlines([...around, ...columns]),
+    blockers: [...walls, ...outlines([...tall, ...columns]).flatMap(edges)],
+  }
+}
+
+function solids(level: Level, eyeHeight: number) {
   const around = Object.values(level.items).filter(({ source, position, size }) => {
     const solid = source.kind === 'model' || registries.itemTypes.get(source.typeId)?.solid
     return solid !== false && position.y < eyeHeight + 100 && position.y + size.y > 50
@@ -51,16 +63,17 @@ function spaceOf(level: Level, roomId: Id, eyeHeight: number): Space | undefined
     size,
     rotationY: rotation,
   }))
-  const tall = around.filter(({ position, size }) => position.y + size.y > eyeHeight - 200)
-  const outlines = (list: Pick<Level['items'][Id], 'position' | 'size' | 'rotationY'>[]) =>
-    list.map((entry) => footprint(entry as Level['items'][Id]))
-  return {
-    outline: room.outline,
-    holes: room.holes,
-    walls,
-    items: outlines([...around, ...columns]),
-    blockers: [...walls, ...outlines([...tall, ...columns]).flatMap(edges)],
-  }
+  return { around, columns }
+}
+const outlines = (list: Pick<Level['items'][Id], 'position' | 'size' | 'rotationY'>[]) =>
+  list.map((entry) => footprint(entry as Level['items'][Id]))
+let cached: { level: Level; height: number; paths: Point[][] } | undefined
+export function obstacles(level: Level, height: number) {
+  if (cached?.level === level && cached.height === height) return cached.paths
+  const { around, columns } = solids(level, height)
+  const paths = outlines([...around, ...columns])
+  cached = { level, height, paths }
+  return paths
 }
 
 /** Free distance around a point; negative when it is outside the room or inside furniture. */
