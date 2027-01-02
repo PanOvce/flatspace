@@ -1,18 +1,11 @@
-import { defineModule, NotImplementedError } from '@/contracts'
+﻿import { defineModule } from '@/contracts'
+import { Models } from './Models'
+import { models } from './service'
 
-const missing = async () => {
-  throw new NotImplementedError('Importing models')
-}
-
-/** STAND-IN (package G). */
 export default defineModule({
   name: 'models',
-  setup: ({ provide }) =>
-    provide('models', {
-      inspect: missing,
-      add: missing,
-      list: async () => [],
-      remove: missing,
-      load: missing,
-    }),
+  setup({ provide, registries }) {
+    provide('models', models)
+    registries.panels.add({ id: 'models.library', order: 25, label: 'models:title', Panel: Models })
+  },
 })

@@ -390,17 +390,25 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### G. models
 
-**Status:** not started
+**Status:** ready for review (2027-01-02)
 
-**What works now:** -
+**What works now:** Drop or select multiple GLBs, review one at a time, correct scale and front, choose placement, category and name. My models follows the browser across projects. Click a saved model to place it.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- Use service('models').inspect(file), then add(file, info) with the same Blob. Pass the final dimensions in mm after turning the front. load(assetId) returns a shared object. Clone before editing it.
+- M can use list() for mount, size and name. R should avoid a second window drop handler for GLBs.
+- Removing a library entry keeps the underlying asset for existing items, project exports and undo.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- The library index uses Dexie. Size and front travel in GLB asset extras so exported items work without that index. Saving identical content with the same transform updates its library entry.
+- Reject files over 256 MiB and linked resources. Warn above 100,000 triangles or if the longest edge falls outside 50?10,000 mm. Cap textures at 2048 pixels. Resized PNGs replace texture references while original binary offsets stay intact, so stored files may grow.
+- Draco, Meshopt and Basis decoders come from three.js. Basis uses RGBA so resizing works across GPUs.
+
+**Surprises and dead ends:** Use the app's i18n instance through react-i18next. The default instance has no translations.
+
+**Not done or not tested:** Synthetic GLBs in unit tests and Chromium (pnpm exec playwright test -c src/models/browser.config.ts). No end-to-end compressed samples, HDR textures or other browsers tested. Automatic placement tries room centres, wall midpoints and furniture. Drag placement belongs to M.
 
 ### H. materials
 
