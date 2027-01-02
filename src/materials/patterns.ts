@@ -4,10 +4,21 @@
  * A pattern only says how a spot differs from the material's colour. Any colour therefore works
  * with any pattern, and the average on the wall is the colour the user picked.
  */
-import { cloud, hash, mod, nearest, noise } from './noise'
+import { cloud, hash, mod, nearest, noise, pits } from './noise'
 
-/** `tone` multiplies the colour (1 is unchanged), `height` is in millimetres. */
-export type Spot = { tone: number | [red: number, green: number, blue: number]; height: number }
+/**
+ * `tone` multiplies the colour (1 is unchanged), `height` is in millimetres. `dull` is 0 where the
+ * surface shines as the user chose and 1 where it doesn't shine, as in a joint. A pattern gives it
+ * everywhere or nowhere.
+ *
+ * Rooms are mostly lit by soft light from everywhere, which hardly shows heights. Anything deep must
+ * therefore be darker in `tone` too.
+ */
+export type Spot = {
+  tone: number | [red: number, green: number, blue: number]
+  height: number
+  dull?: number
+}
 /** `u` and `v` run from 0 to 1 over one repeat, `v` upwards. Must repeat without a seam. */
 export type Pattern = (u: number, v: number) => Spot
 
@@ -17,16 +28,24 @@ const step = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t)
 }
 
+/** Put on with a trowel: wide strokes, sandy grain and a few small holes. One repeat is 800 mm. */
 export const plaster: Pattern = (u, v) => {
-  const rough = cloud(u, v, 24, 24, 4, 1)
-  return { tone: 0.97 + rough * 0.06, height: rough * 2.5 }
+  const rough = cloud(u, v, 20, 20, 3, 1)
+  const bend = noise(u * 4, v * 4, 4, 4, 5) * 0.1
+  const stroke = noise(u * 5, (v + bend) * 46, 5, 46, 6) * noise(u * 6, v * 6, 6, 6, 7)
+  const grain = noise(u * 260, v * 260, 260, 260, 8)
+  const hole = pits(u, v, 46, 46, 9, 0.3, 0.07, 0.24)
+  return {
+    tone: 0.9 + rough * 0.1 + stroke * 0.1 + (grain - 0.5) * 0.09 - hole * 0.5,
+    height: rough * 2.2 + stroke * 1.2 + grain * 0.35 - hole * 1.2,
+  }
 }
 
 /** The fine unevenness a paint roller leaves. */
 export const rolled: Pattern = (u, v) => {
   const fine = cloud(u, v, 110, 110, 2, 3)
   const wide = cloud(u, v, 3, 3, 3, 4)
-  return { tone: 0.985 + wide * 0.02 + fine * 0.01, height: fine * 0.35 }
+  return { tone: 0.975 + wide * 0.02 + fine * 0.03, height: fine * 0.5 }
 }
 
 /** One veneer sheet: soft lines of uneven width and strength, fine fibres and short dark pores. */
@@ -36,8 +55,11 @@ export const wood: Pattern = (u, v) => {
   const lines = 0.5 + 0.5 * Math.sin((v * 11 + wave * 4) * Math.PI * 2)
   const fibre = noise(u * 8, v * 150, 8, 150, 23)
   const pore = step(0.74, 0.95, noise(u * 46, v * 230, 46, 230, 24))
-  const g = 0.3 * lines * broad + 0.26 * broad + 0.44 * fibre - pore * 0.24
-  return { tone: [0.8 + g * 0.42, 0.75 + g * 0.52, 0.67 + g * 0.64], height: g * 0.12 }
+  const g = 0.3 * lines * broad + 0.26 * broad + 0.44 * fibre - pore * 0.32
+  return {
+    tone: [0.8 + g * 0.42, 0.75 + g * 0.52, 0.67 + g * 0.64],
+    height: g * 0.12 - pore * 0.08,
+  }
 }
 
 /** How far inside an edge, as 0 in the gap to 1 on the piece. Sizes in millimetres. */
@@ -69,11 +91,11 @@ function floorGrain(u: number, v: number) {
 function piece(along: number, across: number, length: number, width: number, seed: number): Spot {
   const solid = inside(toEdge(along, across, length, width), 1.2, 2)
   const g = floorGrain(along / 1700 + hash(seed, 1), across / 420 + hash(seed, 2))
-  const tone = (0.9 + hash(seed, 3) * 0.2) * (0.84 + g * 0.32) * (0.5 + 0.5 * solid)
+  const tone = (0.9 + hash(seed, 3) * 0.2) * (0.84 + g * 0.32) * (0.36 + 0.64 * solid)
   const warm = 0.97 + hash(seed, 4) * 0.06
   return {
     tone: [tone * warm, tone * (0.96 + g * 0.06), (tone * (0.9 + g * 0.14)) / warm],
-    height: solid * 0.5,
+    height: solid * 0.8,
   }
 }
 
@@ -155,29 +177,73 @@ function laid({ width, height, columns, rows, gap, shift = 0 }: Grid, u: number,
   return { solid: inside(edge, gap, 1.5), seed: 1 + column * 64 + row }
 }
 
-/** `joint` is how bright the joints are compared with the tiles. */
+type Tile = {
+  /** How bright the joints are compared with the tiles. */
+  joint: number
+  /** How much tiles differ from each other and within themselves. */
+  variation: number
+  /** What the surface is like. Glazed tiles are smooth. */
+  surface?: 'burnt clay' | 'split stone'
+}
+
 export const tiles =
-  (grid: Grid, joint: number, variation: number): Pattern =>
+  (grid: Grid, { joint, variation, surface }: Tile): Pattern =>
   (u, v) => {
     const { solid, seed } = laid(grid, u, v)
-    const tile =
+    let tile =
       1 + (hash(seed, 4) - 0.5) * variation + (cloud(u, v, 8, 8, 4, 9) - 0.5) * variation * 1.5
-    return { tone: joint + (tile - joint) * solid, height: solid * 1.2 }
+    let height = 0
+    let hole = 0
+    if (surface === 'burnt clay') {
+      const grain = noise(u * 400, v * 400, 400, 400, 13) - 0.5
+      hole = pits(u, v, 80, 80, 14, 0.3, 0.08, 0.22)
+      tile = (tile + grain * 0.12) * (1 - hole * 0.4)
+      height = grain * 0.3 - hole * 1.2
+    } else if (surface === 'split stone') {
+      // Every tile is another piece of stone, split into uneven layers that run one way.
+      const a = u + hash(seed, 8)
+      const b = v + hash(seed, 9)
+      const relief = cloud(a, b, 9, 26, 5, 15) - 0.5
+      const split = step(0.6, 0.66, cloud(a, b, 7, 18, 4, 25))
+      const grain = noise(u * 420, v * 420, 420, 420, 21) - 0.5
+      tile *= 1 + relief * 0.9 + split * 0.12 + grain * 0.16
+      height = relief * 4 + split * 0.9 + grain * 0.2
+    }
+    const sand = noise(u * 430, v * 430, 430, 430, 22) - 0.5
+    const grout = joint * (1 + sand * 0.25)
+    return {
+      tone: grout + (tile - grout) * solid,
+      height: solid * 1.6 + height * solid,
+      dull: 1 - solid * (1 - hole),
+    }
   }
 
 export const bricks =
   (grid: Grid): Pattern =>
   (u, v) => {
     const rough = cloud(u, v, 30, 30, 4, 31)
-    const { solid, seed } = laid(grid, u + (rough - 0.5) * 0.004, v)
-    const shade = 0.72 + hash(seed, 5) * 0.5 + (rough - 0.5) * 0.5
+    const chipped = noise(u * 90, v * 68, 90, 68, 36) - 0.5
+    const { solid, seed } = laid(
+      grid,
+      u + (rough - 0.5) * 0.006 + chipped * 0.002,
+      v + (rough - 0.5) * 0.005 + chipped * 0.002,
+    )
+    const sand = noise(u * 400, v * 300, 400, 300, 37)
+    const hole = Math.max(
+      pits(u, v, 28, 21, 38, 0.4, 0.05, 0.16),
+      pits(u, v, 84, 63, 43, 0.3, 0.09, 0.24) * 0.8,
+    )
+    const shade =
+      (0.72 + hash(seed, 5) * 0.5 + (rough - 0.5) * 0.6 + (sand - 0.5) * 0.14) * (1 - hole * 0.5)
     const warm = hash(seed, 6) * 0.16
-    const mortar = 1.3 + rough * 0.3
+    // Joints lie deeper, so less light gets in beside the bricks.
+    const mortar = (1.35 + rough * 0.3 + (sand - 0.5) * 0.4) * (1 - 2.2 * solid * (1 - solid))
     const blend = (brick: number, factor: number) =>
       mortar * factor + (brick - mortar * factor) * solid
     return {
       tone: [blend(shade, 0.85), blend(shade * (1 - warm), 1.5), blend(shade * (1 - warm), 1.9)],
-      height: solid * 5 + rough * 2.5,
+      height: solid * 6 + rough * 2.5 + sand * (0.9 - solid * 0.6) - hole * 2 * solid,
+      dull: 1 - solid * (1 - hole),
     }
   }
 
@@ -209,19 +275,34 @@ export const terrazzo: Pattern = (u, v) => {
   return { tone, height: 0 }
 }
 
+/** Cast concrete with the holes that air leaves, more of them in some places. One repeat is 2 m. */
 export const concrete: Pattern = (u, v) => {
   const blotch = cloud(u, v, 3, 3, 6, 81)
-  const pore = nearest(u * 40, v * 40, 40, 40, 82)
-  const hole = pore.id > 0.72 ? 1 - step(0.04, 0.13, pore.distance) : 0
-  return { tone: 0.78 + blotch * 0.44 - hole * 0.25, height: blotch * 1.5 - hole * 1.5 }
+  const spread = cloud(u, v, 5, 5, 2, 82)
+  const grain = noise(u * 500, v * 500, 500, 500, 83)
+  const hole = Math.max(
+    pits(u, v, 24, 24, 84, 0.1 + spread * 0.7, 0.04, 0.12),
+    pits(u, v, 90, 90, 87, spread ** 2 * 0.8, 0.08, 0.2) * 0.8,
+  )
+  return {
+    tone: (0.78 + blotch * 0.44 + (grain - 0.5) * 0.12) * (1 - hole * 0.55),
+    height: blotch * 1.5 + grain * 0.3 - hole * 3,
+    dull: hole,
+  }
 }
+
+/** Fibres and grain of paper, about -0.5 to 0.5. */
+const paper = (u: number, v: number, count: number) =>
+  noise(u * count, v * count, count, count, 91) * 0.6 +
+  noise(u * count * 0.25, v * count, count / 4, count, 92) * 0.4 -
+  0.5
 
 export const stripes: Pattern = (u, v) => {
   const x = mod(u * 4, 1)
   const band = step(0.24, 0.25, x) - step(0.74, 0.75, x)
   return {
-    tone: 1.05 - band * 0.16 + (noise(u * 160, v * 160, 160, 160, 91) - 0.5) * 0.04,
-    height: 0,
+    tone: 1.05 - band * 0.16 + paper(u, v, 200) * 0.08,
+    height: paper(u, v, 200) * 0.15,
   }
 }
 
@@ -238,7 +319,12 @@ export const leaves: Pattern = (u, v) => {
     return Math.abs(a) < 0.27 ? body * step(0.004, 0.012, Math.abs(b)) : 0
   }
   const shape = Math.max(leaf(1, -0.14), leaf(Math.PI - 1, 0.14))
-  return { tone: [1.05 - shape * 0.42, 1.05 - shape * 0.3, 1.05 - shape * 0.4], height: 0 }
+  const grain = paper(u, v, 300)
+  const ground = 1.05 + grain * 0.08
+  return {
+    tone: [ground - shape * 0.42, ground - shape * 0.3, ground - shape * 0.4],
+    height: grain * 0.15 + shape * 0.1,
+  }
 }
 
 /** Threads over and under each other. `count` threads each way, an even number. */
@@ -302,9 +388,16 @@ export type Pixels = {
   /** RGBA, row 0 at `v` = 0. Brightest value is 255 for more precision. */
   color: Uint8Array<ArrayBuffer>
   normal: Uint8Array<ArrayBuffer>
+  /** Red and green, of which green says how rough it is. Only for patterns with `dull`. */
+  rough?: Uint8Array<ArrayBuffer>
+  /** The brightest tone, which became 255. */
+  peak: number
   /** Multiply the material's colour with this, so that the average is right. */
   gain: [number, number, number]
 }
+
+/** A dull spot is this many times as rough as the rest, as far as that is possible. */
+export const DULL = 4
 
 const STEPS = 4096
 /** Linear 0 to 1 as a screen colour from 0 to 255, prepared because textures have many pixels. */
@@ -313,21 +406,28 @@ const SRGB = Uint8Array.from({ length: STEPS + 1 }, (_, i) => {
   return Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055))
 })
 
-/** Calculates one repeat. `millimetres` is its real width, for the slopes of the normal map. */
+/**
+ * Calculates one repeat. `millimetres` is its real width, for the slopes of the normal map.
+ * With the `peak` of the same pattern in another size, both have the same colours.
+ */
 export function render(
   pattern: Pattern,
   width: number,
   height: number,
   millimetres: number,
+  fixedPeak?: number,
 ): Pixels {
   const count = width * height
   const tones = new Float32Array(count * 3)
   const heights = new Float32Array(count)
   const sum = [0, 0, 0]
   let peak = 0
+  const rough = pattern(0, 0).dull === undefined ? undefined : new Uint8Array(count * 2)
   for (let i = 0; i < count; i++) {
     const spot = pattern(((i % width) + 0.5) / width, (Math.floor(i / width) + 0.5) / height)
     heights[i] = spot.height
+    if (rough)
+      rough[i * 2 + 1] = Math.round((255 * (1 + (DULL - 1) * clamp(spot.dull ?? 0))) / DULL)
     for (let c = 0; c < 3; c++) {
       const tone = Math.max(0, typeof spot.tone === 'number' ? spot.tone : (spot.tone[c] as number))
       tones[i * 3 + c] = tone
@@ -335,6 +435,7 @@ export function render(
       peak = Math.max(peak, tone)
     }
   }
+  peak = fixedPeak ?? peak
   const color = new Uint8Array(count * 4)
   const normal = new Uint8Array(count * 4)
   // Two pixels lie between the heights that are compared.
@@ -350,7 +451,7 @@ export function render(
     const dy = (below - above) * slope
     const length = Math.sqrt(dx * dx + dy * dy + 1)
     for (let c = 0; c < 3; c++) {
-      const part = (tones[i * 3 + c] as number) / peak
+      const part = Math.min(1, (tones[i * 3 + c] as number) / peak)
       color[i * 4 + c] = SRGB[Math.round(part * STEPS)] as number
     }
     normal[i * 4] = Math.round((dx / length / 2 + 0.5) * 255)
@@ -359,5 +460,5 @@ export function render(
     color[i * 4 + 3] = normal[i * 4 + 3] = 255
   }
   const gain = sum.map((s) => (peak * count) / s) as Pixels['gain']
-  return { width, height, color, normal, gain }
+  return { width, height, color, normal, rough, peak, gain }
 }

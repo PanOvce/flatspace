@@ -38,7 +38,10 @@ export class Used {
       if (geometry) this.note(geometry)
       if (skeleton?.boneTexture) this.note(skeleton.boneTexture)
       for (const one of [material ?? []].flat()) {
-        if (!this.note(one, one.version)) continue
+        // Our textures get a new picture once the sharp version is ready.
+        const { map } = one as Material & { map?: Texture | null }
+        const known = !map || this.known.has(map)
+        if (!this.note(one, one.version) && known) continue
         for (const value of Object.values(one)) if (value instanceof Texture) this.note(value)
       }
     })

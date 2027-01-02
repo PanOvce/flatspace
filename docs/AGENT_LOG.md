@@ -281,6 +281,7 @@ Read from its source, not run. (2027-01-01)
 **Decisions and why:**
 
 - Daylight is calculated on the processor from rooms and openings, and given to three.js as a grid of light probes. Any standard material uses it unchanged, and light doesn't leak through walls, because every cell belongs to the room on its side of the wall.
+- three.js looks up calculated light half a layer off a surface, in the direction of its bumps. The grid therefore reaches a little past floor and ceiling (`SPARE` in `light-grid.ts`). Before that, bumpy walls had bright specks along the ceiling and skirting. (2027-01-02)
 - Invisible casters (`casters.ts`) copy walls, ceilings and closed doors for shadows, so nothing depends on how package C draws.
 - The nearest lamps cast shadows, 3 in standard and 1 in low. The others are part of the grid, behind walls too.
 - Own render passes instead of `postprocessing`: averaging at rest needs control over every pass. That package has since been removed.
@@ -436,6 +437,8 @@ The software values come from 2 to 15 frames, so they are rough.
 **What works now:** 33 finishes across 12 categories, visual and hex colour input, recent colours, project palette, browser eyedropper where available, tint and replacement modes, glossiness, repeat width, rotation, offsets and project photo uploads.
 
 **UX step 5 (2027-01-02):** new oak, boards and cloth patterns with more pixels (`pixels` in `library.ts`) and sharp textures at low angles. Boards now repeat every 3600 mm, linen 320, canvas 400 and loop carpet 600; a repeat width saved in a project is kept, so its pieces look smaller. `materials.wallPaint` can be used in `forSurface` but is not in the list. The most common textures are calculated while the page is idle. Each takes roughly 0.1 to 0.2 s, otherwise at first use.
+
+**Stronger textures (2027-01-02):** holes, joints and grain are sharp now, up to 1024 pixels across one repeat. `maps.ts` makes a 256 pixel version at once (up to about 50 ms) and `worker.ts` the sharp one (0.1 to 0.7 s), which replaces the picture inside the same texture objects. Soft room light hardly shows a normal map, so a pattern must also be darker where it is deep. `dull` in a pattern makes joints and holes less shiny through a roughness map: `material.roughness` is then `DULL` (4) times the real value, so don't read it back. Memory on the graphics card: up to 14 MB for each pattern in use. There are no separate quality settings for textures, because the worker keeps the page free.
 
 **How to use it from other modules:** Use `service('materials').FinishEditor` with a part finish and a continuous change callback. Key it by target and merge consecutive edits. For a surface, wrap its use in a replacement and translate a tint into the current use's tint. O owns target selection, zones and removing overrides to restore the original. Supply UVs in metres to `forSurface`. Pass the original material to `forPart` for multiplicative tint. Leave shared materials untouched.
 

@@ -61,3 +61,37 @@ export function nearest(x: number, y: number, px: number, py: number, seed = 0) 
   }
   return { distance, id }
 }
+
+/**
+ * Scattered round holes, 0 outside to 1 at the bottom. `amount` is the part of the cells with a
+ * hole. `small` and `large` are radii in cells, at most 0.5, and most holes are small.
+ */
+export function pits(
+  u: number,
+  v: number,
+  px: number,
+  py: number,
+  seed: number,
+  amount: number,
+  small: number,
+  large: number,
+) {
+  const x = u * px
+  const y = v * py
+  let depth = 0
+  for (let i = Math.floor(x - 0.5); i <= Math.floor(x + 0.5); i++) {
+    for (let j = Math.floor(y - 0.5); j <= Math.floor(y + 0.5); j++) {
+      const a = mod(i, px)
+      const b = mod(j, py)
+      const id = hash(a, b, seed + 2)
+      if (id >= amount) continue
+      const radius = small + (large - small) * hash(a, b, seed + 3) ** 3
+      // Slightly longer one way than the other, because perfect circles look drilled.
+      const dx = x - i - hash(a, b, seed)
+      const dy = (y - j - hash(a, b, seed + 1)) * (1 + hash(a, b, seed + 4) * 0.5)
+      const distance = Math.sqrt(dx * dx + dy * dy) / radius
+      if (distance < 1) depth = Math.max(depth, ease(Math.min(1, (1 - distance) / 0.45)))
+    }
+  }
+  return depth
+}

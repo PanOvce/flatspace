@@ -43,36 +43,51 @@ const wood = { pattern: p.wood, aspect: 0.5, pixels: 768 }
 const boards = { pattern: p.boards(3600, 1800, 12, 2), aspect: 0.5, pixels: 1280 }
 const square = { width: 1200, height: 1200, columns: 4, rows: 4, gap: 3 }
 const metro = { width: 800, height: 800, columns: 4, rows: 8, gap: 2.5, shift: 0.5 }
+const glazed = (grid: Parameters<typeof p.tiles>[0], joint: number, variation: number) => ({
+  pattern: p.tiles(grid, { joint, variation }),
+  pixels: 768,
+})
 const brick = {
   pattern: p.bricks({ width: 1000, height: 750, columns: 4, rows: 10, gap: 11, shift: 0.5 }),
   aspect: 0.75,
+  pixels: 1024,
 }
+const concrete = { pattern: p.concrete, pixels: 1024 }
 
 /** The key is both the end of the id and of the text key. */
 const LIBRARY: Record<string, Entry> = {
   paint: entry('paint', '#ffffff', 0.1, 1000),
-  plaster: entry('paint', '#eeeae0', 0.05, 800, { pattern: p.plaster }),
+  plaster: entry('paint', '#eeeae0', 0.05, 800, { pattern: p.plaster, pixels: 768 }),
   oak: entry('wood', '#c09a6b', 0.3, 1200, wood),
   walnut: entry('wood', '#6f4b33', 0.35, 1200, wood),
   pine: entry('wood', '#dcb982', 0.25, 1200, wood),
   ash: entry('wood', '#3b3430', 0.3, 1200, wood),
   oakBoards: entry('parquet', '#bd9669', 0.35, 3600, boards),
   greyBoards: entry('parquet', '#a39a8d', 0.25, 3600, boards),
-  herringbone: entry('parquet', '#b0875a', 0.4, 700, { pattern: p.herringbone(700, 5) }),
-  mosaic: entry('parquet', '#9a6c44', 0.4, 600, { pattern: p.mosaic(600, 5) }),
-  whiteTile: entry('tile', '#eceae4', 0.75, 1200, { pattern: p.tiles(square, 0.62, 0.03) }),
-  metroTile: entry('tile', '#f1efe9', 0.85, 800, { pattern: p.tiles(metro, 0.6, 0.04) }),
-  terracotta: entry('tile', '#b5694a', 0.2, 1200, { pattern: p.tiles(square, 1.35, 0.3) }),
-  slateTile: entry('tile', '#4c5154', 0.35, 1200, { pattern: p.tiles(square, 1.6, 0.25) }),
-  marble: entry('stone', '#e9e7e2', 0.8, 1500, { pattern: p.marble }),
-  granite: entry('stone', '#77736f', 0.7, 500, { pattern: p.granite }),
-  terrazzo: entry('stone', '#ddd8ce', 0.6, 600, { pattern: p.terrazzo }),
-  concrete: entry('concrete', '#a3a19c', 0.15, 2000, { pattern: p.concrete }),
-  darkConcrete: entry('concrete', '#63625f', 0.3, 2000, { pattern: p.concrete }),
+  herringbone: entry('parquet', '#b0875a', 0.4, 700, {
+    pattern: p.herringbone(700, 5),
+    pixels: 768,
+  }),
+  mosaic: entry('parquet', '#9a6c44', 0.4, 600, { pattern: p.mosaic(600, 5), pixels: 768 }),
+  whiteTile: entry('tile', '#eceae4', 0.75, 1200, glazed(square, 0.62, 0.03)),
+  metroTile: entry('tile', '#f1efe9', 0.85, 800, glazed(metro, 0.6, 0.04)),
+  terracotta: entry('tile', '#b5694a', 0.2, 1200, {
+    pattern: p.tiles(square, { joint: 1.35, variation: 0.3, surface: 'burnt clay' }),
+    pixels: 1024,
+  }),
+  slateTile: entry('tile', '#4c5154', 0.35, 1200, {
+    pattern: p.tiles(square, { joint: 1.6, variation: 0.25, surface: 'split stone' }),
+    pixels: 1024,
+  }),
+  marble: entry('stone', '#e9e7e2', 0.8, 1500, { pattern: p.marble, pixels: 768 }),
+  granite: entry('stone', '#77736f', 0.7, 500, { pattern: p.granite, pixels: 512 }),
+  terrazzo: entry('stone', '#ddd8ce', 0.6, 600, { pattern: p.terrazzo, pixels: 768 }),
+  concrete: entry('concrete', '#a3a19c', 0.15, 2000, concrete),
+  darkConcrete: entry('concrete', '#63625f', 0.3, 2000, concrete),
   redBrick: entry('brick', '#a3583f', 0.05, 1000, brick),
   whiteBrick: entry('brick', '#e6e1d8', 0.1, 1000, brick),
-  stripedPaper: entry('wallpaper', '#cdd5cf', 0.1, 400, { pattern: p.stripes }),
-  leafPaper: entry('wallpaper', '#d9ddcb', 0.1, 640, { pattern: p.leaves }),
+  stripedPaper: entry('wallpaper', '#cdd5cf', 0.1, 400, { pattern: p.stripes, pixels: 512 }),
+  leafPaper: entry('wallpaper', '#d9ddcb', 0.1, 640, { pattern: p.leaves, pixels: 768 }),
   loopCarpet: entry('carpet', '#9b948a', 0, 600, { pattern: p.loops(84, 2.5), pixels: 420 }),
   softCarpet: entry('carpet', '#d8cfc0', 0, 400, { pattern: p.loops(100, 3) }),
   steel: entry('metal', '#b9bcbe', 0.65, 300, { pattern: p.brushed, metalness: 0.75 }),

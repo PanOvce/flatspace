@@ -1,9 +1,9 @@
-﻿import { MeshStandardMaterial, Texture, Vector2 } from 'three'
+import { MeshStandardMaterial, Texture, Vector2 } from 'three'
 import { expect, test } from 'vitest'
 import { registries } from '@/core'
 import { CATEGORIES, definitions, looks } from './library'
 import en from './locales/en.json'
-import { render } from './patterns'
+import { DULL, render } from './patterns'
 import { forPart, forSurface, withShade } from './three-materials'
 
 for (const definition of definitions) registries.materials.add(definition)
@@ -61,4 +61,29 @@ test('the shaded version of a material is shared and goes when its material goes
   expect(dark.map).toBe((plain as MeshStandardMaterial).map)
   plain.dispose()
   expect(withShade(plain)).not.toBe(dark)
+})
+
+test('a sharper version has the same colours, and holes are darker than the surface', () => {
+  const pattern = looks.get('materials.concrete')?.pattern
+  if (!pattern) throw Error('Missing pattern')
+  const soft = render(pattern, 128, 128, 2000)
+  const sharp = render(pattern, 512, 512, 2000, soft.peak)
+  for (const c of [0, 1, 2] as const) {
+    expect((sharp.gain[c] as number) / (soft.gain[c] as number)).toBeCloseTo(1, 1)
+  }
+  const mean = { hole: [0, 0], flat: [0, 0] } as Record<'hole' | 'flat', [number, number]>
+  for (let i = 0; i < 512 * 512; i++) {
+    const at = mean[(sharp.rough?.[i * 2 + 1] as number) > 200 ? 'hole' : 'flat']
+    at[0] += sharp.color[i * 4] as number
+    at[1]++
+  }
+  expect(mean.hole[1]).toBeGreaterThan(100)
+  expect(mean.hole[0] / mean.hole[1]).toBeLessThan((mean.flat[0] / mean.flat[1]) * 0.85)
+})
+
+test('the chosen shine stays where a surface with joints or holes is not dull', () => {
+  const tile = forSurface({ materialId: 'materials.whiteTile', glossiness: 0.9 })
+  const { roughness, roughnessMap } = tile as MeshStandardMaterial
+  expect(roughnessMap).toBeTruthy()
+  expect(roughness / DULL).toBeCloseTo(0.1)
 })
