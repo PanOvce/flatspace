@@ -25,7 +25,5 @@
   "heavy": "{{count}} triangles may slow down the 3D view.",
   "units": "Unusual size. Check the units before saving.",
   "saveError": "Cannot access the model library. Check browser storage.",
-  "remove": "Remove {{name}} from My models",
-  "place": "Place model",
-  "space": "No suitable spot found. Try another room or clear some space."
+  "remove": "Remove {{name}} from My models"
 }

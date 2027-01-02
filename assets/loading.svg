@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.5 1.5 19 21">
+  <!-- The app icon, drawing itself: first the lines, then the colour. -->
+  <style>
+    .line { fill: none; stroke: #52705a; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; animation: draw 2.8s infinite ease-in-out }
+    .faces { animation: colour 2.8s infinite ease-in-out }
+    @keyframes draw {
+      0% { stroke-dashoffset: 1; opacity: 0 }
+      4% { opacity: 1 }
+      45%, 80% { stroke-dashoffset: 0; opacity: 1 }
+      95%, 100% { stroke-dashoffset: 0; opacity: 0 }
+    }
+    @keyframes colour {
+      0%, 35% { opacity: 0 }
+      55%, 80% { opacity: 1 }
+      95%, 100% { opacity: 0 }
+    }
+  </style>
+  <g class="faces">
+    <path fill="#eef3ef" d="M12 3l8 4.5l-8 4.5l-8-4.5z"/>
+    <path fill="#cfddd1" d="M4 7.5l8 4.5v9l-8-4.5z"/>
+    <path fill="#b3c6b8" d="M20 7.5l-8 4.5v9l8-4.5z"/>
+  </g>
+  <path class="line" pathLength="1" d="M12 3l8 4.5v9l-8 4.5l-8-4.5v-9z"/>
+  <path class="line" pathLength="1" d="M4 7.5l8 4.5l8-4.5"/>
+  <path class="line" pathLength="1" d="M12 12v9"/>
+  <path class="line" pathLength="1" d="M16 5.25l-8 4.5v9"/>
+</svg>

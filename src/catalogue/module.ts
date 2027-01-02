@@ -1,5 +1,6 @@
 import { type CatalogueService, defineModule, SHELVES } from '@/contracts'
 import { registries as allRegistries } from '@/core'
+import { placeItem } from './add-item'
 import { itemsPanelOf } from './ItemsPanel'
 import { ItemPanel, MeasuresPanel } from './PropertiesPanel'
 import { itemTypes, startParts } from './starter-set'
@@ -17,6 +18,7 @@ const catalogue: CatalogueService = {
       ...overrides,
     }
   },
+  addItem: placeItem,
 }
 
 export default defineModule({

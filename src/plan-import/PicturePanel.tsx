@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { editorStore, projectStore, SELECT_TOOL, select, useLevel } from '@/core'
-import { Button, Icon, Select } from '@/ui/controls'
+import { Button, Icon, Select, useTouch } from '@/ui/controls'
 import { dialogs } from './dialogs'
 import { AngleInput } from './NumberInput'
 import { adjusting, usePictureSize } from './picture-size'
@@ -9,6 +9,7 @@ import { changedAround } from './underlay'
 
 export function PicturePanel() {
   const { t } = useTranslation()
+  const touch = useTouch()
   const { underlay } = useLevel()
   const { on } = useStore(adjusting)
   const size = usePictureSize(underlay?.assetId)
@@ -68,7 +69,11 @@ export function PicturePanel() {
           >
             {t(on ? 'plan-import:panel.done' : 'plan-import:panel.move')}
           </Button>
-          {on && <p className="text-dim text-xs">{t('plan-import:panel.moveHint')}</p>}
+          {on && (
+            <p className="text-dim text-xs">
+              {t(touch ? 'plan-import:panel.moveTouchHint' : 'plan-import:panel.moveHint')}
+            </p>
+          )}
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <AngleInput

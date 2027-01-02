@@ -138,6 +138,12 @@ export type PlacementService = {
 export type CatalogueService = {
   /** A new item of a registered type, standing at the origin. */
   createItem(typeId: string, overrides?: Partial<Item>): Item
+  /**
+   * Puts a new item, of the catalogue or imported, in a free place where the user is looking, and
+   * selects it. Its position doesn't matter. Tells the user when there is no good place; the
+   * result is undefined when nothing was added.
+   */
+  addItem(item: Item): Id | undefined
 }
 
 // --- materials (package H) ---

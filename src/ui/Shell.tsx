@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { editorStore, useEditor, useHistory, useRegistry } from '@/core'
 import icon from '../../assets/icon.svg'
+import loading from '../../assets/loading.svg'
 import { Button, Icon } from './controls'
 import { Details } from './Details'
 import { Dock } from './Dock'
@@ -119,8 +120,20 @@ function Panels() {
   )
 }
 
-export function Shell() {
+/** The same moving logo as in index.html. Like there, a short wait shows nothing. */
+function Loading() {
   const { t } = useTranslation()
+  return (
+    <div className="fs-loading grid h-full place-items-center">
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcSet={icon} />
+        <img src={loading} alt={t('ui:loading')} width="104" height="115" />
+      </picture>
+    </div>
+  )
+}
+
+export function Shell() {
   const mode = useEditor((state) => state.mode)
   const narrow = useNarrow()
   const view = useRegistry('views').find(({ modes }) => modes.includes(mode))
@@ -136,9 +149,7 @@ export function Shell() {
       data-view={mode === 'plan' ? 'plan' : 'scene'}
     >
       <main className="absolute inset-0">
-        <Suspense fallback={<p className="grid h-full place-items-center">{t('ui:loading')}</p>}>
-          {view && <view.View key={view.id} />}
-        </Suspense>
+        <Suspense fallback={<Loading />}>{view && <view.View key={view.id} />}</Suspense>
       </main>
       <header className="fs-header">
         <div className="fs-brand">

@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { I18nextProvider } from 'react-i18next'
 import { service } from '@/core'
 import { createTranslations, loadModules } from './load-modules'
+import { endLoading } from './loading'
 import { openProject } from './open-project'
 
 loadModules()
@@ -20,3 +21,5 @@ createRoot(root).render(
     </I18nextProvider>
   </StrictMode>,
 )
+// The first frame after this one has the app in it.
+requestAnimationFrame(() => requestAnimationFrame(endLoading))

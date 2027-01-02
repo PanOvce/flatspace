@@ -498,3 +498,12 @@ body {
     max-height: calc(100dvh - 62px);
   }
 }
+
+.fs-loading {
+  animation: fs-loading-appear 0.2s 0.25s both;
+}
+@keyframes fs-loading-appear {
+  from {
+    opacity: 0;
+  }
+}

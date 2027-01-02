@@ -439,6 +439,12 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Not done or not tested:** Synthetic GLBs in unit tests and Chromium (pnpm exec playwright test -c src/models/browser.config.ts). No end-to-end compressed samples, HDR textures or other browsers tested. Automatic placement tries room centres, wall midpoints and furniture. Drag placement belongs to M.
 
+**Automatic placement (2027-01-02):** clicking a saved model uses the same search as the catalogue, through `service('catalogue').addItem(item)`. This replaces the room centres and wall midpoints mentioned above.
+
+- Nobody says what a model is, so its size decides (`find-spot.ts`): at least 120 cm high, or at least 120 cm long and either 80 cm high or at most 50 cm deep, goes to a wall. Lower than 80 cm can carry small things. At most 3 cm high counts as a rug. A wrong guess only means a less good place.
+- Importing or dropping a file still only saves it in My models. Dragging a saved model into the flat still puts it where the pointer is.
+- On touch screens the hints of the wall review and the picture import name no keys or mouse buttons any more.
+
 ### H. materials
 
 **Status:** merged in #18 (2027-01-02)
@@ -501,7 +507,6 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Not done or not tested:**
 
-- Clicking an imported model (*My models*) still uses its own simple placement, which starts in the middle of a room. Sharing `find-spot.ts` with it needs a new function in the placement service.
 - Options such as shelf count can only be edited for our own types: `ItemType` has no field for them.
 - Accessories and models stretch as a whole when resized. Only the 7 furniture items and the kitchen pieces keep their details.
 - Things can't stand on the boards inside a shelf, see package J.
@@ -576,7 +581,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Decisions and why:** The plan fills the page below the panels, and editor2d always leaves 306 px on the left and 330 px on the right when it fits the flat (from 960 px wide), which is about 48 px beside each panel, so nothing moves when the right panel opens. Left panels stay mounted when they are hidden, to preserve edits and imports. A dialog inside one must be portalled to the body, or it is hidden with it. What has to show without a selection, such as the gap during a drag, is an `overlay`. Keyboard handlers run after the plan tool's capture listener and skip editing fields and dialogs.
 
-**Surprises and dead ends:** Running software-rendered browser tests alongside unit tests pushed the geometry timing check over its limit. Run them separately.
+**Surprises and dead ends:** Running software-rendered browser tests alongside unit tests pushed the geometry timing check over its limit. Run them separately. The loading screen is written in `index.html`, with its texts, because it must be there before the app and its translations; `src/app/loading.ts` takes it away. It also shows when the start failed, but not yet when only the 3D view can't be loaded.
 
 **Not done or not tested:** Chromium viewport checks only, no physical phone or screen reader. At 360 by 240 the plan's fixed top margin and minimum fitted height can put walls under zoom controls. Reported to the coordinator. Dimension text can crowd on the awkward sample at phone width.
 
