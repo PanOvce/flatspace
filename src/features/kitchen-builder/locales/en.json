@@ -1,0 +1,19 @@
+{
+  "conflict": "This layout overlaps existing objects. Adjust the wall span or move those objects.",
+  "title": "Kitchen builder",
+  "start": "Design kitchen",
+  "room": "Room",
+  "empty": "Draw a closed room to start a kitchen.",
+  "corner": "L-shaped kitchen",
+  "units": "Upper cabinets",
+  "a": "First wall",
+  "b": "Second wall",
+  "from": "Start (mm)",
+  "to": "End (mm)",
+  "place": "Place kitchen",
+  "wall": "Wall {{n}} · {{length}} mm",
+  "note": "Measure from the left as you face each wall. Check clearance around other furniture after placing.",
+  "preview": "Kitchen footprint",
+  "close": "Close builder",
+  "count": "{{count}} pieces"
+}

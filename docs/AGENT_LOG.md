@@ -600,17 +600,17 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### Q. Kitchen builder interface
 
-**Status:** not started
+**Status:** Implemented. Lint, types, 488 unit tests and four Chromium tests passed, including straight and L layouts, invalid spans, undo and item placement.
 
-**What works now:** -
+**What works now:** Choose a room and numbered walls, set spans in millimetres, preview the footprint, toggle upper units and appliances, then place the whole kitchen in one undoable edit.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** The kitchen service supplies grouped items, wall attachments and localized problems. The builder assigns IDs only when placing.
 
-**Decisions and why:** -
+**Decisions and why:** The preview uses actual returned footprints. The placement service checks each piece against existing objects and warns about overlaps.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** The end of the first span and start of the second must reach the shared corner. Wall coordinates run from the left as seen facing the wall.
 
-**Not done or not tested:** -
+**Not done or not tested:** Check door swings and clearances manually. Touch and other browsers remain untested.
 
 ### R. Templates, project screen, PNG export
 
