@@ -648,17 +648,17 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### Z. Sun and orientation
 
-**Status:** in progress
+**Status:** merged in #34 (2027-01-02)
 
-**What works now:** -
+**What works now:** The Light panel turns north with a compass, sets the sun by season and solar time, and keeps the manual controls. Each drag is one undo step. Quality follows the browser across projects and reloads.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Keep using sunVector(project.sun, project.northAngle). Only elevation and direction change with time. Strength stays independent.
 
-**Decisions and why:** -
+**Decisions and why:** At 50 degrees north, the two saved angles give the declination and hour angle. This keeps older projects readable without extra fields. Choosing a season from manual starts at noon. Changing season keeps the time within the new daylight limits. The time slider is disabled, not hidden, while the sun is set by hand, so the sliders below it don't move during a drag.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** A manual position can coincide with a season. Positions within 0.01 degrees of its declination count as a match to allow rounding. Software rendering picks low only without an explicit choice and never saves it.
 
-**Not done or not tested:** -
+**Not done or not tested:** No location, date or civil time conversion. Blocked storage tested with mocks. No touch or non-Chromium browser testing.
 
 ## Wave 3: checks and polish
 
