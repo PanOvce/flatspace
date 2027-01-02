@@ -270,6 +270,8 @@ Read from its source, not run. (2027-01-01)
 
 **UX step 5 (2027-01-02):** less even light and more from windows, so that shapes and white doors show. Reflected light is slightly warm. Lamps count only 16% by day, and their colour is partly compensated, as eyes do. Corners darken in the colour of the surface, not in grey. The sky has a gradient and is dark blue at night. The brightness test limits are unchanged. Frame times were not measured again; no pass or sample was added.
 
+**Brighter rooms (2027-01-02):** more light that is everywhere (`DAY_BASE` 0.35 to 0.5), and less on top of it for rooms with windows (`EVEN_LIMIT` 0.47 to 0.36). White walls in the samples by day, median of a picture, 0 to 255: rooms without windows 152 to 178, a room with one small window 187 to 207, rooms with large windows 216 to 226. Nights are unchanged. The brightness test limits are unchanged.
+
 **How to use it from other modules:**
 
 - A lamp is an item type with `light`, unless `lightOn` is false. 800 lumens light a normal room at night.
