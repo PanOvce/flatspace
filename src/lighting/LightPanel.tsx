@@ -11,13 +11,30 @@ import {
   useProject,
 } from '@/core'
 import { Button } from '@/ui/controls'
+import { saveQuality } from './quality'
 import { QUALITY } from './settings'
+import { clockTime, daylightRange, type Season, seasons, solarPosition, solarTime } from './solar'
 
-type Key = keyof Project['sun']
+type Key = keyof Project['sun'] | 'north' | 'time'
 
-function SunSlider({ name, max, step }: { name: Key; max: number; step: number }) {
+function SunSlider({
+  name,
+  min = 0,
+  max,
+  step = 1,
+  value,
+  set,
+  shown,
+}: {
+  name: Key
+  min?: number
+  max: number
+  step?: number
+  value: number
+  set: (project: Project, value: number) => void
+  shown?: string
+}) {
   const { t } = useTranslation()
-  const value = useProject((project) => project.sun[name])
   const gesture = useRef<Gesture>(null)
   const finish = () => {
     gesture.current?.commit()
@@ -25,28 +42,30 @@ function SunSlider({ name, max, step }: { name: Key; max: number; step: number }
   }
   useEffect(() => () => void gesture.current?.commit(), [])
 
-  const shown =
-    name === 'strength'
+  const display =
+    shown ??
+    (name === 'strength'
       ? t('lighting:percent', { value: Math.round(value * 100) })
       : name === 'direction'
         ? t('lighting:compass', {
             value: Math.round(value),
             point: t(`lighting:points.${Math.round(value / 45) % 8}`),
           })
-        : t('lighting:degrees', { value: Math.round(value) })
+        : t('lighting:degrees', { value: Math.round(value) }))
   return (
-    <label className="flex flex-col gap-1">
+    <label className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="flex justify-between">
         {t(`lighting:${name}`)}
-        <span className="text-black/60 tabular-nums">{shown}</span>
+        <span className="text-black/60 tabular-nums">{display}</span>
       </span>
       <input
         type="range"
-        min={0}
+        min={min}
         max={max}
         step={step}
         value={value}
-        aria-valuetext={shown}
+        aria-label={t(`lighting:${name}`)}
+        aria-valuetext={name === 'north' ? t('lighting:northValue', { value }) : display}
         className="accent-[#25342f]"
         // A drag is one undo step, however long it takes. Keys are merged when pressed quickly.
         onPointerDown={() => {
@@ -58,13 +77,98 @@ function SunSlider({ name, max, step }: { name: Key; max: number; step: number }
         onChange={(event) => {
           const next = Number(event.target.value)
           const recipe = (_: unknown, project: Project) => {
-            project.sun[name] = next
+            set(project, next)
           }
           if (gesture.current) gesture.current.update(recipe)
           else projectStore.edit('lighting:edit', recipe, { mergeKey: `sun:${name}` })
         }}
       />
     </label>
+  )
+}
+
+function SunControls() {
+  const { t } = useTranslation()
+  const north = useProject((p) => p.northAngle)
+  const sun = useProject((p) => p.sun)
+  const solar = solarTime(sun)
+  return (
+    <>
+      <div className="flex items-center gap-2">
+        <svg width="48" height="48" viewBox="-24 -24 48 48" aria-hidden="true">
+          <circle r="22" stroke="currentColor" opacity=".35" fill="none" />
+          <g transform={`rotate(${north})`}>
+            <path d="M-5 0 0 18 5 0Z" fill="currentColor" opacity=".35" />
+            <path d="M-5 0 0 -12 5 0Z" fill="currentColor" />
+          </g>
+          <text
+            x={16 * Math.sin((north * Math.PI) / 180)}
+            y={-16 * Math.cos((north * Math.PI) / 180) + 3}
+            textAnchor="middle"
+            fontSize="10"
+            fill="currentColor"
+          >
+            {t('lighting:points.0')}
+          </text>
+        </svg>
+        <SunSlider
+          name="north"
+          value={north}
+          max={359}
+          set={(p, v) => {
+            p.northAngle = v
+          }}
+        />
+      </div>
+      <label className="flex items-center justify-between gap-2">
+        {t('lighting:season')}
+        <select
+          className="rounded border border-black/20 p-1"
+          value={solar?.season ?? ''}
+          onChange={(event) => {
+            const season = event.target.value as Season
+            projectStore.edit('lighting:edit', (_, p) => {
+              Object.assign(p.sun, solarPosition(season, solar?.minute ?? 720))
+            })
+          }}
+        >
+          {!solar && (
+            <option disabled value="">
+              {t('lighting:manual')}
+            </option>
+          )}
+          {seasons.map((id) => (
+            <option key={id} value={id}>
+              {t(`lighting:${id}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {solar && (
+        <SunSlider
+          name="time"
+          {...daylightRange(solar.season)}
+          value={solar.minute}
+          shown={clockTime(solar.minute)}
+          set={(p, v) => {
+            Object.assign(p.sun, solarPosition(solar.season, v))
+          }}
+        />
+      )}
+      <p className="text-xs text-black/60">{t('lighting:hint')}</p>
+      {(['elevation', 'direction', 'strength'] as const).map((name) => (
+        <SunSlider
+          key={name}
+          name={name}
+          value={sun[name]}
+          max={{ elevation: 85, direction: 359, strength: 2 }[name]}
+          step={name === 'strength' ? 0.05 : 1}
+          set={(p, v) => {
+            p.sun[name] = v
+          }}
+        />
+      ))}
+    </>
   )
 }
 
@@ -85,15 +189,16 @@ export function LightPanel() {
             key={id}
             active={id === quality}
             className="flex-1"
-            onClick={() => editorStore.setState({ quality: id })}
+            onClick={() => {
+              saveQuality(id)
+              editorStore.setState({ quality: id })
+            }}
           >
             {t(`lighting:${id}`)}
           </Button>
         ))}
       </fieldset>
-      <SunSlider name="elevation" max={85} step={1} />
-      <SunSlider name="direction" max={359} step={1} />
-      <SunSlider name="strength" max={2} step={0.05} />
+      <SunControls />
       {lamps.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {[true, false].map((on) => (
