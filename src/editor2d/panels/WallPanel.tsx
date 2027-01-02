@@ -10,6 +10,7 @@ import {
   innerWall,
   type Moves,
   moveCorners,
+  openSide,
   resizeInnerWall,
   stretchWall,
 } from '../walls'
@@ -35,8 +36,9 @@ function LengthFields({ id }: { id: Id }) {
   const defaults = useProject((project) => project.defaults)
   const movingEnd = useStore(interaction, (state) => state.movingEnd)
   const shapes = service('geometry').wallShapes(level, defaults)
-  const ends = shapes[id]?.ends
-  if (!ends) return null
+  const shape = shapes[id]
+  if (!shape) return null
+  const { ends } = shape
   const direction = unit(...ends)
   const outward = movingEnd === 'to' ? direction : { x: -direction.x, y: -direction.y }
   const move = (moves: Moves) =>
@@ -48,17 +50,24 @@ function LengthFields({ id }: { id: Id }) {
     )
     return rooms[index]?.name || t('editor2d:roomName', { number: index + 1 })
   }
+  const inside = (['left', 'right'] as const).map((side) => ({
+    side,
+    inner: innerWall(level, shapes, id, side),
+  }))
+  /** The same lengths as the plan shows come first: what a tape measure says. */
+  const measured = distance(...openSide(shape))
   return (
     <>
-      <LengthField
-        label={t('editor2d:fields.length')}
-        value={distance(...ends)}
-        min={MIN_LENGTH}
-        onSave={(length) => move(stretchWall(level, id, movingEnd, length - distance(...ends)))}
-      />
-      {(['left', 'right'] as const).map((side) => {
-        const inner = innerWall(level, shapes, id, side)
-        return (
+      {inside.every(({ inner }) => !inner) && (
+        <LengthField
+          label={t('editor2d:fields.length')}
+          value={measured}
+          min={MIN_LENGTH}
+          onSave={(length) => move(stretchWall(level, id, movingEnd, length - measured))}
+        />
+      )}
+      {inside.map(
+        ({ side, inner }) =>
           inner && (
             <LengthField
               key={side}
@@ -67,9 +76,14 @@ function LengthFields({ id }: { id: Id }) {
               min={MIN_LENGTH}
               onSave={(length) => move(resizeInnerWall(level, inner, outward, length))}
             />
-          )
-        )
-      })}
+          ),
+      )}
+      <LengthField
+        label={t('editor2d:fields.lengthCentre')}
+        value={distance(...ends)}
+        min={MIN_LENGTH}
+        onSave={(length) => move(stretchWall(level, id, movingEnd, length - distance(...ends)))}
+      />
       <fieldset className="flex items-center gap-3">
         <legend className="float-left">{t('editor2d:fields.movingEnd')}</legend>
         {(['from', 'to'] as const).map((end) => (

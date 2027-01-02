@@ -201,7 +201,9 @@ Read from its source, not run. (2027-01-01)
 
 **Decisions and why:**
 
-- Dimension lines show the inside of a room, face to face, because that is what people measure. The panel offers both: centre line and inside. Typing while drawing sets the centre line, as joints aren't known yet.
+- Dimension lines show the inside of a room, face to face, because that is what people measure. The panel shows the inside first, then the distance between wall centres.
+- **A length typed while drawing is the inside size** (`chain.ts`, 2027-01-02). Inside is the side to which the walls turn first; closing the room decides it for good. What a corner takes away is known only when the next wall is there, so that step moves the corners before it by up to half a wall, in the same undo step. Walls keep their directions, and the first corner never moves. Corners that are clicked stay where they were clicked, on the centre lines, so a room clicked 4 m apart is still 388 cm inside.
+- A wall without a room shows its shorter side, in the plan and in the panel.
 - Setting a length or dragging a wall moves what crosses it as a whole line, so right angles stay. Corners slide along the neighbouring wall.
 - Distances of openings count from the inner corner, not from the node.
 - Openings stay in place in the flat when either end of their wall moves. Two normalizers do that (`keep-openings` 5, before walls are split; `fit-openings` 30), so it also holds for other modules' edits. Openings are made narrower, or removed below 100 mm, only when the wall is too short.
@@ -487,7 +489,8 @@ The software values come from 2 to 15 frames, so they are rough.
 - Shapes are made for the exact size and shared by items with equal size and options; the last user disposes them. Loaded models keep their data in memory and free only the graphics card.
 - The bed's size includes the headboard, so a low bed has none showing. No extra option needed.
 - A model part keeps the file's texture coordinates until its material is replaced; then it gets new ones in metres.
-- New items go to the first free spot from the middle of the room outwards. Small things go on a table, chest or box first, prints on the longest wall. Without a place, a notice appears and nothing is added.
+- **Where a new item goes** (`find-spot.ts`, 2027-01-02): in 3D the room of the camera, with places in view first; in the plan the selected room, the room of the selected item, the room in the middle when zoomed in, or the largest one. Every place gets a sum of `PROBLEM`s and the lowest wins: overlaps, doorways with 80 cm or the door leaf on both sides, covered windows, out of view, not at a wall. Wardrobes, chests, shelves, beds, sofas, plants and kitchen pieces belong at a wall. In a full room the item is added anyway, with a notice. Nothing is added only when there is no wall to hang it on or no room for a lamp.
+- The plan tells which part of it is on the screen with `planArea` in the editor state.
 - The parlour palm and rubber tree are floor items, because they are over a metre high.
 - Numbers are taken on Enter or when leaving the field, because half-typed sizes would move neighbours about.
 
@@ -498,6 +501,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Not done or not tested:**
 
+- Clicking an imported model (*My models*) still uses its own simple placement, which starts in the middle of a room. Sharing `find-spot.ts` with it needs a new function in the placement service.
 - Options such as shelf count can only be edited for our own types: `ItemType` has no field for them.
 - Accessories and models stretch as a whole when resized. Only the 7 furniture items and the kitchen pieces keep their details.
 - Things can't stand on the boards inside a shelf, see package J.

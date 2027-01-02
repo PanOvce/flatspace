@@ -2,24 +2,16 @@
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
-import type {
-  Id,
-  Level,
-  PlanLayerProps,
-  PlanPointerEvent,
-  Point,
-  SnapResult,
-  Tool,
-} from '@/contracts'
+import type { Level, PlanLayerProps, PlanPointerEvent, Point, SnapResult, Tool } from '@/contracts'
 import { defaultWallFinish, newId, projectStore, service, useLevel } from '@/core'
-import { currentLevel } from '../current'
+import { type Corner, landing, layOut } from '../chain'
+import { currentDefaults, currentLevel } from '../current'
 import { Guides, HIGHLIGHT, Label } from '../drawing'
 import { formatLength, formatNumber, parseLength } from '../lengths'
 import { add, angleBetween, distance, middle, nearestOnSegment, sub, tidy, unit } from '../math'
 import { SNAP_PIXELS } from '../plan-view'
 import { wallDirection, wallsAt } from '../walls'
 
-type Corner = { point: Point; nodeId?: Id }
 type Chain = { corners: Corner[]; typed: string; pointer?: PlanPointerEvent }
 
 /** Shared by all wall tools, because only one tool is active at a time. */
@@ -48,10 +40,15 @@ function easyDirection(direction: Point): Point {
   return { x: Math.cos(turn), y: Math.sin(turn) }
 }
 
+/** The corners as they are now. Each of them can have moved since it was drawn. */
+const cornersNow = (corners: Corner[], { nodes }: Level): Corner[] =>
+  corners.map((corner) => ({ ...corner, point: nodes[corner.nodeId ?? ''] ?? corner.point }))
+
 /** Where the next corner would go. */
-export function nextCorner(
+function nextCorner(
   { corners, typed, pointer }: Chain,
   level: Level,
+  half: number,
 ): SnapResult | undefined {
   if (!pointer) return undefined
   const last = corners.at(-1)?.point
@@ -68,10 +65,57 @@ export function nextCorner(
   const direction = unit(last, target)
   const exact = pointer.alt || snap.kind === 'node' || snap.kind === 'angle'
   const point = tidy(add(last, exact ? direction : easyDirection(direction), length))
-  const nodeId = Object.keys(level.nodes).find(
-    (id) => distance(level.nodes[id] as Point, point) < 1,
+  const met = landing(level, [...corners, { point, inside: length }], half)
+  if (!met) return { point, kind: 'none', guides: [[last, point]] }
+  const { nodeId } = met.corner
+  return {
+    point: met.corner.point,
+    kind: nodeId ? 'node' : 'wall',
+    nodeId,
+    wallId: met.wallId,
+    guides: [[last, met.corner.point]],
+  }
+}
+
+/** The chain with its next corner, and where all of its corners go then. */
+function nextStep(state: Chain, level: Level, thickness: number) {
+  const half = thickness / 2
+  const corners = cornersNow(state.corners, level)
+  const next = nextCorner({ ...state, corners }, level, half)
+  if (!next) return undefined
+  const { nodeId, kind } = next
+  const fixed = kind === 'node' || kind === 'wall'
+  const length = parseLength(state.typed)
+  // A wall that ends at something that is there has the length that fits.
+  const inside = fixed ? undefined : length
+  const all: Corner[] = [
+    ...corners,
+    { point: next.point, ...(nodeId && { nodeId }), ...(inside && { inside }) },
+  ]
+  const before = corners.at(-1)
+  if (!before || distance(before.point, next.point) < 1) {
+    return { next, all, points: all.map(({ point }) => point), inside: 0 }
+  }
+  // Where another wall now crosses one of these, moving its ends would bend it.
+  const whole = corners.every(
+    ({ nodeId: id }, i) =>
+      i === 0 ||
+      wallsAt(level, id ?? '').some((w) =>
+        wallsAt(level, corners[i - 1]?.nodeId ?? '').includes(w),
+      ),
   )
-  return { point, kind: nodeId ? 'node' : 'none', nodeId, guides: [[last, point]] }
+  const steady = whole
+    ? all
+    : all.map((corner, i) => (i < corners.length ? { ...corner, inside: undefined } : corner))
+  let layout = layOut(level, steady, half, kind === 'node' || (fixed && !!length))
+  const wall = kind === 'wall' && !length ? level.walls[next.wallId ?? ''] : undefined
+  const [a, b] = [level.nodes[wall?.from ?? ''], level.nodes[wall?.to ?? '']]
+  if (a && b) {
+    // The corner before can have moved. The new one stays on the wall that it ends at.
+    const { nearest } = nearestOnSegment(layout.points.at(-1) as Point, a, b)
+    layout = layOut(level, [...steady.slice(0, -1), { point: tidy(nearest) }], half, true)
+  }
+  return { next, all, ...layout }
 }
 
 /** What the angle of the next wall is measured from: the wall before it, or horizontal. */
@@ -96,10 +140,11 @@ function Overlay({ mmPerPixel }: PlanLayerProps) {
   const state = useStore(chain)
   const level = useLevel()
   const thickness = projectStore.getState().project.defaults.wallThickness
-  const next = nextCorner(state, level)
-  if (!next) return null
-  const { point, guides, kind } = next
-  const last = state.corners.at(-1)?.point
+  const step = nextStep(state, level, thickness)
+  if (!step) return null
+  const { guides, kind } = step.next
+  const point = step.points.at(-1) as Point
+  const last = step.points.at(-2)
   const drawing = last && distance(last, point) >= 1
   const beside = (by: number) => ({ x: point.x, y: point.y + by * mmPerPixel })
   const angle = drawing
@@ -123,11 +168,11 @@ function Overlay({ mmPerPixel }: PlanLayerProps) {
           />
           <Label
             at={middle(last, point)}
-            text={t('editor2d:cm', {
-              length: state.typed
-                ? `${state.typed}▏`
-                : formatLength(distance(last, point), i18n.language),
-            })}
+            text={
+              state.typed
+                ? t('editor2d:cmInside', { length: `${state.typed}▏` })
+                : t('editor2d:cm', { length: formatLength(step.inside, i18n.language) })
+            }
             size={15}
             weight={700}
             color={HIGHLIGHT}
@@ -161,9 +206,11 @@ export function createWallTool({ height, ...entry }: WallToolOptions): Tool {
   function addCorner() {
     const level = currentLevel()
     const state = chain.getState()
-    const next = nextCorner(state, level)
-    const last = state.corners.at(-1)
-    if (!next) return
+    const step = nextStep(state, level, currentDefaults().wallThickness)
+    if (!step) return
+    const { next, all, points } = step
+    const last = all.at(-2)
+    const end = points.at(-1) as Point
     if (!last) {
       chain.setState({ corners: [{ point: next.point, nodeId: next.nodeId }], typed: '' })
       return
@@ -179,7 +226,13 @@ export function createWallTool({ height, ...entry }: WallToolOptions): Tool {
     if (!exists) {
       projectStore.edit('editor2d:edits.wall', (draft, project) => {
         draft.nodes[from] ??= last.point
-        draft.nodes[to] ??= next.point
+        draft.nodes[to] ??= end
+        // The first corner stays. The others can move by half a wall, now that this one is known.
+        all.slice(1, -1).forEach(({ nodeId }, i) => {
+          const node = draft.nodes[nodeId ?? '']
+          const point = points[i + 1]
+          if (node && point && distance(node, point) > 0.01) Object.assign(node, point)
+        })
         draft.walls[newId()] = {
           from,
           to,
@@ -197,7 +250,7 @@ export function createWallTool({ height, ...entry }: WallToolOptions): Tool {
         corners: [
           ...state.corners.slice(0, -1),
           { ...last, nodeId: from },
-          { point: next.point, nodeId: to },
+          { ...all.at(-1), point: end, nodeId: to },
         ],
         typed: '',
       })

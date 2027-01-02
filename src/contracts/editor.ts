@@ -1,5 +1,5 @@
 /** Editor state: never saved in the project and never part of undo. */
-import type { Id, Side } from './project'
+import type { Id, Point, Side } from './project'
 
 export type Mode = 'plan' | 'walk' | 'fly'
 export type Quality = 'standard' | 'low'
@@ -17,6 +17,8 @@ export type EditorState = {
   toolId: string
   selection: Selection[]
   quality: Quality
+  /** The part of the plan on the screen, top left to bottom right. Missing until it was shown. */
+  planArea?: { from: Point; to: Point }
   /** Eye height when walking, in millimetres. */
   eyeHeight: number
   /** Doors standing open, by opening id. */

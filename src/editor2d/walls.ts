@@ -152,6 +152,14 @@ export function moveCorners(draft: Level, moves: Moves) {
   if (Object.keys(draft.nodes).length !== before) removeDoubleWalls(draft)
 }
 
+/**
+ * The side to measure on a wall without a room: the shorter one, which is the inside of a corner.
+ * From end to end with the wall on the right, as in the outline of a room.
+ */
+export function openSide({ left, right }: WallShape): [Point, Point] {
+  return distance(...right) < distance(...left) - 0.01 ? [right[1], right[0]] : left
+}
+
 /** What a room shows as one wall: how long it is inside, and the piece at each end. */
 export type InnerWall = { length: number; first: Id; last: Id; direction: Point }
 
