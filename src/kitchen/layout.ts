@@ -33,19 +33,22 @@ function resolve({ level, defaults }: KitchenRequest, span: Span) {
     r.wallSides.some((s) => s.wallId === wallId && s.side === side),
   )
   const height = Math.min(wall.height ?? Infinity, room?.ceilingHeight ?? defaults.wallHeight)
-  // At a perpendicular return, usable space begins at its face.
-  function inset(node: string) {
+  // Usable space begins where the face of an adjoining wall leaves a whole cabinet free. In a
+  // sharp corner that is at the front of the cabinet, otherwise at its back.
+  function inset(node: string, inward: 1 | -1) {
     let gap = 0
+    const p = level.nodes[node]
+    if (!p || !wall) return gap
+    const back = wall.thickness / 2
     for (const other of Object.values(level.walls)) {
-      const p = level.nodes[node],
-        q = level.nodes[other.from === node ? other.to : other.to === node ? other.from : '']
-      if (
-        p &&
-        q &&
-        Math.abs((q.x - p.x) * dx + (q.y - p.y) * dy) < epsilon &&
-        (q.y - p.y) * dx - (q.x - p.x) * dy > 0
-      )
-        gap = Math.max(gap, other.thickness / 2)
+      const q = level.nodes[other.from === node ? other.to : other.to === node ? other.from : '']
+      const reach = q && Math.hypot(q.x - p.x, q.y - p.y)
+      if (!q || !reach) continue
+      const along = (((q.x - p.x) * dx + (q.y - p.y) * dy) / reach) * inward
+      const into = ((q.y - p.y) * dx - (q.x - p.x) * dy) / reach
+      if (into < epsilon) continue
+      const z = along > epsilon ? Math.max(back, Math.min(back + depth, reach * into)) : back
+      gap = Math.max(gap, (z * along + other.thickness / 2) / into)
     }
     return gap
   }
@@ -60,8 +63,8 @@ function resolve({ level, defaults }: KitchenRequest, span: Span) {
     height,
     half: wall.thickness / 2,
     length,
-    lo: Math.max(start, inset(from)),
-    hi: Math.min(end, length - inset(to)),
+    lo: Math.max(start, inset(from, 1)),
+    hi: Math.min(end, length - inset(to, -1)),
   }
 }
 type Run = NonNullable<ReturnType<typeof resolve>>

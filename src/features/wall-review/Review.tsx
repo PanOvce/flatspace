@@ -1,7 +1,7 @@
 import { type PointerEvent, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlanLayerProps, Point } from '@/contracts'
-import { editorStore, projectStore, SELECT_TOOL, useEditor, useLevel } from '@/core'
+import { editorStore, projectStore, SELECT_TOOL, useEditor, useLevel, useProject } from '@/core'
 import { Button } from '@/ui/controls'
 import { addWalls, cancel, correct, detect, removeCurrent, useReview } from './session'
 
@@ -11,10 +11,12 @@ export function ReviewPanel() {
   const { status, walls, index } = useReview()
   const current = walls[index]
   const tool = useEditor((state) => state.toolId)
+  // A copy of a project has the same picture in the same place.
+  const projectId = useProject((project) => project.id)
   const { assetId, rotation, offset, mmPerPixel } = underlay ?? {}
   // Discard stale geometry on recalibration, but keep it across opacity changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: these values identify the calibrated picture
-  useEffect(() => cancel, [assetId, rotation, offset?.x, offset?.y, mmPerPixel])
+  useEffect(() => cancel, [projectId, assetId, rotation, offset?.x, offset?.y, mmPerPixel])
   useEffect(() => {
     if (tool !== SELECT_TOOL) cancel()
   }, [tool])

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { type Level, type Point, type SuggestedWall, toRadians } from '@/contracts'
-import { defaultWallFinish, newId, service } from '@/core'
+import { activeLevel, defaultWallFinish, newId, projectStore, service } from '@/core'
+import { drawnLines, isDrawn, join } from './fit'
 
 export type Picture = NonNullable<Level['underlay']>
 export function calibrated({ rotation, offset, mmPerPixel }: Picture, walls: SuggestedWall[]) {
@@ -17,7 +18,7 @@ export function calibrated({ rotation, offset, mmPerPixel }: Picture, walls: Sug
 }
 
 export function addWalls(level: Level, walls: SuggestedWall[]) {
-  for (const wall of walls) {
+  for (const wall of join(walls, drawnLines(level))) {
     const from = newId(),
       to = newId()
     level.nodes[from] = { ...wall.from }
@@ -33,7 +34,7 @@ export function addWalls(level: Level, walls: SuggestedWall[]) {
 }
 
 type Review = {
-  status: 'idle' | 'busy' | 'ready' | 'empty' | 'failed'
+  status: 'idle' | 'busy' | 'ready' | 'empty' | 'drawn' | 'failed'
   walls: ReturnType<typeof calibrated>
   index: number
   controller?: AbortController
@@ -82,8 +83,11 @@ export async function detect(picture: Picture) {
   try {
     const image = await pixels(picture, signal)
     signal.throwIfAborted()
-    const walls = calibrated(picture, await service('detect').detectWalls(image, signal))
-    if (!signal.aborted) useReview.setState({ status: walls.length ? 'ready' : 'empty', walls })
+    const found = calibrated(picture, await service('detect').detectWalls(image, signal))
+    if (signal.aborted) return
+    const lines = drawnLines(activeLevel(projectStore.getState().project))
+    const walls = found.filter((wall) => !isDrawn(wall, lines))
+    useReview.setState({ status: walls.length ? 'ready' : found.length ? 'drawn' : 'empty', walls })
   } catch {
     if (!signal.aborted) useReview.setState({ status: 'failed' })
   }

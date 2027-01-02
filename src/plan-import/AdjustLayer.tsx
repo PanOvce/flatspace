@@ -3,7 +3,7 @@ import { type PointerEvent, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import type { PlanLayerProps, Point } from '@/contracts'
-import { editorStore, projectStore, SELECT_TOOL, useLevel } from '@/core'
+import { editorStore, projectStore, SELECT_TOOL, useLevel, useProject } from '@/core'
 import { adjusting, usePictureSize } from './picture-size'
 import { corners, type Size, untouched } from './preparation'
 import { arrowStep } from './Stage'
@@ -175,6 +175,9 @@ export function AdjustLayer({ mmPerPixel }: PlanLayerProps) {
   useEffect(() => {
     if (missing) stop()
   }, [missing])
+  const projectId = useProject((project) => project.id)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: ends when another project is opened
+  useEffect(() => stop, [projectId])
   useEffect(() => {
     const unsubscribe = editorStore.subscribe(({ toolId }) => {
       if (toolId !== SELECT_TOOL) stop()

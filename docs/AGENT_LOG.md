@@ -706,17 +706,37 @@ The software values come from 2 to 15 frames, so they are rough.
 
 ### V. Full user journeys
 
-**Status:** not started
+**Status:** in review (2027-01-02)
 
-**What works now:** -
+**What works now:** Chromium tests of whole journeys. `journey-flat` makes one flat from a picture to an exported file and PNG. `journey-samples` furnishes every sample, undoes everything back to the sample, redoes it, and moves it to an empty browser. `journey-interrupted` covers reloads, switching projects, half-finished tools and damaged files. They compare the stored project data.
 
-**How to use it from other modules:** -
+**How to use it from other modules:**
 
-**Decisions and why:** -
+- The tests in `journey-flat` share one page and run in order. If one fails, the ones after it don't run. Run the whole file, not a single test.
+- Detected walls join the walls that are already drawn, and lines that are drawn already are not suggested. See `wall-review/fit.ts`.
 
-**Surprises and dead ends:** -
+**Decisions and why:**
 
-**Not done or not tested:** -
+- Tracing snaps to the grid, so a traced wall lies some centimetres beside the picture. An accepted partition then ended short of it and the room stayed undivided, and *Accept all* doubled every traced wall. Ends now move to the centre line of a wall they touch, or to its corner.
+- A kitchen run starts where the face of the next wall leaves a whole cabinet free, at any angle. Before, only exact right angles counted, and cabinets went into slanted walls.
+- The kitchen builder tells the two sides of a wall apart. A wall that stands free in a room is listed twice.
+- Pending suggestions and moving the picture end when another project opens, also if that is a copy with the same picture.
+
+**Surprises and dead ends:**
+
+- Naming a room selects it, and new items go into the selected room.
+- Playwright calls horizontal and vertical SVG lines hidden. Wait for their number instead.
+- "Saved" isn't shown after a reload, so the tests make a change and undo it before they read the data.
+- Without a graphics card, opening Walk on the furnished flat held up the page, and so autosave, for about 5 seconds. Nothing was lost.
+- The turn handle of a selected item can cover the item behind it.
+
+**Open questions:**
+
+- When a wall moves, upper cabinets follow it but the rest of the kitchen stays. When it is deleted, they drop onto the worktop.
+- A wall that is traced only partly is still suggested as a whole, and accepting it overlaps the traced part.
+- Uploading a photo takes two undo steps: one for the finish, one for the photo in the project.
+
+**Not done or not tested:** Chromium with a mouse only. Cropping and straightening, PDFs, L-shaped kitchens and placing by dragging are left to the tests of their own packages. The picture is synthetic. No real scans.
 
 ### W. Awkward geometry
 
