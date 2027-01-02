@@ -18,7 +18,7 @@ Recreate your flat and try out how it would look with new furniture, colours and
 - Build a straight or L-shaped kitchen along the walls of a room.
 - Export the 3D view as PNG, manage projects and export a `.flatspace` backup. Autosaves live in this browser. Save a backup before clearing site data or switching devices.
 
-All features of the first version are built. We are now [improving how it looks and feels](docs/PLAN.md#54a-user-experience-first); [fixes and checks](docs/PLAN.md#54b-left-before-the-release) come before the release.
+All features of the first version are built. The [new look, layout and furniture](docs/PLAN.md#54a-user-experience-first) are in too. [Fixes and checks](docs/PLAN.md#54b-left-before-the-release) come before the release.
 
 Tested on Windows in Chromium and, before the new layout, in Edge, Firefox and WebKit, the engine of Safari. Phones and tablets are for viewing. Real phones and Safari itself are not tested yet.
 

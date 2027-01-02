@@ -10,7 +10,7 @@ Read these before you start:
 
 ## Current work
 
-All v1 features and the checks of Wave 3a are merged. The [user experience](docs/PLAN.md#54a-user-experience-first) comes first now, then [what is left before the release](docs/PLAN.md#54b-left-before-the-release). Reuse the existing panels and services described in the agent log.
+All v1 features and the checks of Wave 3a are merged. So are the steps of the [user experience plan](docs/PLAN.md#54a-user-experience-first). Next is [what is left before the release](docs/PLAN.md#54b-left-before-the-release). Reuse the existing panels and services described in the agent log.
 
 ## Rules
 

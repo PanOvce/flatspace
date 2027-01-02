@@ -22,9 +22,11 @@ Rules:
 
 ## Where we stopped (2027-01-02)
 
-**All v1 features and the checks of Wave 3a are merged**, and steps 1 to 4 of the [user experience plan](PLAN.md#54a-user-experience-first) too (#42, #43). Step 5, light and materials, and step 6, realistic furniture, are nearly done; see the table there. What else is left: [PLAN.md 5.4b](PLAN.md#54b-left-before-the-release). [Open the app](https://panovce.github.io/flatspace/).
+**All v1 features, the checks of Wave 3a and the six steps of the [user experience plan](PLAN.md#54a-user-experience-first) are merged** (up to #51). Furniture, kitchens, light and textures have their new look. Nothing is being built right now. [Open the app](https://panovce.github.io/flatspace/).
 
-Steps 3, 4 and 5 together passed lint, types, 586 unit tests and 14 browser tests (placing, starting, 3D view). GitHub runs the rest in Chromium. The first load is about 600 kB of compressed JavaScript and CSS. **The new layout, start screen and light were not tried in Firefox, WebKit, Edge, on phones or with a screen reader.** Labels can still crowd small plans.
+**Next:** the owner chooses between a short round on the accessories and a check of the whole app, as a new user would use it. Recommended: the whole-app check. After that: [what is left before the release](PLAN.md#54b-left-before-the-release).
+
+`main` at `0ff4aa2` passed lint, types, 634 unit tests, and all browser tests and the deployment on GitHub. Two browser tests fail there now and then, see PLAN.md 5.4b. **Nothing since the new layout was tried in Firefox, WebKit, Edge, on real phones or with a screen reader.** Frame times were not measured again with the new furniture and textures. Labels can still crowd small plans.
 
 - [x] New machine: Node 24, pnpm and git access work. Measurements are under *Environment*.
 - [x] Existing app copied to the new machine, outside this repository.
@@ -38,6 +40,7 @@ Steps 3, 4 and 5 together passed lint, types, 586 unit tests and 14 browser test
 - [x] Owner said to start Y and Z with 2 agents (2027-01-02).
 - [x] Owner's answer: the user experience comes before fixes, accessibility and release (2027-01-02).
 - [x] Owner's answer: furniture should look realistic, and our own stays adjustable in size (2027-01-02).
+- [ ] Owner's answer: accessories first, or the whole-app check?
 
 ## Shared knowledge
 
@@ -311,8 +314,8 @@ The software values come from 2 to 15 frames, so they are rough.
 **Not done or not tested:**
 
 - **60 fps on integrated graphics is unmeasured**: the development computer has none. Standard may be too slow there.
-- Rooms with little sun look grey and dull since UX step 5, sunny floor patches slightly peach, and lamp shadows have hard edges.
-- The kitchen and imported models were not looked at in the new light.
+- Sunny floor patches look slightly peach since UX step 5, and lamp shadows have hard edges. Rooms with little sun were dull too, until they were brightened.
+- Imported models were not looked at in the new light.
 - The calculated light ignores furniture; only soft darkening and real shadows ground it.
 - Seen from above, wall tops between rooms of different heights have jagged shading.
 - Lamps can leave a very thin bright line where furniture meets the floor.
@@ -492,10 +495,10 @@ The software values come from 2 to 15 frames, so they are rough.
 **Not done or not tested:**
 
 - Options such as shelf count can only be edited for our own types: `ItemType` has no field for them.
-- Accessories and models stretch as a whole when resized. Only the 7 furniture items keep their details.
+- Accessories and models stretch as a whole when resized. Only the 7 furniture items and the kitchen pieces keep their details.
 - Things can't stand on the boards inside a shelf, see package J.
 - Names, sizes and so on are edited for one item at a time.
-- The fallback for a model that can't be loaded (a plain box) was not tried. Frame rate with 100 items was not measured: generated types have under 8,000 triangles each, models up to 8,900.
+- The fallback for a model that can't be loaded (a plain box) was not tried. Frame rate with 100 items was not measured. Most generated types have under 8,000 triangles each, but a sofa now has about 15,000; models have up to 8,900.
 
 ### J. placement
 
@@ -553,7 +556,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Surprises and dead ends:** Left-side opening offsets must be mirrored. The blind corner needs opening checks on both walls.
 
-**Not done or not tested:** Q owns the builder UI. No browser visual check. Layout checks supporting walls, heights and openings. Existing furniture, columns, unrelated walls and door swings still need placement review. An opening conflict returns a problem without retrying appliance orders.
+**Not done or not tested:** Q owns the builder UI. Layout checks supporting walls, heights and openings. Existing furniture, columns, unrelated walls and door swings still need placement review. An opening conflict returns a problem without retrying appliance orders.
 
 ### L. ui
 
