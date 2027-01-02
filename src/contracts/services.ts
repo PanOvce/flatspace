@@ -122,9 +122,14 @@ export type PlacementResult = {
 }
 
 /** Pure functions. */
+/** `wall`: in a wall or column. `gap`: partly without a wall behind it. `opening`: covers one. */
+export type KitchenFit = 'fits' | 'wall' | 'gap' | 'opening'
+
 export type PlacementService = {
   place(request: PlacementRequest): PlacementResult
   overlaps(level: Level, defaults: Defaults, itemId: Id): Id[]
+  /** Whether a kitchen still suits its walls after they changed. */
+  kitchenFit(level: Level, defaults: Defaults, groupId: Id): KitchenFit
 }
 
 // --- catalogue (package I) ---

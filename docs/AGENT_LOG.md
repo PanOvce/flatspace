@@ -37,7 +37,7 @@ Steps 3, 4 and 5 together passed lint, types, 586 unit tests and 14 browser test
 - [x] Owner said to start Wave 1 with 6 agents.
 - [x] Owner said to start Y and Z with 2 agents (2027-01-02).
 - [x] Owner's answer: the user experience comes before fixes, accessibility and release (2027-01-02).
-- [ ] Owner's answer: should furniture look realistic, or simple and clean? See PLAN.md 8.
+- [x] Owner's answer: furniture should look realistic, and our own stays adjustable in size (2027-01-02).
 
 ## Shared knowledge
 
@@ -514,6 +514,7 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Surprises and dead ends:**
 
+- **Kitchens** (`kitchens.ts`): a group with kitchen pieces moves with its wall as one piece. Its walls are found by looking what the pieces have their backs to before the edit, so nothing extra is saved and older projects work. An L stays at its corner. A straight one slides away from a wall at its end, if there is room. `kitchenFit` says when it no longer suits the walls; the kitchen builder shows that.
 - Core removes `attachedTo` before normalizers run, so "its table was deleted" is only visible by comparing with `before`.
 - Measuring from the item's middle made deep, narrow items in a corner turn round when picked up again. The random tests found it.
 
@@ -621,6 +622,8 @@ The software values come from 2 to 15 frames, so they are rough.
 **How to use it from other modules:** The kitchen service supplies grouped items, wall attachments and localized problems. The builder assigns IDs only when placing.
 
 **Decisions and why:** The preview uses actual returned footprints. The placement service checks each piece against existing objects and warns about overlaps.
+
+**When walls move (2027-01-02):** the kitchen follows, cabinets never change size, and a notice and a panel say when it stands in a wall, covers an opening or has no wall behind a part of it. Single units from the catalogue, such as the tall pantry, stay behind unless they are grouped with the kitchen.
 
 **Surprises and dead ends:** Kitchen symbols have no fill, so the plan only caught clicks on their lines until the outline got a transparent fill. `pointerEvents` would break dragging, which switches it off. The end of the first span and start of the second must reach the shared corner. Wall coordinates run from the left as seen facing the wall.
 
@@ -780,7 +783,6 @@ The software values come from 2 to 15 frames, so they are rough.
 
 **Open questions:**
 
-- When a wall moves, upper cabinets follow it but the rest of the kitchen stays. When it is deleted, they drop onto the worktop.
 - A wall that is traced only partly is still suggested as a whole, and accepting it overlaps the traced part.
 - Uploading a photo takes two undo steps: one for the finish, one for the photo in the project.
 
