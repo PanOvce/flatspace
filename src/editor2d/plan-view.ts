@@ -60,14 +60,20 @@ export function showLevel(level: Level, width: number, height: number) {
     beside >= LEAST_SPACE
       ? { left: MARGIN.left, width: beside }
       : { left: width * 0.05, width: width * 0.9 }
-  const free = Math.max(height - MARGIN.top - MARGIN.bottom, height * 0.4)
+  // On short screens give up dimension padding before fitting behind the toolbars.
+  const inset = Math.min(MARGIN.top, height * 0.39)
+  const bottomInset = Math.min(MARGIN.bottom, height * 0.3)
+  const free = Math.min(
+    height - inset - bottomInset,
+    Math.max(height - MARGIN.top - MARGIN.bottom, height * 0.4),
+  )
   const scale = Math.max((right - left) / space.width, (bottom - top) / free)
   const mmPerPixel = clamp(scale, MIN_ZOOM, MAX_ZOOM)
   viewport.setState({
     mmPerPixel,
     origin: {
       x: (left + right) / 2 - (space.left + space.width / 2) * mmPerPixel,
-      y: (top + bottom) / 2 - (MARGIN.top + free / 2) * mmPerPixel,
+      y: (top + bottom) / 2 - (inset + free / 2) * mmPerPixel,
     },
   })
 }

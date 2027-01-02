@@ -9,7 +9,7 @@ import { dragOpening, dragWall } from './drags'
 import { formatLength, parseAngle, parseLength } from './lengths'
 import { distance, straightEdges, uprightAngle } from './math'
 import { findSpot, fitOffset, freeStretches, resizeOpening, usableStretch } from './openings'
-import { wheelFactor } from './plan-view'
+import { showLevel, viewport, wheelFactor } from './plan-view'
 import { snapTape } from './tape'
 import {
   innerWall,
@@ -69,6 +69,23 @@ describe('drawing', () => {
       { x: 10, y: 0 },
     ]
     expect(straightEdges(outline).map(([a, b]) => distance(a, b))).toEqual([10, 10, 10, 10])
+  })
+
+  it('fits the awkward flat between the tools and zoom buttons on short screens', () => {
+    const level = activeLevel(samples.awkward())
+    const previous = viewport.getState()
+    try {
+      showLevel(level, 360, 240)
+      const { origin, mmPerPixel } = viewport.getState()
+      if (!origin) throw Error('Missing plan origin')
+      for (const point of Object.values(level.nodes)) {
+        const y = (point.y - origin.y) / mmPerPixel
+        expect(y).toBeGreaterThanOrEqual(92)
+        expect(y).toBeLessThanOrEqual(168)
+      }
+    } finally {
+      viewport.setState(previous, true)
+    }
   })
 
   it('zooms faster for a pinch, and never jumps', () => {
