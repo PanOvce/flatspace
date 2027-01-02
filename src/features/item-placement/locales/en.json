@@ -1,0 +1,15 @@
+﻿{
+  "panel": "Item placement",
+  "intro": "Drag an item from Items or My models into the plan or 3D view. Click to place it automatically.",
+  "locked": "Unlock this item in Properties to move or turn it.",
+  "gap": "Nearest gap {{mm}} mm",
+  "move": "Move item",
+  "add": "Place item",
+  "rotate": "Rotate item",
+  "left": "Turn left 15 degrees",
+  "right": "Turn right 15 degrees",
+  "hint": "Press R to turn right. Drag the green handle in plan or Shift-drag the item in 3D. Hold Alt for fine turns.",
+  "wall": "This item follows the angle of its wall.",
+  "invalid": "This item doesn't fit here.",
+  "overlap": "This item overlaps another item."
+}

@@ -11,11 +11,21 @@ function Tile({ type }: { type: ItemType }) {
   return (
     <button
       type="button"
+      draggable
+      data-placement-type={type.id}
       aria-label={t('catalogue:addItem', { item: name })}
       onClick={() => addItem(type.id)}
       className="flex min-w-0 flex-col items-center gap-1 rounded-lg bg-black/5 p-1 text-center text-xs outline-offset-1 hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-[#dc5327]"
     >
-      {picture && <img src={picture} alt="" loading="lazy" className="aspect-square w-full" />}
+      {picture && (
+        <img
+          draggable={false}
+          src={picture}
+          alt=""
+          loading="lazy"
+          className="aspect-square w-full"
+        />
+      )}
       <span className="w-full first-letter:uppercase">{name}</span>
     </button>
   )

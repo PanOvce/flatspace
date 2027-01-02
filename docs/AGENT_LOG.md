@@ -544,17 +544,17 @@ M should reuse G’s model library and J’s placement rules. N should overlay F
 
 ### M. Placing items in 2D and 3D
 
-**Status:** not started
+**Status:** implemented on top of the merged restyling and picking changes.
 
-**What works now:** -
+**What works now:** Drag from Items or My models into the plan or 3D. Click a tile for automatic placement. Drag an item to move it. Use the plan handle or Shift-drag in 3D to turn it in 15° steps (Alt for 1°). R turns right. The panel also has both directions. Escape cancels a pointer drag and undo reverses one gesture.
 
-**How to use it from other modules:** -
+**How to use it from other modules:** Use the placement service for snaps, clearance and attachment rules. Keep the saved mount on imported items even when they are standing on the floor. The viewer identifies an item by the outer group's userData.itemId, leaving mesh material names to the finish picker.
 
-**Decisions and why:** -
+**Decisions and why:** The 3D drag projects onto the height grabbed so tall floor items stay under the pointer. Movement starts after four pixels so a click still selects a part. Wall pieces follow the angle of the wall. A group follows the grabbed item, which is the one tested for snaps.
 
-**Surprises and dead ends:** -
+**Surprises and dead ends:** A camera test started its turn on a box and moved it. Start above the furniture and leave space for large upward drags. File drops bubble to model import. Only internal tile drags start placement previews.
 
-**Not done or not tested:** -
+**Not done or not tested:** Chromium with a mouse. Touch dragging and other browsers remain unverified.
 
 ### N. Plan import and review
 

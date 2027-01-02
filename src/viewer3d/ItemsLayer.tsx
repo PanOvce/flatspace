@@ -123,6 +123,7 @@ const ItemObject = memo(({ id, item }: { id: Id; item: Item }) => {
   }
   return (
     <group
+      userData={{ itemId: id }}
       position={vecToWorld(item.position)}
       rotation-y={toRadians(item.rotationY)}
       onClick={onClick(pick)}

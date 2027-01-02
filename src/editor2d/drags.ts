@@ -175,7 +175,10 @@ function placeItem(start: Start, itemId: Id, item: Item, by: Point, over: Select
     defaults: start.defaults,
     itemId,
     size,
-    mount: type?.mount ?? (item.attachedTo ? mountOf[item.attachedTo.kind] : 'floor'),
+    mount:
+      type?.mount ??
+      (source.kind === 'model' ? source.mount : undefined) ??
+      (item.attachedTo ? mountOf[item.attachedTo.kind] : 'floor'),
     rotationY,
     point: { x: position.x + by.x, y: 0, z: position.z + by.y },
     ...(over &&
@@ -184,7 +187,7 @@ function placeItem(start: Start, itemId: Id, item: Item, by: Point, over: Select
       }),
   })
 }
-/** Imported models have no registered type, but where one hangs or stands says enough. */
+/** Older imports have only their current attachment to go by. */
 const mountOf = { wall: 'wall', ceiling: 'ceiling', item: 'surface' } as const
 
 /**
