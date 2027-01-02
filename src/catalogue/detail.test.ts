@@ -59,3 +59,27 @@ it('a wider sofa gets more cushions, not wider ones', () => {
   expect(count(3)).toBeGreaterThan(count(2.1))
   expect(count(2.2)).toBe(count(2.1))
 })
+
+it('the mattress never shows through the duvet', () => {
+  const bed = furniture.find(({ id }) => id === 'catalogue.bed')!
+  for (const [x, y] of [
+    [1.6, 0.9],
+    [0.9, 0.6],
+    [2, 1.2],
+    [0.8, 0.3],
+  ] as const) {
+    const { bedding, sheet } = bed.build({ x, y, z: 2.1 }, {})
+    // Of what faces up, away from the edges and from the part that is turned back.
+    const tops = (shape: NonNullable<typeof bedding>, pick: 'min' | 'max') => {
+      const at = shape.getAttribute('position')
+      const normal = shape.getAttribute('normal')
+      const found: number[] = []
+      for (let i = 0; i < at.count; i++) {
+        const inside = Math.abs(at.getX(i)) < x / 2 - 0.1 && at.getZ(i) > 0.1 && at.getZ(i) < 0.9
+        if (inside && normal.getY(i) > 0.8) found.push(at.getY(i))
+      }
+      return Math[pick](...found)
+    }
+    expect(tops(bedding!, 'min')).toBeGreaterThan(tops(sheet!, 'max'))
+  }
+})

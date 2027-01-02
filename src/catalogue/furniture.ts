@@ -1,9 +1,20 @@
 /** The seven adjustable items. Only lengths follow the size; boards, legs and edges keep theirs. */
 import { CylinderGeometry } from 'three'
 import type { Vec3 } from '@/contracts'
-import { type At, assemble, bar, inlay, type Piece, panel, piping, stuffed } from './detail'
+import {
+  type At,
+  assemble,
+  bar,
+  cutPanel,
+  inlay,
+  type Piece,
+  panel,
+  piping,
+  stuffed,
+  tapered,
+} from './detail'
 import { CARPET, LACQUER, LINEN, METAL, TWEED, WOOD } from './finishes'
-import { board, cushion, merge, projectUv } from './shapes'
+import { board, projectUv } from './shapes'
 import type { Finish, GeneratedType, Part } from './starter-type'
 import { BedSymbol, RugSymbol, SofaSymbol } from './symbols'
 
@@ -27,14 +38,19 @@ const CORNERS = [
 ] as const
 const range = (count: number) => Array.from({ length: count }, (_, i) => i)
 
-/** Legs of `side` metres in the corners, `inset` from the edges. */
+/** Legs of `side` metres in the corners, `inset` from the edges, thinner at the floor. */
 const legs = ({ x: w, z: d }: Vec3, height: number, side: number, inset = 0) =>
-  CORNERS.map(([sx, sz]) =>
-    board(side, height, side, [
-      sx * (w / 2 - inset - side / 2),
-      0,
-      sz * (d / 2 - inset - side / 2),
-    ]),
+  CORNERS.map(([sx, sz], i) =>
+    tapered(
+      panel(
+        side,
+        height,
+        side,
+        [sx * (w / 2 - inset - side / 2), 0, sz * (d / 2 - inset - side / 2)],
+        { round: 0.004, shift: 30 + i, grain: 1 },
+      ),
+      0.68,
+    ),
   )
 
 const table: GeneratedType = {
@@ -50,16 +66,38 @@ const table: GeneratedType = {
     const rail = Math.min(0.07, s.y / 6)
     const inset = side / 2
     const y = s.y - top - rail
-    return {
-      body: board(s.x, top, s.z, [0, s.y - top, 0]),
-      legs: merge([
+    const long = s.x >= s.z
+    // The top is glued together from planks, along its longer side.
+    const across = long ? s.z : s.x
+    const planks = Math.max(1, Math.round(across / 0.16))
+    const plank = across / planks
+    return assemble({
+      body: range(planks).map((i) => {
+        const at = (i - (planks - 1) / 2) * plank
+        return long
+          ? panel(s.x, top, plank, [0, s.y - top, at], { round: 0.001, shift: i, grain: 0 })
+          : panel(plank, top, s.z, [at, s.y - top, 0], { round: 0.001, shift: i, grain: 2 })
+      }),
+      legs: [
         ...legs(s, s.y - top, side, inset),
         ...[-1, 1].flatMap((sign) => [
-          board(s.x - 2 * (inset + side), rail, 0.02, [0, y, sign * (s.z / 2 - side)]),
-          board(0.02, rail, s.z - 2 * (inset + side), [sign * (s.x / 2 - side), y, 0]),
+          cutPanel(
+            s.x - 2 * (inset + side),
+            rail,
+            0.02,
+            [0, y, sign * (s.z / 2 - side)],
+            [6, 2, 1],
+          ),
+          cutPanel(
+            0.02,
+            rail,
+            s.z - 2 * (inset + side),
+            [sign * (s.x / 2 - side), y, 0],
+            [1, 2, 4],
+          ),
         ]),
-      ]),
-    }
+      ],
+    })
   },
 }
 
@@ -73,45 +111,121 @@ const bed: GeneratedType = {
   Symbol: BedSymbol,
   /** The size is the whole bed: a low one has no headboard showing above the pillows. */
   build(s) {
-    const pillow = Math.min(0.12, s.y / 4)
+    const pillow = Math.min(0.14, s.y / 4)
     const mattress = Math.min(0.5, s.y - pillow * 0.8)
     const leg = mattress * 0.25
     const headboard = Math.min(0.05, s.z / 10)
     const length = s.z - headboard
     const middle = headboard / 2
-    const duvet = length * 0.66
+    const over = Math.min(0.025, s.x / 30)
     const pillows = s.x > 1.2 ? 2 : 1
     const width = s.x / pillows
-    return {
-      body: merge([
-        board(s.x, s.y, headboard, [0, 0, -s.z / 2 + headboard / 2]),
-        board(s.x, mattress * 0.35, length, [0, leg, middle]),
-        ...legs(s, leg, Math.min(0.07, s.x / 5), 0.01),
-      ]),
-      bedding: cushion(
-        s.x - 0.01,
-        mattress * 0.4,
-        duvet,
-        [0, mattress * 0.63, s.z / 2 - duvet / 2 - 0.005],
-        0.04,
-      ),
-      sheet: merge([
-        cushion(s.x - 0.04, mattress * 0.45, length - 0.03, [0, mattress * 0.55, middle], 0.05),
+    const deep = Math.min(0.46, length * 0.25)
+    // The duvet leaves the pillows free and is turned back at the top.
+    const duvet = length - deep - Math.min(0.06, length * 0.03)
+    const turned = Math.min(0.28, duvet * 0.25)
+    const lift = Math.min(0.055, pillow * 0.4)
+    const hem = mattress * 0.62
+    const post = Math.min(0.06, s.x / 10)
+    const wide = s.x - 2 * over
+    const rail = Math.min(0.03, s.x / 20)
+    const low = leg * 0.9
+    const boards = Math.max(1, Math.round((s.y - low) / 0.17))
+    const board = (s.y - low) / boards
+    return assemble({
+      body: [
+        ...[-1, 1].map((sign) =>
+          panel(post, s.y, headboard, [sign * (s.x / 2 - post / 2), 0, -s.z / 2 + headboard / 2], {
+            round: 0.005,
+            shift: 5 + sign,
+          }),
+        ),
+        ...range(boards).map((i) =>
+          cutPanel(
+            s.x - 2 * post,
+            board - 0.004,
+            headboard * 0.5,
+            [0, low + i * board, -s.z / 2 + headboard / 2],
+            [8, 2, 1],
+            { shift: 9 + i },
+          ),
+        ),
+        ...[-1, 1].map((sign) =>
+          cutPanel(
+            rail,
+            mattress * 0.35,
+            length - over,
+            [sign * (wide / 2 - rail / 2), leg, middle - over / 2],
+            [1, 2, 8],
+            { shift: 15 + sign },
+          ),
+        ),
+        cutPanel(
+          wide - 2 * rail,
+          mattress * 0.35,
+          rail,
+          [0, leg, s.z / 2 - over - rail / 2],
+          [6, 2, 1],
+        ),
+        // Keeps the floor from being seen through the bed.
+        panel(wide - 2 * rail, 0.02, length - rail - over, [0, leg, middle]),
+        ...legs({ ...s, x: wide, z: s.z - 2 * over }, leg, Math.min(0.06, s.x / 6), 0.01),
+      ],
+      bedding: [
+        stuffed(s.x - 0.014, mattress + lift - hem, duvet, [0, hem, s.z / 2 - duvet / 2], {
+          round: 0.055,
+          bulge: [0.006, lift * 0.3, 0.008],
+          folds: 0.004,
+          creases: lift * 0.5,
+          seed: 3,
+          detail: [27, 1, 23],
+        }),
+      ],
+      sheet: [
+        stuffed(
+          wide - 0.02,
+          mattress * 0.45 - 0.015,
+          length - over - 0.01,
+          [0, mattress * 0.55, middle - over / 2],
+          { round: 0.045, bulge: [0, 0.006, 0], detail: [5, 1, 12] },
+        ),
+        // The back of the duvet, where it is turned over.
+        stuffed(
+          s.x,
+          mattress + lift * 1.2 - hem,
+          turned,
+          [0, hem - 0.004, s.z / 2 - duvet + turned / 2 - 0.012],
+          {
+            round: 0.022,
+            bulge: [0, 0.008, 0.006],
+            folds: 0.002,
+            creases: 0.01,
+            seed: 8,
+            detail: [18, 1, 4],
+          },
+        ),
         ...range(pillows).map((i) =>
-          cushion(
-            Math.min(0.75, width - 0.1),
+          stuffed(
+            Math.min(0.75, width - Math.min(0.08, width / 5)),
             pillow,
-            Math.min(0.42, length * 0.25),
+            deep,
             [
               (i - (pillows - 1) / 2) * width,
               mattress - pillow * 0.2,
-              -length / 2 + middle + 0.03 + Math.min(0.42, length * 0.25) / 2,
+              -s.z / 2 + headboard + 0.01 + deep / 2,
             ],
-            0.06,
+            {
+              round: pillow / 2.6,
+              bulge: [0.004, 0.07, 0.004],
+              folds: 0.006,
+              lean: -0.07,
+              seed: 31 + i,
+              detail: [10, 1, 7],
+            },
           ),
         ),
-      ]),
-    }
+      ],
+    })
   },
 }
 
@@ -383,15 +497,43 @@ const shelf: GeneratedType = {
     const panel = back ? Math.min(0.006, s.z / 8) : 0
     const inner = s.x - 2 * thick
     const levels = Number(shelves) + 1
-    return {
-      body: merge([
-        ...[-1, 1].map((sign) => board(thick, s.y, s.z, [sign * (s.x / 2 - thick / 2), 0, 0])),
-        ...range(levels + 1).map((i) =>
-          board(inner, thick, s.z - panel, [0, ((s.y - thick) * i) / levels, panel / 2]),
+    const set = Math.min(0.004, s.z / 40)
+    return assemble({
+      body: [
+        ...[-1, 1].map((sign) =>
+          cutPanel(
+            thick,
+            s.y,
+            s.z,
+            [sign * (s.x / 2 - thick / 2), 0, 0],
+            [1, Math.max(6, levels * 4), 3],
+            { grain: 1, shift: 3 + sign },
+          ),
         ),
-      ]),
-      ...(back && { back: board(inner, s.y, panel, [0, 0, -s.z / 2 + panel / 2]) }),
-    }
+        // A little behind the sides, as in a real one.
+        ...range(levels + 1).map((i) =>
+          cutPanel(
+            inner,
+            thick,
+            s.z - panel - set,
+            [0, ((s.y - thick) * i) / levels, (panel - set) / 2],
+            [8, 1, 3],
+            { grain: 0, shift: 7 + i },
+          ),
+        ),
+      ],
+      ...(back && {
+        back: [
+          cutPanel(
+            inner,
+            s.y,
+            panel,
+            [0, 0, -s.z / 2 + panel / 2],
+            [6, Math.max(6, levels * 4), 1],
+          ),
+        ],
+      }),
+    })
   },
 }
 

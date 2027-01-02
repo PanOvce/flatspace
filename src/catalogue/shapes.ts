@@ -6,7 +6,6 @@ import {
   CylinderGeometry,
   Float32BufferAttribute,
 } from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Vec3 } from '@/contracts'
 import type { Shapes } from './starter-type'
@@ -50,12 +49,6 @@ export function projectUv(geometry: BufferGeometry, grain?: Axis): BufferGeometr
 export function board(w: number, h: number, d: number, [x, y, z]: At = [0, 0, 0]) {
   const longest = [w, h, d].indexOf(Math.max(w, h, d)) as Axis
   return projectUv(new BoxGeometry(w, h, d).translate(x, y + h / 2, z), longest)
-}
-
-/** A box with round edges, for cushions. */
-export function cushion(w: number, h: number, d: number, [x, y, z]: At, radius = 0.05) {
-  const r = Math.min(radius, w / 2.5, h / 2.5, d / 2.5)
-  return projectUv(new RoundedBoxGeometry(w, h, d, 2, r).translate(x, y + h / 2, z))
 }
 
 /** A round bar or disc. */
